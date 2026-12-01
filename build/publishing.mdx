@@ -1,0 +1,92 @@
+---
+title: "Publishing"
+description: "Publish releases, promote one live, roll back, and publish from GitHub Actions with publish-packages.yml."
+---
+
+Publishing uploads an immutable **release** of each package and agent. Promoting makes a release the one people get. The two are separate so you can publish, check, and then promote.
+
+## Publish
+
+```sh
+export AOMI_BUILDER_KEY="ab_…"     # or --key-file path
+aomi build publish                  # every package and agent in the root aomi.toml
+aomi build publish --promote        # and make each new release live
+aomi build publish --package evm-lend --agent saver
+```
+
+For each package, `publish` builds it for `wasm32-wasip2` (unless it is text-only), packs it, checks it with the same rules as the server, uploads it, and prints:
+
+```text
+package alice/evm-lend  release 3  sha256:4f1c…  live 2
+agent alice/saver  release 1  sha256:9a0e…  live -
+```
+
+`live` is the release people get now; `-` means none yet. With `--promote` each new release is made live and the CLI prints how to undo it:
+
+```text
+package alice/evm-lend  live 3 (was 2)  undo: aomi build promote package evm-lend 2
+```
+{/* <!-- verify: publish/promote output lines; the undo hint still says `rollback` in CLI source today (alias of promote). --> */}
+
+Packages publish before agents, so an agent can list a package published in the same run. A package that fails is reported after the rest publish; `--json` prints `{failed: [{kind, name, phase, message}]}`.
+
+Identical content publishes no new release: the digest is the release's identity.
+
+## Releases, promote and roll back
+
+```sh
+aomi build releases package evm-lend
+aomi build promote package evm-lend 3
+aomi build promote agent saver 1
+```
+
+Rolling back is promoting an earlier number:
+
+```sh
+aomi build promote package evm-lend 2
+```
+
+In [Aomi Build](https://aomi.build), each package and agent page shows its releases with **Promote** and **Roll back** buttons.
+
+## Who gets a release
+
+- A live package release reaches every agent that lists the package, at once. An agent that lists `alice/evm-lend` gets release 3 the moment you promote it.
+- An agent release pins its `extends` base to the number it resolved at publish (see [Agents](/build/agents#extends)).
+- A package is **listed** in the public Library only after Aomi verifies it. Until then it is reachable by id and by [activation code](/build/keys#activation-codes).
+{/* <!-- verify: listing/verification flow wording (verified, listed flags in /api/publishers/me). --> */}
+
+## Publish from CI
+
+`aomi-labs/aomi` ships a reusable GitHub Actions workflow. It builds every package of your root `aomi.toml` on the runner, publishes it with `aomi build publish`, and promotes it:
+
+```yaml .github/workflows/publish.yml
+name: Publish
+on:
+  push:
+    branches: [main]
+jobs:
+  publish:
+    uses: aomi-labs/aomi/.github/workflows/publish-packages.yml@main
+    secrets:
+      AOMI_BUILDER_KEY: ${{ secrets.AOMI_BUILDER_KEY }}
+```
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `root` | `.` | Folder with the root `aomi.toml`. |
+| `promote` | `true` | Make each new release live. |
+| `cli-version` | pinned | The exact `@aomi-labs/cli` version to run. |
+| `rust-toolchain` | pinned | Used when the repository has no `rust-toolchain.toml`. |
+| `environment` | none | A GitHub environment of your repository whose secrets the job reads. |
+| `build-url` | `https://aomi.build` | The Aomi Build to publish to: `https://aomi.build` or `https://staging.aomi.build`. |
+
+Secrets:
+
+- `AOMI_BUILDER_KEY` (required): a builder key with `package:publish`, `package:promote`, `agent:publish` and `agent:promote`.
+- `AOMI_GIT_READ_TOKEN` (optional): a read-only token for private git dependencies. Only `cargo fetch` sees it; the builds after it run offline, so a dependency's build script never sees any token.
+
+The workflow sends the builder key only to an Aomi Build over HTTPS and refuses any other `build-url`.
+
+## Publishing agents
+
+Agents publish in the same run as packages. Each `[[agents]]` entry becomes an agent release; `--agent <name>` publishes only that one. The publish checks that every package it lists exists, is one you may list, and shares no tool prefix with another; see [Agents](/build/agents).

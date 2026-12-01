@@ -1,0 +1,109 @@
+---
+title: "Agents"
+description: "Declare agents in [[agents]], build on aomi/main with extends, choose packages and defaults, and embed an agent with the widget."
+---
+
+An agent is what people chat with. You declare it in the project's root `aomi.toml`, publish it with your packages, and people reach it as `publisher/name` in the web app, the widget, the CLI, Telegram and MCP.
+
+```sh
+aomi build new agent saver          # adds an [[agents]] entry and agents/saver.md
+```
+
+## An agent built on aomi/main
+
+This is the [`agent-project` example](https://github.com/aomi-labs/docs/tree/main/package-examples/agent-project):
+
+```toml aomi.toml
+[project]
+publisher = "example"
+
+[[packages]]
+path = "packages/savings-guide"
+
+[[agents]]
+name = "saver"
+display_name = "Saver"
+voice = "agents/saver.md"
+chains = ["base"]
+extends = "aomi/main"
+packages = ["example/savings-guide"]
+defaults = ["aomi/aave", "aomi/morpho"]
+exclude = ["tag:perps", "tag:prediction"]
+model_cost = "builder"
+audience = "public"
+allowed_origins = ["https://example.com"]
+
+[agents.wallet_rules]
+default = "ask"
+families = ["evm"]
+```
+
+```markdown agents/saver.md
+You are Saver. You help people earn yield on stablecoins on Base.
+
+- Answer in short, plain sentences.
+- Before you stage a deposit, compare the current supply rates you can read and say which one you picked and why.
+- Never suggest leverage, perpetuals or prediction markets.
+```
+
+```sh
+aomi build publish --promote
+aomi chat --agent example/saver "Where should I put 500 USDC?"
+```
+{/* <!-- verify: publish of an agent extending aomi/main on the local stack (lane G); chat --agent output. --> */}
+
+## Choosing packages
+
+| Field | Meaning |
+| --- | --- |
+| `packages` | Always on in the agent's chats. Ids (`aomi/aave`) or tag selectors (`tag:lending`). |
+| `defaults` | On until the person turns one off in their Library. |
+| `exclude` | Taken out of everything `packages`, `defaults` and `extends` select. Exclude wins. |
+| `extends` | Start from another agent's packages and defaults. |
+
+A person can turn on any other package they may use from the Library; `packages` and `defaults` only set the starting point. Two packages that give the same tool prefix cannot be listed together.
+
+## extends
+
+`extends = "aomi/main"` copies the base agent's `packages` and `defaults` at its **live release when you publish**, then applies your `packages`, `defaults` and `exclude`. The agent release stores the number it resolved, so a later change to `aomi/main` does not change your published agent until you publish again.
+
+Pin a release explicitly with `extends = "aomi/main@12"`. `aomi build releases agent main` does not work across publishers; see the base agent's page in the web app for its numbers.
+{/* <!-- verify: how a builder sees aomi/main's release numbers. --> */}
+
+Only `packages` and `defaults` come from the base. Your agent's `voice`, `chains`, `wallet_rules` and the other fields are your own.
+
+## All fields
+
+| Field | Meaning |
+| --- | --- |
+| `name` | `[a-z0-9-]`; the agent id is `publisher/name`. |
+| `display_name` | The name people see. |
+| `voice` | Path to a Markdown file: the agent's system prompt. |
+| `chains` | Chain words (`base`, `solana`) or families (`evm`, `svm`) the agent works on. |
+| `model_cost` | Who pays for the model: `builder` (you) or `person` (each person, with credits or their own model key). |
+| `audience` | Who may chat: `public`, `signed-in`, or `partner` (only people your backend vouches for, see `user_token_key`). |
+| `user_token_key` | For a `partner` agent: the Ed25519 public key (base64url, 32 bytes) your backend signs user tokens with. |
+| `allowed_origins` | Third-party sites that may embed the agent in a browser. Empty means none. Aomi's own web app is always allowed. |
+| `wallet_rules` | `default` (`ask` or `instant`), `families`, `agent` (make an agent wallet per person), `others`, `create`, `ask_only` (never Instant). |
+| `telegram` | `show_tool_calls`, and `group = { enabled, tools }` to answer in group chats with only those tools. See [Channels](/build/telegram). |
+| `shortcuts` | Channel commands that call one direct tool: `[{ command = "price", tool = "prices_price" }]`. |
+| `subagents` | May delegate to task children. Off unless set; `aomi/main` always may. |
+| `read_only` | Never stages, signs or writes, and may list no package with a writing tool. |
+
+## Embed an agent
+
+The widget takes the agent id:
+
+```tsx
+import { AomiWidget } from "@aomi-labs/widget";
+import "@aomi-labs/widget/styles.css";
+
+export default function Assistant() {
+  return <AomiWidget agent="alice/saver" />;
+}
+```
+
+Add your site to the agent's `allowed_origins` first, or the browser's requests are refused. Without `agent`, the widget talks to `aomi/main`. See [Widget](/integrate/ui/widget).
+
+From TypeScript or HTTP, name the agent in the request (`agent: "alice/saver"`); the MCP endpoint for one agent is `/v1/agents/{agent}/mcp`. See [Agent API](/integrate/agent) and [MCP](/guides/mcp).
+{/* <!-- verify: client option name for the agent in @aomi-labs/client (`agent`?) and the URL-encoding of `publisher/name` in /v1/agents/:agent/mcp. --> */}

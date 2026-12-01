@@ -1,0 +1,92 @@
+---
+title: "Auth and keys"
+description: "Builder keys and their capabilities, model keys, activation codes for private packages, and partner user tokens."
+---
+
+A **key** authenticates a caller to Aomi or to a model provider. A **secret** is a value handed to a package's tools; see [Secrets](/build/secrets). This page covers keys.
+
+| Key | Who holds it | For |
+| --- | --- | --- |
+| Builder key | You, your CI | The CLI's `aomi build` commands that publish, promote and set secrets |
+| Model key | A person or you | Paying a model provider directly instead of with Aomi credits |
+| Activation code | A person you give it to | Turning on a private package |
+| Partner user token | Your backend, per user | Letting your users into a `partner` agent |
+
+## Builder keys
+
+Create builder keys in [Aomi Build](https://aomi.build) under **Keys**. Each key belongs to your publisher and holds a set of capabilities:
+
+| Capability | Allows |
+| --- | --- |
+| `package:publish` | Upload package releases |
+| `package:promote` | Make a package release live |
+| `agent:publish` | Upload agent releases |
+| `agent:promote` | Make an agent release live |
+| `package:secrets` | Set and clear builder secrets |
+| `publisher:observe` | Read usage and logs |
+
+Give each key only what it needs: a CI key for publishing usually holds the four publish and promote capabilities and nothing else.
+
+The CLI reads the key from `AOMI_BUILDER_KEY`, or from a file with `--key-file`. Check what a key may do:
+
+```sh
+aomi build whoami
+```
+
+```text
+publisher  alice
+key        package:publish package:promote agent:publish agent:promote package:secrets
+packages   alice/evm-lend (live 3), alice/notes (no live release)
+agents     alice/saver (live 2)
+```
+
+`aomi build whoami` is your Build identity. `aomi whoami` is your Chat sign-in, a different thing.
+{/* <!-- verify: whoami output on the final CLI (lane N spec §8); capability list on the Keys page. --> */}
+
+A command the key may not run fails with `insufficient_scope`.
+
+## Model keys
+
+A model key is your own LLM provider key. With one set, chats bill the provider directly instead of using Aomi credits.
+
+```sh
+aomi model-keys list
+aomi model-keys set anthropic        # prompts for the key
+aomi model-keys remove anthropic
+```
+
+In Aomi Build, **Model keys** holds the keys your agents use when `model_cost = "builder"`.
+{/* <!-- verify: provider names accepted by `aomi model-keys set`. --> */}
+
+## Activation codes
+
+A package can stay private: reachable only by people you give an activation code. Create codes with your builder key:
+
+```sh
+aomi build codes create evm-lend                       # shown once
+aomi build codes create evm-lend --agent alice/saver   # and give the package to that agent
+aomi build codes list evm-lend
+aomi build codes revoke evm-lend <id>                  # ends it for everyone who used it
+```
+
+A person activates the package with the code:
+
+```sh
+aomi library activate                # reads the code from stdin or a prompt
+```
+
+In the web app: **Library** → **Activate package**.
+
+## Partner agents and user tokens
+
+An agent with `audience = "partner"` admits only people your backend vouches for. Generate an Ed25519 key pair, put the public key in the agent's `user_token_key`, and have your backend sign a short-lived user token for each of your users. The client sends the token with each request.
+
+```toml
+[[agents]]
+name = "desk"
+audience = "partner"
+user_token_key = "<base64url of your 32-byte Ed25519 public key>"
+```
+
+See [Authentication](/integrate/authentication) for the token format and how the widget and client pass it.
+{/* <!-- verify: user token claims and header; link target section. --> */}

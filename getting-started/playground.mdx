@@ -7,7 +7,7 @@ mode: custom
 import { WidgetPlayground } from "../snippets/widget-playground.jsx";
 
 Install the package using the [widget quickstart](/guides/widget/quickstart).
-Replace Application ID `123` with your activated App's ID. Save the generated
+The generated code uses `agent="aomi/main"`; replace it with your own agent id, such as `alice/saver`. Save the generated
 theme as `assistant-theme.css`; the client component imports it after the widget
 stylesheet so it customizes only this instance.
 
@@ -62,7 +62,7 @@ stylesheet so it customizes only this instance.
       overflow: "hidden",
       textOverflow: "ellipsis"
     }}>
-      Replace Application ID 123, then copy the JSX and assistant-theme.css into your App
+      Set your agent id, then copy the JSX and assistant-theme.css into your app
     </span>
   </div>
 

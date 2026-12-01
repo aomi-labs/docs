@@ -1,0 +1,141 @@
+---
+title: "CLI reference: aomi build"
+description: "Every aomi build command, its flags and what it prints, plus the library and secrets commands builders use."
+---
+
+`aomi build` is the CLI's builder loop: make, check and publish packages and agents. It ships in `@aomi-labs/cli` with a bundled `aomi-build-core` binary that holds the same validation code the server runs. For the rest of the CLI (chat, wallets, transactions), see [CLI commands](/reference/client-cli/commands).
+
+```sh
+npm install -g @aomi-labs/cli@next
+aomi build --help
+```
+{/* <!-- verify: whole page against `aomi build --help` and the help snapshots after lane N-fe (renames rows 1.6–1.10, 1.16–1.17). --> */}
+
+## Flags shared by several commands
+
+| Group | Flags |
+| --- | --- |
+| json | `--json`: print one JSON object per result instead of text. |
+| builder | json, plus `--key-file <path>` (or env `AOMI_BUILDER_KEY`): the [builder key](/build/keys#builder-keys). Never printed. |
+| building | `--build` / `--no-build`: build Rust packages first (default on). `--wasm <name>=<path>` (repeatable): use this component instead of building. |
+| project | `--root <dir>`: the folder with the root `aomi.toml` (default `.`). `--package <name>`: a package of that project by its `[package] name` (default: the package of the current folder). |
+
+## Make
+
+### `aomi build init [dir]`
+
+Start a project and its first package.
+
+| Flag | Meaning |
+| --- | --- |
+| `--publisher <slug>` | Required. Your publisher. |
+| `--name <name>` | The first package's name. Default: the folder's name. |
+
+Writes `aomi.toml` (`[project] publisher`, one `[[packages]]`), `aomi.schema.json` (for editors), `packages/<name>/aomi.toml` and `packages/<name>/skills/<name>.md`. Refuses if `aomi.toml` exists.
+
+### `aomi build new package <name>`
+
+A text-only package at `packages/<name>/`, listed in the root. Flags: `--root`.
+
+### `aomi build new agent <name>`
+
+An `[[agents]]` entry listing every package of the project, with its voice at `agents/<name>.md`. Flags: `--root`.
+
+### `aomi build onchain add <label> [address]`
+
+Add an `[onchain.<label>]` entry with its interface: `abi/<label>.json` (EVM) or `idl/<label>.json` (Solana).
+
+| Flag | Meaning |
+| --- | --- |
+| `[address]` | An address or program id to look up in Aomi's contract registry. |
+| `--chain <chain>` | The chain of `[address]`: a word (`base`, `solana`) or an EVM id (`8453`). |
+| `--file <path>` | Use this ABI or IDL JSON instead of a lookup. |
+| `--address <chain>=<address>` | A deployment (repeatable), for `--file`. |
+| `--package <name>`, `--root <dir>` | Which package. |
+
+### `aomi build tool add <name>`
+
+Add a tool stub to `src/lib.rs` and list it in `package!`. A text-only package also gets `Cargo.toml` and `src/lib.rs`, becoming a Rust package. `<name>` is `[a-z][a-z0-9_]*`. Flags: `--package`, `--root`.
+
+### `aomi build gen`
+
+Write `generated/descriptor.json` and `generated/onchain.ts` from the package's `[onchain]` sections. `onchain!()` reads the descriptor. Flags: `--package`, `--root`.
+
+## Check
+
+### `aomi build doctor`
+
+Run publish's checks without building. Prints one line per finding (`level  subject  message`), or `ok`. Flags: `--root`, `--package` (repeatable), json.
+
+### `aomi build test`
+
+Build, pack and check each package as publish will, run `cargo test`, then run the package's fixtures against the compiled component in the sandbox. Flags: building, `--root`, `--package` (repeatable), json. See [Testing](/build/testing).
+
+### `aomi build pack`
+
+Write each package's checked bundle. Flags: building, `--root`, `--package` (repeatable), `--out <dir>`, json.
+
+## Publish
+
+### `aomi build publish`
+
+Build and upload packages and agents. Without `--package` or `--agent`, everything the root lists.
+
+| Flag | Meaning |
+| --- | --- |
+| `--package <name>` | Only this package (repeatable). |
+| `--agent <name>` | Only this agent (repeatable). |
+| `--promote` | Make each new release live. |
+| builder, building, `--root` | |
+
+Prints `package <publisher>/<name>  release <n>  <digest>  live <n|->` per release.
+
+### `aomi build releases <package|agent> <name>`
+
+A package's or agent's releases, newest first, with the live one marked. Flags: builder.
+
+### `aomi build promote <package|agent> <name> <number>`
+
+Make a release live. Rolling back is promoting an earlier number. Flags: builder. (`aomi build rollback` is a hidden alias.)
+
+### `aomi build codes create|list|revoke`
+
+Activation codes for a private package.
+
+| Command | Does |
+| --- | --- |
+| `codes create <package> [--agent <publisher/name>]` | Make a code, shown once. `--agent` also gives the package to that agent. |
+| `codes list <package>` | Codes and who holds them. |
+| `codes revoke <package> <id>` | End a code for everyone who used it. |
+
+### `aomi build secret set|clear|list`
+
+[Builder secrets](/build/secrets#builder-secrets). The key needs `package:secrets`.
+
+| Command | Does |
+| --- | --- |
+| `secret set <package> <slot>` | Set a builder secret's value, read from stdin or a hidden prompt. Never from argv. |
+| `secret clear <package> <slot>` | Remove it. |
+| `secret list <package>` | Each slot: `NAME  OWNER  REQUIRED  STATUS`. |
+
+### `aomi build whoami`
+
+Your publisher, what this key may do, your packages and agents. Distinct from `aomi whoami`, which is your Chat sign-in.
+
+## Refusals
+
+A refused command prints `code: message` and exits 1. Common codes: `insufficient_scope` (the key lacks a capability), `not_found`, `release_unknown`, `secret_invalid`, `secrets_unavailable`, `manifest_invalid`, `bundle_invalid`, `tools_invalid`. See [Common errors](/build/common-errors).
+
+## Builder commands outside aomi build
+
+| Command | Does |
+| --- | --- |
+| `aomi library list [--agent <publisher/name>] [--search <text>] [--chain <chain>] [--tag <tag>] [--on]` | Packages and whether each is on. With `--agent`, the packages on for that agent. |
+| `aomi library show <publisher/name> [--agent <publisher/name>] [--instructions]` | What a package may do, what is checked, and its skills. |
+| `aomi library on|off|reset <publisher/name>` | Turn a package on or off for yourself, or go back to the agent's default. |
+| `aomi library activate` | Activate a private package with a code (stdin or prompt). |
+| `aomi library remove <publisher/name>` | Remove a package you activated. |
+| `aomi library connect|disconnect <publisher/name> <slot>` | Add or remove your [person secret](/build/secrets#person-secrets) for a slot. |
+| `aomi secrets list|add <NAME…>|clear` | [Session secrets](/build/secrets#session-secrets). |
+| `aomi model-keys list|set <provider>|remove <provider>` | Your own [model keys](/build/keys#model-keys). |
+| `aomi chat --agent <publisher/name>` | Chat with one agent. |

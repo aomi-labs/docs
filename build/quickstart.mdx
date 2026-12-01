@@ -1,0 +1,174 @@
+---
+title: "Quickstart"
+description: "Publish a text-only package that lends on Base in about ten minutes. No Rust."
+---
+
+You will write a package that teaches the agent to supply to and withdraw from Aave V3 on Base, with money checks the host enforces. Then you publish it, turn it on and chat with it.
+
+**You need:** Node.js 20 or later, an account on [Aomi Build](https://aomi.build), and about ten minutes. No Rust.
+
+The finished package is the text-only part of the [`evm-lend` example](https://github.com/aomi-labs/docs/tree/main/package-examples/evm-lend).
+
+<Steps>
+  <Step title="Install the CLI">
+    ```sh
+    npm install -g @aomi-labs/cli@next
+    aomi --version
+    ```
+    {/* <!-- verify: CLI 2.x is published under the npm `next` dist-tag (lane D1); switch to @latest once 2.x is latest. --> */}
+  </Step>
+
+  <Step title="Start a project">
+    Pick your publisher slug: lowercase letters, digits and `-`. It becomes the first half of every name you publish.
+
+    ```sh
+    aomi build init lend-demo --publisher alice --name evm-lend
+    cd lend-demo
+    ```
+
+    This writes a root `aomi.toml`, a schema copy for your editor, and a first text-only package:
+
+    ```text
+    lend-demo/
+      aomi.toml               [project] publisher = "alice", [[packages]] path = "packages/evm-lend"
+      aomi.schema.json
+      packages/evm-lend/
+        aomi.toml             [package] name = "evm-lend"
+        skills/evm-lend.md
+    ```
+    {/* <!-- verify: exact init output (file list and printed JSON/text) on the final CLI. --> */}
+  </Step>
+
+  <Step title="Describe the contract">
+    Add Aave's pool on Base. The CLI looks the address up in Aomi's contract registry and writes its ABI to `abi/pool.json` with an `[onchain.pool]` stub:
+
+    ```sh
+    aomi build onchain add pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 --chain base --package evm-lend
+    ```
+
+    If the registry does not know a contract, pass the ABI yourself with `--file abi.json --address base=0x…`.
+    {/* <!-- verify: `onchain add` with a positional address and --chain word does the registry lookup (needs sign-in or not?); output text. --> */}
+  </Step>
+
+  <Step title="Write the money checks">
+    Open `packages/evm-lend/aomi.toml` and finish it:
+
+    ```toml packages/evm-lend/aomi.toml
+    [package]
+    name = "evm-lend"
+    display_name = "Lend on Base"
+    description = "Supply to or withdraw from Aave V3 on Base, and read a position."
+    world = 1
+    chains = ["base"]
+    tags = ["lending"]
+    skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "Supply to or withdraw from Aave V3 on Base, and read a position." }]
+
+    [onchain.pool]
+    address = { base = "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5" }
+    write = ["supply", "withdraw"]
+    approval_spender = true
+
+    [onchain.pool.check]
+    supply = { onBehalfOf = "$wallet" }
+    withdraw = { to = "$wallet" }
+
+    [onchain.pool.title]
+    supply = "Supply {asset}"
+    withdraw = "Withdraw {asset}"
+    ```
+
+    - `write` lists the functions the agent may stage on this contract. Anything else is refused.
+    - `check` says what an argument must be. Here a supply must credit the person's own wallet and a withdrawal must pay it. The host enforces this on every staged call.
+    - `approval_spender = true` lets the agent approve tokens to the pool.
+    - `title` is what the person sees on the review card; `{asset}` shows as the token's symbol.
+  </Step>
+
+  <Step title="Write the skill">
+    Replace `packages/evm-lend/skills/evm-lend.md` with the steps the model should follow:
+
+    ```markdown packages/evm-lend/skills/evm-lend.md
+    # Lend on Base
+
+    Use Aave V3 on Base to supply a token or withdraw it. Amounts use the token's own decimals.
+
+    ## Supply
+
+    1. Check the wallet's balance of the token and its allowance to `pool`.
+    2. If the allowance is short, stage an approval to `pool` for the amount.
+    3. Stage `supply` on `pool` with the token as `asset`, the amount, the wallet as `onBehalfOf` and referral code 0.
+    4. Simulate the approval and the supply together, in that order, before asking the person to sign.
+
+    ## Withdraw
+
+    1. Stage `withdraw` on `pool` with the token as `asset`, the amount (or the largest uint256 for everything) and the wallet as `to`.
+    2. Simulate it before asking the person to sign.
+    ```
+  </Step>
+
+  <Step title="Check it">
+    ```sh
+    aomi build doctor
+    aomi build test
+    ```
+
+    `doctor` runs publish's checks without building. `test` packs each package, checks it exactly as publish will, and runs its tests. A text-only package has nothing to compile, so this takes seconds.
+
+    ```text
+    ok
+    ```
+    {/* <!-- verify: doctor and test output for a text-only package on the final CLI. --> */}
+  </Step>
+
+  <Step title="Get a builder key">
+    In [Aomi Build](https://aomi.build), open **Keys** and create a builder key with the `package:publish` and `package:promote` capabilities. It is shown once. Keep it in your shell, never in a file you commit:
+
+    ```sh
+    export AOMI_BUILDER_KEY="ab_…"
+    aomi build whoami
+    ```
+
+    ```text
+    publisher  alice
+    key        package:publish package:promote
+    packages   (none)
+    agents     (none)
+    ```
+    {/* <!-- verify: key prefix and the `whoami` output with no packages yet (lane N spec §8). --> */}
+  </Step>
+
+  <Step title="Publish and promote">
+    ```sh
+    aomi build publish --promote
+    ```
+
+    ```text
+    package alice/evm-lend  release 1  sha256:…  live 1
+    ```
+
+    Release 1 is now live. Publish again after a change and you get release 2; `aomi build releases package evm-lend` lists them.
+    {/* <!-- verify: publish output line format. --> */}
+  </Step>
+
+  <Step title="Turn it on and chat">
+    A new package is off for everyone until they turn it on. Turn it on for yourself, then ask the agent:
+
+    ```sh
+    aomi login
+    aomi library on alice/evm-lend
+    aomi chat "Supply 10 USDC to Aave on Base"
+    ```
+
+    In the web app, open **Library**, find **Lend on Base** and turn it on. The agent stages an approval and a `supply`, simulates both, and shows a review card titled **Supply USDC**. Nothing moves until you sign.
+    {/* <!-- verify: a fresh package is off by default for non-default agents; `library on` output; review card title. --> */}
+  </Step>
+</Steps>
+
+## What you built
+
+You published a package with no code that the agent can use safely: it can only stage `supply` and `withdraw` on that one contract, and only in your favour. The same package works in every surface: the web app, the [widget](/integrate/ui/widget), the CLI, Telegram and MCP.
+
+## Next steps
+
+- Add a Rust tool that reads a position: [EVM calls](/build/packages/evm).
+- Bundle your package into your own agent built on `aomi/main`: [Agents](/build/agents).
+- Publish from GitHub Actions: [Publishing](/build/publishing#publish-from-ci).

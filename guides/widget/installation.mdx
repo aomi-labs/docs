@@ -3,7 +3,7 @@ title: "Installation"
 description: "Install the widget and optionally add a Para or Privy wallet."
 ---
 
-You need React 18 or 19 and an activated public App with its Application ID.
+You need React 18 or 19. The widget talks to `aomi/main` unless you pass `agent="publisher/name"`; your own agent must list your site in its [`allowed_origins`](/build/agents#all-fields).
 Production hosts require HTTPS; HTTP is accepted only on loopback hosts. In Next.js, mount the widget from a
 client component. The widget
 includes its compiled styles; Tailwind and the shadcn CLI are not required.
@@ -25,7 +25,7 @@ be removed in 5.0.
 
 The package does not read framework environment variables. Your host can read
 public values with `process.env.NEXT_PUBLIC_*` in Next.js or
-`import.meta.env.VITE_*` in Vite and pass them to `baseUrl`, `applicationId`, or
+`import.meta.env.VITE_*` in Vite and pass them to `baseUrl`, `agent`, or
 the selected auth factory. Provider secrets stay on your server.
 
 ## Privy
@@ -42,7 +42,7 @@ npm install @privy-io/react-auth@2.25.0 @privy-io/wagmi@1.0.6 \
 import { AomiWidget, privyAuth } from "@aomi-labs/widget";
 import "@aomi-labs/widget/styles.css";
 export default function Assistant() {
-  return <AomiWidget applicationId="123" auth={privyAuth({ appId: "YOUR_PUBLIC_PRIVY_APP_ID" })} />;
+  return <AomiWidget agent="aomi/main" auth={privyAuth({ appId: "YOUR_PUBLIC_PRIVY_APP_ID" })} />;
 }
 ```
 
@@ -62,7 +62,7 @@ npm install @getpara/react-sdk@2.19.0 @getpara/wagmi-v2-connector@2.19.0
 import { AomiWidget, paraAuth } from "@aomi-labs/widget";
 import "@aomi-labs/widget/styles.css";
 export default function Assistant() {
-  return <AomiWidget applicationId="123" auth={paraAuth({ apiKey: "YOUR_PUBLIC_PARA_PROJECT_KEY" })} />;
+  return <AomiWidget agent="aomi/main" auth={paraAuth({ apiKey: "YOUR_PUBLIC_PARA_PROJECT_KEY" })} />;
 }
 ```
 
@@ -73,7 +73,7 @@ is missing, the widget shows which package to install instead of failing the pag
 Pass public provider identifiers explicitly. Your host may load them from its
 own configuration, but the widget does not read environment variables. Allow
 your host origin in the provider's project settings when required. Never pass
-an App secret, provider secret or private key to browser code.
+a package secret, provider secret or private key to browser code.
 
 SDK loading and provider changes preserve the chat and composer draft. If your
 host presents provider choices, `preloadWalletProvider("privy" | "para")` warms

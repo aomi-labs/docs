@@ -26,7 +26,7 @@ export default function Assistant() {
   return (
     <div className="assistant-theme">
       <AomiWidget
-        applicationId="123"
+        agent="aomi/main"
         height="640px"
         theme="${mode}"
         showSidebar={${showSidebar}}

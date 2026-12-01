@@ -5,7 +5,7 @@ description: "Resolve widget authentication, wallet, and action issues with focu
 
 | You see | Check |
 | --- | --- |
-| Widget does not render | Package styles, `baseUrl`, and Application ID; an invalid prop shows its reason inside the widget |
+| Widget does not render | Package styles, `baseUrl`, and the `agent` id (a removed `applicationId` prop shows an error); an invalid prop shows its reason inside the widget |
 | Origin rejected | The origin is HTTPS (or loopback over HTTP) and matches the scheme, host, and port that created the session |
 | Sign-in does not complete | Provider environment and the active browser session |
 | Privy or Para login does not open | Install both packages for the selected provider, pass its public identifier and allow the host origin in its project settings. The wallet kit waits for SDK readiness and reports a startup failure inside the widget; choose the provider again to retry |
@@ -18,11 +18,10 @@ description: "Resolve widget authentication, wallet, and action issues with focu
 | Action cannot execute | The configured wallet exposes the capability required by `action.request.type` |
 | Pipeline returns `403` | Guest access can browse the staging catalog but cannot execute Pipeline mutations |
 | Operation expired | Start the action again and sign the new request |
-| Your App never answers; the default Agent does | `applicationId` alone does not route turns. Add [Direct routing](/guides/widget/quickstart#route-turns-to-your-app) with the same numeric ID |
-| "Conversation unavailable" right after you set or change the Application ID | The ID does not match a known App in this environment. Check it with `aomi app list`. Newer backends return `app_not_found` (`404`) |
-| "The session is busy" on the first message to your App | The App exists but is not active yet. [Activate it](/integrate/choose-surface#find-your-application-id-and-activate-your-app) and confirm `active=true artifact_ready=true loaded=true`. Newer backends return `app_inactive` (`409`) |
-| `401` when routing to your App | The App is private or not active, so it requires an App key. Newer backends return `app_key_required`. The widget cannot send App keys; make the App public and active |
-| `403` when routing to your App | An App key was sent but is not scoped to this App. Newer backends return `app_key_not_scoped` |
+| The wrong agent answers | Check the `agent` prop: `publisher/name`. Each thread keeps the agent it was created for; start a new thread after changing it |
+| `agent_not_found` (`404`) | No agent with that id in this environment, or it has no live release. Check it with `aomi chat --agent publisher/name` |
+| `origin_not_allowed` (`403`) | The agent's `allowed_origins` does not list your site's exact origin. Add it and publish the agent again |
+| `401` or `403` on a `signed-in` or `partner` agent | The visitor must sign in, or your backend must issue a [user token](/build/keys#partner-agents-and-user-tokens) |
 
 The `app_*` error codes ship with a backend update. Until your environment has it, match on the symptom in the first column.
 

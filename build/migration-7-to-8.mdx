@@ -1,0 +1,131 @@
+---
+title: "Migrating from SDK 7"
+description: "Move an SDK 7 App to SDK 8: App becomes package plus agent, DynAomiTool becomes Tool, aomi-build deploy becomes aomi build publish."
+---
+
+SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App** was one thing that held both code and a chat persona; in SDK 8 that splits into a **package** (tools and skills) and an **agent** (voice, chains, which packages). Code now runs in a sandbox, and transactions are checked against the `[onchain]` rules you declare.
+
+## What maps to what
+
+| SDK 7 | SDK 8 |
+| --- | --- |
+| App, plugin, Aomi App | **package** (code and text) plus, if it had a persona, an **agent** |
+| Native `cdylib` loaded by the runtime | WebAssembly component (`wasm32-wasip2`) run in a sandbox |
+| `DynAomiTool` with `run` / `run_async` / `run_with_routes` | `Tool` with one `async fn run(args, &Ctx) -> Result<Outcome>` |
+| `DynToolCallCtx` | `Ctx` |
+| `dyn_aomi_app!(…)` with preamble, secrets, namespaces | `aomi_sdk::package!(ToolA, ToolB)`; the preamble becomes a skill (`skills/*.md`) or the agent's `voice`; secrets become `[[secrets]]` slots |
+| `ToolReturn::with_route(…)` / `RouteStep` | `Outcome::stage(…).tx(…).then(tool, note, &state)` or `Outcome::sign(…).then(…)` |
+| `[app]` in `aomi.toml` | `[package]` in the package's `aomi.toml`; `[[agents]]` in the project's root `aomi.toml` |
+| `applicationId` (a number) | the agent id `publisher/name`, for example `alice/saver` |
+| `aomi-build init` / `compile` / `deploy` | `aomi build init` / `test` / `publish --promote` (npm `@aomi-labs/cli`) |
+| `aomi-run` (local runner) | `aomi build test` (fixtures in the real sandbox) and `cargo test` (fixtures natively) |
+| Redeploy, roll back a deploy | publish a new release, promote a release (rolling back is promoting an earlier number) |
+| GitHub "Projects" in the Developer Platform | a project is just the folder with the root `aomi.toml`; publish from CI with `publish-packages.yml` |
+| App credentials | person secrets (`aomi library connect`) or builder secrets (`aomi build secret set`) |
+| App access keys | activation codes (`aomi build codes`, `aomi library activate`) |
+| `cargo install aomi-sdk --features cli` | `cargo install aomi-openapi` |
+
+## Steps
+
+<Steps>
+  <Step title="Make a project">
+    ```sh
+    npm install -g @aomi-labs/cli@next
+    aomi build init my-project --publisher <your-slug> --name <app-name>
+    ```
+
+    Move your crate's source into `packages/<app-name>/src/`. Keep `crate-type = ["cdylib"]` and set the dependency to `aomi-sdk = "8"`.
+  </Step>
+
+  <Step title="Rewrite each tool">
+    Before (SDK 7):
+
+    ```rust
+    impl DynAomiTool for Greet {
+        type App = MyApp;
+        type Args = GreetArgs;
+        const NAME: &'static str = "greet";
+        const DESCRIPTION: &'static str = "Say hello.";
+        fn run(_app: &MyApp, args: GreetArgs, _ctx: DynToolCallCtx) -> Result<serde_json::Value, String> {
+            Ok(serde_json::json!({ "message": format!("Hello, {}", args.name) }))
+        }
+    }
+    ```
+
+    After (SDK 8):
+
+    ```rust
+    impl aomi_sdk::Tool for Greet {
+        const NAME: &'static str = "greet";
+        const DESCRIPTION: &'static str = "Say hello.";
+        type Args = GreetArgs;
+        async fn run(args: GreetArgs, _ctx: &aomi_sdk::Ctx) -> aomi_sdk::Result<aomi_sdk::Outcome> {
+            Ok(aomi_sdk::Outcome::data(serde_json::json!({ "message": format!("Hello, {}", args.name) })))
+        }
+    }
+
+    aomi_sdk::package!(Greet);
+    ```
+
+    - There is no app state argument: a package is stateless between calls. Keep state in `then` continuations or behind your own API.
+    - Replace `reqwest` or other HTTP clients with `aomi_sdk::http`, and list each host in `[network] hosts`.
+    - Errors are `aomi_sdk::err(code, message)` instead of `String`.
+    - Transactions are returned as `Outcome::stage(summary).tx(StageTx::evm(args))` and must target an `[onchain]` contract you declared.
+  </Step>
+
+  <Step title="Move the preamble and secrets">
+    Put the SDK 7 preamble's protocol instructions into `skills/<name>.md` and list it in `[package] skills`. Put persona text ("You are …") into an agent's `voice`.
+
+    For each SDK 7 secret, add a slot:
+
+    ```toml
+    [[secrets]]
+    name = "API_KEY"
+    owner = "builder"        # you set it; "person" if each user brought their own
+    hosts = ["api.example.com"]
+    header = "x-api-key"
+    ```
+
+    Set builder values with `aomi build secret set <package> API_KEY`.
+  </Step>
+
+  <Step title="Declare contracts">
+    For every contract your tools staged transactions against, add an `[onchain.<label>]` entry with `aomi build onchain add`, list the functions under `write`, and add `check` lines for recipients and owners. See [Text-only packages](/build/packages/text-only#onchain-entries). In SDK 8 a staged call to anything not declared is refused.
+  </Step>
+
+  <Step title="Add an agent if the App had a persona">
+    ```sh
+    aomi build new agent <app-name>
+    ```
+
+    Set `voice`, `chains` and `packages`. To keep everything people get from the default agent, add `extends = "aomi/main"`. See [Agents](/build/agents).
+  </Step>
+
+  <Step title="Test and publish">
+    Replace `aomi-run` sessions with fixtures (see [Testing](/build/testing)), then:
+
+    ```sh
+    aomi build test
+    export AOMI_BUILDER_KEY="ab_…"
+    aomi build publish --promote
+    ```
+  </Step>
+
+  <Step title="Update integrations">
+    | Where | Before | After |
+    | --- | --- | --- |
+    | Widget | `<AomiWidget applicationId="123" />` and `routing={…}` | `<AomiWidget agent="alice/saver" />` |
+    | Client SDK | `target: { mode: "direct", applicationId }` | name the agent: `agent: "alice/saver"` |
+    | Pipeline API | `/v1/pipeline/apps`, `/v1/pipeline/skills` | `/v1/pipeline/packages`, `/v1/pipeline/packages/{package}/skills/{file}` |
+    | Account API | `/v1/account/apps/{applicationId}`, `…/secrets` | `/v1/account/packages`, `/v1/account/packages/{packageId}/choice`, `/v1/account/packages/{packageId}/secrets/{slot}`, `/v1/account/packages/activate` |
+    | MCP | "List Apps" on the Pipeline MCP | packages on the Pipeline MCP; one agent at `/v1/agents/{agent}/mcp` |
+    | CLI 0.x | `aomi app`, `aomi deploy`, `aomi secret add NAME=value` | `aomi library`, `aomi build publish`, `aomi secrets add NAME` (value from stdin) |
+    {/* <!-- verify: client SDK option name for choosing an agent; widget no longer takes `routing` (AomiFrame takes AomiRoutingConfig { agents, defaultAgent }). --> */}
+  </Step>
+</Steps>
+
+## What is gone
+
+- Native plugins and `aomi-run`. All package code runs in the sandbox.
+- The Developer Platform's GitHub deploy flow and its "Projects". Publish with the CLI or `publish-packages.yml`.
+- Numeric application ids. Agents are named.
