@@ -4,7 +4,7 @@ sidebarTitle: "Overview"
 description: "Install the aomi client CLI, run Agent and Pipeline commands, manage sessions, and review wallet Actions."
 ---
 
-The `aomi` command ships in the [`@aomi-labs/cli`](https://www.npmjs.com/package/@aomi-labs/cli) npm package. It gives terminal users and coding agents the same Agent, Pipeline, account, and wallet surfaces as the TypeScript client.
+The `aomi` command ships in the [`@aomi-labs/cli`](https://www.npmjs.com/package/@aomi-labs/cli) npm package. It gives terminal users and coding agents the same Agent, Pipeline, account, and wallet surfaces as the TypeScript client, `@aomi-labs/client`.
 
 <Warning>
   This is the **client** CLI. It calls a running Aomi environment. Use the Rust
@@ -13,13 +13,14 @@ The `aomi` command ships in the [`@aomi-labs/cli`](https://www.npmjs.com/package
 </Warning>
 
 <Note>
-  `@aomi-labs/cli` owns the terminal command. `@aomi-labs/client` is the TypeScript
-  SDK; its legacy command prints migration instructions. This guide targets CLI
-  `0.2.0` or newer. Check `aomi --version` and `aomi tx --help` after installing.
-  Installing a skill does not upgrade an existing global binary.
+  These pages describe merged frontend source `d888c04fe`: `@aomi-labs/cli`
+  0.1.0 and `@aomi-labs/client` 0.10.0. A merged package version does not confirm
+  npm publication. Use these examples after the matching CLI release is
+  published, and check `aomi --version` and command help against your installed
+  release. Account and wallet operations also need a compatible backend.
 </Note>
 
-Use `https://aomi.chat` for production. Published CLI `0.2.0` still has the retired hostname as its built-in default, so explicitly set the backend after installing. Override the environment for one command with `--backend-url`, or persist it with `aomi config set-backend`.
+By default, the CLI calls `https://aomi.chat`. Override the environment for one command with `--backend-url`, or persist it with `aomi config set-backend`.
 
 ## Install
 
@@ -28,7 +29,6 @@ Run once without installing globally:
 ```bash
 npx @aomi-labs/cli@latest --version
 npx @aomi-labs/cli@latest --help
-npx @aomi-labs/cli@latest config set-backend https://aomi.chat
 ```
 
 Install the `aomi` binary globally:
@@ -37,18 +37,20 @@ Install the `aomi` binary globally:
 npm install -g @aomi-labs/cli@latest
 aomi --version
 aomi --help
-aomi config set-backend https://aomi.chat
 ```
 
-Or add the client to a project:
+Or add the CLI to a project:
 
 ```bash
 pnpm add @aomi-labs/cli
 pnpm exec aomi --version
-pnpm exec aomi config set-backend https://aomi.chat
 ```
 
 Examples on this page use the global `aomi` binary. Substitute `npx @aomi-labs/cli@latest` when you do not want a global install.
+
+Client 0.10.0 retains a deprecated `aomi` shim that forwards to an installed
+`@aomi-labs/cli`. Without that package, it exits with installation instructions.
+The shim will be removed in client 1.0.0; install the CLI directly for new setups.
 
 ## Start with Agent chat
 
@@ -91,24 +93,17 @@ aomi chat "get a quote" --mode direct --app zerox --new-session
 
 `--app` or `--application-id` implies Direct mode. Do not combine either selector with `--mode auto`.
 
-## Review a durable Commit
+## Review an Agent Action
 
-When an Agent turn prepares a transaction, inspect its durable Commit before signing:
-
-```bash
-aomi tx list --json
-aomi tx export <commit-id> --format commit
-```
-
-Match the sender, chain, recipient, token, amount, fees, and simulation evidence
-in the review to your intent. With your configured signer and explicit authorization:
+When an Agent turn needs your wallet, the CLI exposes a pending Action. Read it before executing it:
 
 ```bash
-aomi tx sign <commit-id>
+aomi tx list
+aomi tx simulate <action-id>
+aomi tx sign <action-id> --private-key 0xYourPrivateKey
 ```
 
-A Commit's simulation evidence belongs to its durable review. `aomi tx simulate`
-accepts legacy EVM Action IDs. See [Transactions and signing](/reference/client-cli/transactions-and-signing).
+The `tx` name is retained for CLI compatibility. The current API object is an **Action**, which can represent EVM execution, SVM execution, or a signature request. See [Transactions and signing](/reference/client-cli/transactions-and-signing).
 
 ## Work with Pipeline directly
 
@@ -132,7 +127,9 @@ aomi account login
 aomi account whoami
 ```
 
-The default login uses OAuth device authorization for exact resources. npm `0.7.6` requests Agent and Pipeline grants. Merged `0.9.4` source also requests an Account grant for App installation and credential management. Wallet login is also available:
+The default login uses OAuth device authorization for separate Agent, Pipeline,
+and Account grants. The Account grant covers account-owned operations, including
+App installation and credential management. Wallet login is also available:
 
 ```bash
 aomi account login --wallet --private-key 0xYourPrivateKey
