@@ -37,7 +37,7 @@ audience = "public"
 | `[[packages]]` | `path` | A package folder, relative to the root, inside it. |
 | `[[agents]]` | | One agent. All fields are on the [Agents](/build/agents#all-fields) page. |
 
-### [[agents]] fields
+### `[[agents]]` fields
 
 `name`, `display_name`, `voice` (Markdown path), `chains`, `packages`, `defaults`, `exclude`, `extends` (`publisher/name[@number]`), `model_cost` (`builder` \| `person`), `audience` (`public` \| `signed-in` \| `partner`), `user_token_key`, `allowed_origins`, `subagents`, `read_only`, and the tables below.
 
@@ -61,7 +61,7 @@ tags = ["lending"]
 skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "…" }]
 ```
 
-### [package]
+### `[package]`
 
 | Field | Meaning |
 | --- | --- |
@@ -74,7 +74,7 @@ skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "…" }]
 | `tags` | From `lending`, `dex`, `bridge`, `staking`, `perps`, `prediction`, `payments`, `yield`, `rwa`, `nft`, `data`, `social`, `wallet`. |
 | `skills` | `[{ id, path, description }]`: Markdown files the model loads when `description` matches. |
 
-### [onchain.&lt;label&gt;]
+### `[onchain.<label>]`
 
 | Field | Meaning |
 | --- | --- |
@@ -88,29 +88,29 @@ skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "…" }]
 
 The interface file is `abi/<label>.json` on EVM and `idl/<label>.json` on Solana. An address-only entry needs none. See [Text-only packages](/build/packages/text-only#onchain-entries).
 
-### [[secrets]]
+### `[[secrets]]`
 
 `name`, `owner` (`builder` \| `person`), `description`, `required`, `hosts`, `header`, `format`, `query`, `hmac`, `encoding` (`utf8` \| `base64`), `reveal`. See [Secrets](/build/secrets).
 
-### [network]
+### `[network]`
 
 | Field | Meaning |
 | --- | --- |
 | `hosts` | The hosts the package's code may call. |
 | `pace` | `[{ host, rate = { count, per }, burst, weights, max_wait, skip_with }]`: per-host rate limits. |
 
-### [capabilities]
+### `[capabilities]`
 
 | Field | Meaning |
 | --- | --- |
 | `transactions` | The families the package may stage for: `["evm"]`, `["svm"]`. |
 | `signatures` | `[{ kind, domains = [{ chain_id, verifying_contract, name, version }], primary_types }]`: the signature requests it may make. |
 
-### [limits]
+### `[limits]`
 
 `timeout_s`, `memory_mib`, `http_requests`, `chain_reads`: per call, within the host's caps.
 
-### [tools.&lt;name&gt;]
+### `[tools.<name>]`
 
 | Field | Meaning |
 | --- | --- |
