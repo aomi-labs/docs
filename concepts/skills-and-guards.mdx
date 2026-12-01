@@ -16,6 +16,9 @@ Skills make protocol execution faster, more token-efficient, and more reliable. 
 - specialized tools;
 - protocol-specific hooks and guards.
 
+Every skill ships in a **package**: Aomi's protocol packages (`aomi/aave`, `aomi/jupiter`, …) and the ones builders publish. A package's `[onchain]` section in `aomi.toml` is the source of its guard table: the contracts, writes, approval spenders and money checks described below. See [Text-only packages](/build/packages/text-only) to write one.
+{/* <!-- verify: skill engine field names (tool_names, chain_ids) and activation results against the SDK 8 host; how package skills are indexed and activated. --> */}
+
 Aomi initially sees only a compact index of compatible skills. It activates the relevant one or two skills for the request, then loads their detailed instructions and skill-owned tools. This keeps unrelated protocol context out of the model while preserving Aomi's ability to work with public contracts when no specialized skill is required.
 
 ## How skills work
@@ -28,14 +31,14 @@ sequenceDiagram
     participant Agent as Aomi agent
     participant Engine as Skill engine
     participant Catalog as Skill catalog
-    participant Tools as App tools
+    participant Tools as Agent tools
     participant Guards as Hooks and guards
     participant Chain as Supported chain
 
     User->>Agent: Swap 1 ETH for USDC on Uniswap
 
     Agent->>Engine: Discover compatible skills
-    Engine->>Catalog: Filter by App tools and wallet chain
+    Engine->>Catalog: Filter by the agent's tools and wallet chain
     Catalog-->>Engine: Compact matching skill index
     Engine-->>Agent: uniswap: swap, AMM, Ethereum, Monad
 
@@ -119,7 +122,7 @@ Every skill is compiled into a common runtime format. The following excerpt is b
 | `id` | Stable identifier used during activation. |
 | `description` | Helps the model decide when the skill is relevant. |
 | `tags` | Discovery terms describing supported intents and protocols. |
-| `tool_names` | Base tools the current App must provide. |
+| `tool_names` | Base tools the current agent must provide. |
 | `injected_tools` | Skill-owned tools exposed only after activation. |
 | `instruction_md` | Protocol procedure and critical execution rules. |
 | `tool_hooks` | Checks applied before or after particular tool calls. |
@@ -129,7 +132,7 @@ Every skill is compiled into a common runtime format. The following excerpt is b
 
 ## Discovery and activation
 
-Discovery is scoped to the current thread. Aomi lists only skills whose required tools are available in the selected App. The compact index includes each skill's intent, tags, and chain scope without loading its complete instructions.
+Discovery is scoped to the current thread. Aomi lists only skills of packages on in the thread whose required tools the agent provides. The compact index includes each skill's intent, tags, and chain scope without loading its complete instructions.
 
 The model normally activates one or two relevant skills in the first pass of a request:
 
@@ -152,10 +155,10 @@ Only active skills contribute detailed instructions, injected tools, hooks, and 
 
 ## Base tools and skill-owned tools
 
-An App provides the base tools that determine which skills it can support. A skill can also contribute specialized tools that remain inaccessible until activation.
+The agent provides the base tools that determine which skills it can support. A skill can also contribute specialized tools that remain inaccessible until activation.
 
 ```text
-App tools
+Agent tools
 ├── encode_and_call
 ├── simulate_batch
 ├── evm_stage_tx
@@ -186,7 +189,7 @@ Instructions improve planning and calldata construction, but they do not enforce
 
 ## The guard system
 
-Skills do more than tell the model how a protocol works. They also bind guard data and named checks to the tools that construct or simulate an action. The instructions help the model plan. The guards enforce what the action may contain.
+Skills do more than tell the model how a protocol works. Their package also binds guard data and named checks to the tools that construct or simulate an action. In a package, you write that data as `[onchain]` entries; `verify = "builtin/evm/<protocol>"` adds one of Aomi's builtin evaluators for calls simple checks cannot express. The instructions help the model plan. The guards enforce what the action may contain.
 
 Each active skill can contribute three kinds of protection:
 
@@ -235,14 +238,14 @@ The same rule applies at dispatch. A critical pre-call finding stops the tool be
 
 Skill instructions cannot weaken these checks. Updating the wording or procedure for a skill does not replace its compiled guard bindings or protocol safety data.
 
-## App and chain compatibility
+## Agent and chain compatibility
 
 A skill must pass several gates before it can activate:
 
 | Result | Meaning |
 | --- | --- |
 | `invalid` | The requested skill ID is not in the catalog. |
-| `missing_tools:<tools>` | The selected App does not provide every required base tool. |
+| `missing_tools:<tools>` | The agent does not provide every required base tool. |
 | `wrong_chain:<details>` | The connected wallet is on an unsupported chain. |
 | `token_budget_trim` | Activating the complete selection would add too much context. |
 | `invalid_guard` | The skill's guard data could not be resolved, so activation failed closed. |
@@ -251,7 +254,7 @@ When the wallet chain is known, a chain-scoped skill activates only on one of it
 
 ## Protocol catalog
 
-The built-in catalog currently contains protocol skills for:
+Aomi's own packages currently cover:
 
 - **Swaps and DEXs:** Uniswap, 1inch, Curve, SushiSwap, Aerodrome, Jupiter, Raydium, and LiFi.
 - **Lending:** Aave, Compound, Morpho, and Kamino.
@@ -261,13 +264,13 @@ The built-in catalog currently contains protocol skills for:
 - **Solana protocols:** Jupiter, Raydium, Kamino, Marinade, Meteora, Sanctum, Squads, and OpenBook.
 - **Wallet and asset utilities:** native balances, ERC-20 holdings, allowances, and account inspection.
 
-The catalog can expand without making every request carry every protocol's interfaces and instructions.
+Builders add more by publishing packages; the catalog grows without making every request carry every protocol's interfaces and instructions.
 
-## Skills and Apps
+## Skills and agents
 
-An App supplies the thread's permanent tool surface and policy. Runtime skills add task-specific protocol guidance and temporary tool access. Activating a skill cannot replace or weaken the App's policy.
+An agent supplies the thread's permanent tool surface and policy. Package skills add task-specific protocol guidance and temporary tool access. Activating a skill cannot replace or weaken the agent's policy.
 
-The App's own manifest policy remains in scope for every turn that runs the App. It is separate from catalog skills, which have discovery and activation semantics. When both apply, their constraints compose and can only narrow what the transaction may do.
+The agent's own policy (its `wallet_rules`, `read_only` and the person's wallet policies) remains in scope for every turn that runs the agent. It is separate from catalog skills, which have discovery and activation semantics. When both apply, their constraints compose and can only narrow what the transaction may do.
 
 ## Related documentation
 
@@ -276,7 +279,7 @@ The App's own manifest policy remains in scope for every turn that runs the App.
     Follow an action from construction through simulation, signing, and broadcast.
   </Card>
   <Card title="Architecture" icon="diagram-project" href="/concepts/architecture">
-    See how Apps, tools, models, and execution fit together.
+    See how agents, packages, models, and execution fit together.
   </Card>
   <Card title="Transaction safety" icon="shield-halved" href="/security/transaction-safety">
     Understand the checks that prevent unsafe execution.

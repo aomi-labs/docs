@@ -8,9 +8,9 @@ Aomi exposes two Streamable HTTP MCP resources. Choose the resource that matches
 | Resource     | Production URL                          | Use it for                                                                                        |
 | ------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Agent MCP    | `https://mcp.aomi.dev/`    | Start or continue Agent turns, read progress, interrupt work, and find account-owned sessions.    |
-| Pipeline MCP | `https://mcp.aomi.dev/pipeline` | Discover Apps and operation schemas, then execute one operation or a multi-step program directly. |
+| Pipeline MCP | `https://mcp.aomi.dev/pipeline` | Discover packages and operation schemas, then execute one operation or a multi-step program directly. |
 
-For staging, use `https://mcp-staging.aomi.dev/` and `https://mcp-staging.aomi.dev/pipeline`. Accounts, OAuth grants, sessions, and App inventory are environment-specific.
+For staging, use `https://mcp-staging.aomi.dev/` and `https://mcp-staging.aomi.dev/pipeline`. Accounts, OAuth grants, sessions, and published packages and agents are environment-specific.
 
 <Warning>
   `/api/mcp` and `/api/mcp/direct` are removed. They are not aliases for the
@@ -90,7 +90,7 @@ codex mcp get aomi-pipeline
 ```
 
 Open a fresh client session to reload tool discovery. Use `aomi_list_sessions`
-for an Agent read and `aomi_list_apps` for Pipeline discovery. OAuth credentials
+for an Agent read and `aomi_list_packages` for Pipeline discovery. OAuth credentials
 must be issued for the exact URL you connected; do not copy tokens between resources.
 
 The MCP endpoints accept POST and OPTIONS. A plain browser GET can return `404`
@@ -128,25 +128,24 @@ Pipeline MCP currently exposes:
 | Tool                     | Purpose                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------- |
 | `aomi_get_agent_context` | Resolve the account's deterministic Pipeline thread and initial catalog context. |
-| `aomi_list_apps`         | List Apps.                                                                       |
-| `aomi_search_apps`       | Search Apps by intent or name.                                                   |
-| `aomi_select_app`        | Read one App and its namespace catalog.                                          |
-| `aomi_list_namespaces`   | List namespaces for an App.                                                      |
-| `aomi_search_tools`      | Search tools, optionally within an App.                                          |
-| `aomi_list_tools`        | List tools for an App or namespace.                                              |
+| `aomi_list_packages`     | List the packages on for the agent.                                              |
+| `aomi_describe_package`  | Read one package: what it may do and its tools.                                  |
+| `aomi_search_tools`      | Search tools, optionally within a package.                                       |
+| `aomi_list_tools`        | List tools, optionally for one package.                                          |
 | `aomi_describe_tool`     | Read the exact input schema for one tool.                                        |
 | `aomi_call_tool`         | Validate and execute one tool call.                                              |
 | `aomi_run`               | Execute a multi-step program whose intermediate values feed later calls.         |
 
 Use a broad-to-narrow workflow:
 
-1. Search or list Apps.
-2. Select the App.
+1. List the packages.
+2. Describe the package.
 3. Search or list its tools.
 4. Describe the exact tool to obtain its live schema.
 5. Use `aomi_call_tool` for one operation or `aomi_run` for a dependent multi-step flow.
 
-Hosted Apps require their numeric `application_id` and can also require a platform selector. The authenticated resource's live `tools/list` response is the final authority if the inventory changes.
+Calls run as `aomi/main` unless you name an agent. To connect to one agent only, use its own endpoint, `https://aomi.chat/v1/agents/{agent}/mcp`, with the agent id as one encoded path segment (`alice%2Fsaver`). The authenticated resource's live `tools/list` response is the final authority if the inventory changes.
+{/* <!-- verify: Pipeline MCP tool list on the final host (aomi_list_packages, aomi_describe_package) and whether a per-agent MCP host exists on mcp.aomi.dev. --> */}
 
 ## OAuth and wallet authority
 

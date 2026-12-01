@@ -1,6 +1,6 @@
 ---
 title: "Glossary"
-description: "Find concise definitions for the terms used across Aomi execution, wallets, permissions, payments, and App development."
+description: "Find concise definitions for the terms used across Aomi execution, wallets, permissions, payments, packages and agents."
 ---
 
 Terms as Aomi uses them, A to Z. Each entry gives the plain meaning first, then the mechanics, then the page that owns the concept.
@@ -11,19 +11,31 @@ Smart-account execution lets a programmable account handle a batch of approvals 
 
 ### account merge
 
-Combining another verified account into the account you are signed in to. Chats, wallets, and credits move; the source account closes. Its saved model keys and App secrets do not carry over, and its signed-in sessions end. Wallet keys and onchain funds do not move. See [Accounts and wallets](/concepts/accounts-and-wallets#when-two-sign-in-methods-open-different-accounts).
+Combining another verified account into the account you are signed in to. Chats, wallets, and credits move; the source account closes. Its saved model keys and package secrets do not carry over, and its signed-in sessions end. Wallet keys and onchain funds do not move. See [Accounts and wallets](/concepts/accounts-and-wallets#when-two-sign-in-methods-open-different-accounts).
+
+### activation code
+
+A code that turns on a private package for the person who enters it (`aomi library activate`, **Activate package**). Created with `aomi build codes`. See [Auth and keys](/build/keys#activation-codes).
 
 ### Active wallet
 
 The selected, usable signer for one chain family on this device. A connected or linked wallet is not necessarily Active, and the label does not enable automatic signing. See [Accounts and wallets](/concepts/accounts-and-wallets#connected-linked-and-active).
 
-### Aomi App
+### agent
 
-The deployed unit a builder ships. It combines your plugin tools and system prompt on the hosted runtime. Users select an App in the portal, CLI, and Developer Platform. See the [Build overview](/build).
+What people chat with: a voice, chains and a set of packages, declared in `[[agents]]` of a project's root `aomi.toml` and named `publisher/name`. `aomi/main` is Aomi's own. See [Agents](/build/agents).
+
+### Aomi Build
+
+[aomi.build](https://aomi.build), the web console for builders: packages, agents, releases, keys, model keys and channels. It does the same work as `aomi build` in the CLI. See [Aomi Build](/build/developer-platform).
 
 ### aomi-core namespace
 
-The platform's own tool group, shipping runtime capabilities such as the scheduling tools `schedule_cron`, `spawn_thread`, and `wake_on_condition`. The default App includes it; a custom App opts in. See [Asynchronous tasks](/concepts/asynchronous-tasks).
+The platform's own tool group, shipping runtime capabilities such as the scheduling tools `schedule_cron`, `spawn_thread`, and `wake_on_condition`. `aomi/main` includes it. See [Asynchronous tasks](/concepts/asynchronous-tasks).
+
+### aomi/main
+
+Aomi's own agent, the default in the web app, widget and CLI. Your agent can start from it with `extends`. See [Agents](/build/agents#extends).
 
 ### batch
 
@@ -31,15 +43,19 @@ An EVM group of pending transactions treated as one unit. A batch can contain an
 
 ### beneficiary
 
-The wallet address that receives fees from a priced tool. Declare it in the `[[beneficiaries]]` section of an App's pricing sidecar. Settlement occurs per beneficiary, so one receipt can clear fees across several Apps. See [Fees](/concepts/payments).
+The wallet address that receives fees from a priced tool. Settlement occurs per beneficiary, so one receipt can clear fees across several packages. See [Fees](/concepts/payments).
+
+### builder
+
+The person signed in to Aomi Build who publishes packages and agents for a publisher.
+
+### builder key
+
+The credential the CLI and CI use for `aomi build` commands, with capabilities such as `package:publish` and `package:secrets`. See [Auth and keys](/build/keys#builder-keys).
 
 ### canonical account
 
-The account identity that owns threads, Apps, settings, and wallet signing policies. Aomi links a person's addresses across chains to this account instead of treating an address as the user. See [Accounts and wallets](/concepts/accounts-and-wallets).
-
-### connected wallet
-
-A wallet available to the current browser through a wallet app or provider. Connecting alone does not prove its ownership to Aomi or choose its signing policy. See [Accounts and wallets](/concepts/accounts-and-wallets#connected-linked-and-active).
+The account identity that owns threads, Library choices, settings, and wallet signing policies. Aomi links a person's addresses across chains to this account instead of treating an address as the user. See [Accounts and wallets](/concepts/accounts-and-wallets).
 
 ### condition trigger
 
@@ -48,6 +64,10 @@ A deferred intent that fires when observable state matches a rule: a read-tool p
 ### confirm judge
 
 An optional safety check before a risky condition trigger executes: a detached, read-only agent pass that must return an explicit yes. A no, a stall, or a crash fails closed without consuming a retry attempt. See [Asynchronous tasks](/concepts/asynchronous-tasks).
+
+### connected wallet
+
+A wallet available to the current browser through a wallet app or provider. Connecting alone does not prove its ownership to Aomi or choose its signing policy. See [Accounts and wallets](/concepts/accounts-and-wallets#connected-linked-and-active).
 
 ### credit
 
@@ -60,10 +80,6 @@ The state of an asynchronous task after three claimed runs fail to complete. Aom
 ### delegated grant
 
 A revocable authorization that lets an embedded wallet provider such as Privy or Para sign without a prompt for each transaction. The `auto` signing mode requires an active grant. An expired or revoked grant makes the next signing request fail. See [Configure approvals](/security/configure-approvals).
-
-### Developer Platform
-
-[build.aomi.dev](https://build.aomi.dev), the web control plane for Aomi Apps: create, deploy, activate, and operate from the browser, plus secrets, provider keys, bot integrations, usage, logs, and metrics. It drives the same backend lifecycle as the `aomi-build` CLI. See [Developer Platform](/build/developer-platform).
 
 ### drain vector
 
@@ -81,13 +97,17 @@ The standard for signing typed, structured data instead of raw bytes, so a walle
 
 The standard that lets an existing externally-owned account temporarily act as a smart account, gaining batching without migrating to a new address. The other rail in Aomi's AA lane, alongside EIP-4337. See [How execution works](/trade/execution).
 
+### extends
+
+An `[[agents]]` field: start from another agent's packages and defaults at its live release when you publish, or at a pinned number (`aomi/main@12`). See [Agents](/build/agents#extends).
+
 ### fork
 
 A temporary copy of live chain state used to simulate transactions before signing. It reports balance changes, gas, and revert reasons without spending gas or changing the live chain. See [How execution works](/trade/execution).
 
 ### guards
 
-The layer that decides what may be staged at all, before any signature is in play: App guard tables (allowlists of contracts, selectors, and spenders), protocol guards (drain-vector checks), per-call value caps, and read-only threads. Anything a guard cannot decode fails closed. See [Transaction safety](/security/transaction-safety).
+The layer that decides what may be staged at all, before any signature is in play: package `[onchain]` rules (allowlisted contracts, writes, spenders and money checks), protocol guards (drain-vector checks), per-call value caps, and read-only threads. Anything a guard cannot decode fails closed. See [Transaction safety](/security/transaction-safety).
 
 ### harness
 
@@ -107,39 +127,43 @@ A public wallet address whose account relationship Aomi has verified using a wal
 
 ### LLM interface
 
-The runtime component that connects agent threads to models. Your plugin declares which model an App uses, and the runtime handles model selection and scheduling. See the architecture overview on the [Introduction](/).
+The runtime component that connects agent threads to models. The runtime handles model selection and scheduling for every agent. See the architecture overview on the [Introduction](/).
 
 ### MCP
 
 Model Context Protocol is a standard for connecting an AI client to external tools. Aomi hosts Agent MCP at `https://mcp.aomi.dev/` and Pipeline MCP at `https://mcp.aomi.dev/pipeline`. Each requires its own exact OAuth audience. Clients can search tools, read chain state, and stage transactions inside your account. Signing always completes on a wallet surface. See [MCP](/guides/mcp).
 
-### namespace
+### model key
 
-A named group of related tools inside an App. Pipeline discovery lists the current catalog through the `/v1/pipeline` directory tree. `aomi-core` is Aomi's namespace. See [MCP](/guides/mcp).
+Your own model provider key. With one set, chats bill the provider directly instead of Aomi credits. See [Auth and keys](/build/keys#model-keys).
 
 ### non-custodial
 
 Aomi does not hold private keys or funds. The agent composes and simulates transactions. Only the user's wallet or a provider with a revocable delegated grant can sign. See [Accounts and wallets](/concepts/accounts-and-wallets).
 
+### onchain
+
+A package's contract facts: `[onchain.<label>]` entries with addresses, the writes the agent may stage, money checks and review titles. The host enforces them on every staged transaction. See [Text-only packages](/build/packages/text-only#onchain-entries).
+
 ### outcome fee
 
-A percentage of the value moved by a supported transaction. Aomi adds the fee to the signed smart-account transaction and pays it in the asset being moved. Declare the fee with an `[[outcome]]` rule in the App pricing file. See [Fees](/concepts/payments).
+A percentage of the value moved by a supported transaction. Aomi adds the fee to the signed smart-account transaction and pays it in the asset being moved. See [Fees](/concepts/payments).
+
+### package
+
+The unit a builder writes and publishes: an `aomi.toml`, Markdown skills, optional `[onchain]` contracts and, for a Rust package, a WebAssembly component. Named `publisher/name`. A **text-only package** has no code; a **Rust package** adds tools. See [Concepts](/build).
 
 ### permit
 
 A wallet-signed authorization that changes a wallet's signing mode. EVM uses an EIP-712 message, while Solana uses a canonical Ed25519 message. Permits are replay-protected and expire within five minutes. See [Configure approvals](/security/configure-approvals).
 
-### plugin
+### project
 
-The thing a builder writes: a small Rust crate compiled to a shared library, declared with the `dyn_aomi_app!` macro and an `aomi.toml` config, wrapping your external APIs as tools with a system prompt. The runtime loads plugins dynamically, with no restart; deployed, a plugin becomes an App. See the [Build overview](/build).
+The folder that holds a root `aomi.toml`: a publisher, its `[[packages]]` folders and its `[[agents]]`. See [Concepts](/build#project-and-the-root-aomi-toml).
 
-### preamble
+### publisher
 
-The system prompt that defines an App's role, constraints, and tool usage. A plugin treats it as configuration rather than a suggestion. See the [Build overview](/build).
-
-### Project
-
-A GitHub repository connected to the Developer Platform. One Project can ship several Apps, and every deploy-lifecycle action on it works from both the web console and the `aomi-build` CLI. See [Developer Platform](/build/developer-platform).
+The namespace a builder publishes under: the `alice` in `alice/evm-lend`. See [Concepts](/build#publisher).
 
 ### read-only thread
 
@@ -147,11 +171,19 @@ A thread carrying a credential that denies signing outright. Any thread it spawn
 
 ### recurring intent
 
-A deferred instruction stored as durable state instead of a sleeping process. It includes the instruction, target App, a snapshot of user state, and a recurrence rule. Each occurrence starts a fresh thread and checks wallet policy for signing authority. See [Asynchronous tasks](/concepts/asynchronous-tasks).
+A deferred instruction stored as durable state instead of a sleeping process. It includes the instruction, target agent, a snapshot of user state, and a recurrence rule. Each occurrence starts a fresh thread and checks wallet policy for signing authority. See [Asynchronous tasks](/concepts/asynchronous-tasks).
+
+### release
+
+An immutable, numbered version of a package or agent. **Promoting** a release makes it the one people get; rolling back is promoting an earlier number. See [Publishing](/build/publishing).
 
 ### runtime
 
-The hosted environment your App runs in: it loads plugins dynamically, manages per-user agent threads, schedules tools and models, simulates every staged transaction, enforces signing policy, and serves every surface from one deployment. You configure it; you don't build it. See the [Build overview](/build).
+The hosted environment your agents and packages run in: it runs package components in a sandbox, manages per-user agent threads, schedules tools and models, simulates every staged transaction, enforces signing policy, and serves every surface from one deployment. You configure it; you don't build it. See the [Build overview](/build).
+
+### secret
+
+A value a package's tools need, usually an API key, declared as a `[[secrets]]` slot. Builder secrets are set once by the builder; person secrets by each person; session secrets live in memory for one session. See [Secrets](/build/secrets).
 
 ### signing mode
 
@@ -159,15 +191,15 @@ The per-wallet policy checked on every commit. **Ask me**, **Auto**, and **Locke
 
 ### simulation
 
-Executing a proposed transaction without changing the live chain. EVM uses a stateful fork and requires a passing result before signing. Solana provides explicit LiteSVM or cluster simulation that an App should run before commit. See [Transaction pipeline](/concepts/transaction-pipeline).
+Executing a proposed transaction without changing the live chain. EVM uses a stateful fork and requires a passing result before signing. Solana provides explicit LiteSVM or cluster simulation that a package should run before commit. See [Transaction pipeline](/concepts/transaction-pipeline).
+
+### skill
+
+A Markdown file in a package (`[package] skills`) that the model loads when its description matches the conversation. Claude Code or Codex skills that teach a coding assistant to use Aomi are called **coding-assistant skills**; see [Coding-assistant skills](/guides/skills).
 
 ### Solana bundle
 
 An ordered instruction set compiled into one legacy or v0 Solana transaction. Every instruction succeeds together or the transaction fails without committing any of them. This is different from a Jito bundle of several independent transactions. See [Solana bundle](/concepts/solana-bundle).
-
-### skill
-
-A markdown instruction file that teaches an AI coding assistant how to use Aomi. `aomi-transact` covers trading through the CLI, and `aomi-build` covers scaffolding App crates. See [Skills](/guides/skills).
 
 ### staged transaction
 
@@ -177,25 +209,37 @@ A transaction the agent has composed and queued for approval but not signed. Sta
 
 Aomi's pre-production environment, reachable at `staging.aomi.chat`. It is a separate account graph: a sign-in or wallet link on production does not carry over. See [MCP](/guides/mcp).
 
-### statement
-
-The record behind the Usage page. It summarizes gross revenue, platform fees, service charges, and net earnings for your Apps. See [Fees](/concepts/payments).
-
 ### stateless dispatch
 
 The runtime's front layer, which routes each incoming message to the right per-user agent thread without holding conversation state itself. It is why one deployment scales across users and surfaces. See the architecture overview on the [Introduction](/).
+
+### statement
+
+The record behind the Usage page. It summarizes gross revenue, platform fees, service charges, and net earnings for your packages and agents. See [Fees](/concepts/payments).
+
+### text-only package
+
+A package with no `src/`: skills and `[onchain]` rules only, using the agent's built-in tools. See [Text-only packages](/build/packages/text-only).
 
 ### thread
 
 One durable agent workspace that belongs to an account. It contains message history, user state, and staged transactions. A parent can create a child with its own transcript and narrower authority. See [Multi-threading](/concepts/multi-threading).
 
+### tool audience
+
+Who may call a tool: the model (`ToolAudience::Model`) or only direct callers such as channel shortcuts (`ToolAudience::Direct`). Not the same as an agent's audience (`public`, `signed-in`, `partner`).
+
 ### Tool Scheduler
 
-The runtime component that dispatches calls to plugin tools, chain gateways, and data drivers. It returns the results to the agent thread. See the architecture overview on the [Introduction](/).
+The runtime component that dispatches calls to package tools, chain gateways, and data drivers. It returns the results to the agent thread. See the architecture overview on the [Introduction](/).
 
 ### widget
 
-The drop-in `AomiWidget` React component, with chat, authentication, and wallet review composed for your host application. Install `@aomi-labs/widget` and select a deployed App. Add a compatible wallet provider when your integration needs signing. See [Widget installation](/guides/widget/installation).
+The drop-in `AomiWidget` React component, with chat, authentication, and wallet review composed for your host application. Install `@aomi-labs/widget` and pass `agent="publisher/name"` (default `aomi/main`). Add a compatible wallet provider when your integration needs signing. See [Widget installation](/guides/widget/installation).
+
+### world
+
+The `aomi:package` WebAssembly world version a package targets: `world = 1` in `aomi.toml`, `aomi_sdk::WORLD` in the SDK.
 
 ### x402
 

@@ -1,29 +1,30 @@
 ---
-title: "Agent Skills"
+title: "Coding-assistant skills"
 sidebarTitle: "Skills"
-description: "Install Aomi's build and transaction skills in an Agent Skills client or Codex."
+description: "Install Aomi's transaction and package-building skills in Claude Code, Codex or another coding assistant."
 ---
 
-Aomi publishes two operating procedures in the [`aomi-labs/skills`](https://github.com/aomi-labs/skills) repository:
+Aomi publishes two operating procedures for coding assistants in the [`aomi-labs/skills`](https://github.com/aomi-labs/skills) repository. These are **coding-assistant skills**, not the skills inside a [package](/build/packages/text-only#skills):
+{/* <!-- verify: aomi-labs/skills repo after its rewrite (go-live/SDK-CLI.md §6): the build skill's new name and that it teaches `aomi build`. --> */}
 
 | Skill                                                                          | What it teaches                                                                                                  |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | [`aomi-transact`](https://github.com/aomi-labs/skills/tree/main/aomi-transact) | Drive the npm client CLI through Agent chat, Action review, EVM batch simulation, and explicit wallet execution. |
-| [`aomi-build`](https://github.com/aomi-labs/skills/tree/main/aomi-build)       | Turn an API, SDK, or product requirement into a Rust Aomi plugin that you ship as an App.                        |
+| [`aomi-build`](https://github.com/aomi-labs/skills/tree/main/aomi-build)       | Turn an API, protocol or product requirement into an Aomi package (and an agent), test it and publish it with `aomi build`. |
 
 Skills are markdown instructions and supporting references. Your coding agent reads them and uses the local tools declared by the skill.
 
 ## Install
 
 <Tabs>
-  <Tab title="Agent Skills clients">
+  <Tab title="Skills-compatible clients">
     Install both skills from the canonical repository:
 
     ```bash
     npx skills add aomi-labs/skills
     ```
 
-    This path is intended for Agent Skills-compatible clients such as Claude Code, Cursor, Gemini CLI, and VS Code Copilot.
+    This path is intended for skills-compatible clients such as Claude Code, Cursor, Gemini CLI, and VS Code Copilot.
 
   </Tab>
 
@@ -46,14 +47,14 @@ For transaction work, install or update the CLI separately after the matching
 release described in the [CLI reference](/reference/client-cli) is published:
 
 ```bash
-npm install -g @aomi-labs/cli@latest
+npm install -g @aomi-labs/cli@next
 aomi --version
 ```
 
 The older `aomi-transact` procedure targets the client-packaged CLI: it requires
 client `0.6.0` or newer and can use `npx @aomi-labs/client@latest` when no global
 binary is available. Those version numbers do not describe the new
-`@aomi-labs/cli` package, whose merged source version is 0.1.0. Check your
+`@aomi-labs/cli` package, now at 2.x. Check your
 installed skill's `SKILL.md` before using its fallback command or interpreting
 its version check. Client 0.10.0 contains only a deprecated CLI shim and needs
 the separate CLI package installed.
@@ -95,7 +96,7 @@ permits `npx @aomi-labs/cli@latest`.
 
 The CLI can also contact a user-supplied `--rpc-url` during wallet execution. Review that endpoint and the prepared Action before authorizing a signing run.
 
-The skill never invents or echoes a credential value. `aomi secret add` sends a temporary secret value to the Aomi backend and stores only its handle locally, so the backend becomes part of the credential's trust boundary. Persistent per-user App credentials use a separate Account API and never return saved values.
+The skill never invents or echoes a credential value. `aomi secrets add` sends a temporary secret value to the Aomi backend and stores only its handle locally, so the backend becomes part of the credential's trust boundary. Persistent person secrets for a package use a separate Account API and never return saved values.
 
 ## Skills or MCP
 
@@ -105,7 +106,7 @@ The skill never invents or echoes a credential value. `aomi secret add` sends a 
 | Installation       | Install the repository or Codex plugin bundle.                               | Add one MCP URL and complete OAuth.                                   |
 | Transaction review | `aomi-transact` reviews and executes a local CLI Action with a local signer. | Agent MCP hands a pending Action to a human wallet surface.           |
 | State              | Local CLI records plus backend Agent sessions.                               | Account-owned Agent sessions or stateless Pipeline calls.             |
-| Best fit           | Guided transaction procedures and App authoring.                             | Hosted Agent turns or direct Pipeline discovery from any MCP client.  |
+| Best fit           | Guided transaction procedures and package authoring.                         | Hosted Agent turns or direct Pipeline discovery from any MCP client.  |
 
 You can install both. Their credentials and execution boundaries remain separate.
 
@@ -120,7 +121,7 @@ npx skills add aomi-labs/skills
 Then update the CLI independently if you use `aomi-transact`:
 
 ```bash
-npm install -g @aomi-labs/cli@latest
+npm install -g @aomi-labs/cli@next
 aomi --help
 ```
 
