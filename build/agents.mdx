@@ -105,5 +105,4 @@ export default function Assistant() {
 
 Add your site to the agent's `allowed_origins` first, or the browser's requests are refused. Without `agent`, the widget talks to `aomi/main`. See [Widget](/integrate/ui/widget).
 
-From TypeScript or HTTP, name the agent in the request (`agent: "alice/saver"`); the MCP endpoint for one agent is `/v1/agents/{agent}/mcp`. See [Agent API](/integrate/agent) and [MCP](/guides/mcp).
-{/* <!-- verify: client option name for the agent in @aomi-labs/client (`agent`?) and the URL-encoding of `publisher/name` in /v1/agents/:agent/mcp. --> */}
+From TypeScript, pass `target: { agent: "alice/saver" }`; over HTTP, `agent` in the turn body. The MCP endpoint for one agent encodes the full id as one path segment: `/v1/agents/alice%2Fsaver/mcp`. See [Agent API](/integrate/agent) and [MCP](/guides/mcp).

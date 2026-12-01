@@ -115,12 +115,12 @@ SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App
     | Where | Before | After |
     | --- | --- | --- |
     | Widget | `<AomiWidget applicationId="123" />` and `routing={…}` | `<AomiWidget agent="alice/saver" />` |
-    | Client SDK | `target: { mode: "direct", applicationId }` | name the agent: `agent: "alice/saver"` |
+    | Client SDK | `target: { mode: "direct", applicationId }` | `target: { agent: "alice/saver" }` |
     | Pipeline API | `/v1/pipeline/apps`, `/v1/pipeline/skills` | `/v1/pipeline/packages`, `/v1/pipeline/packages/{package}/skills/{file}` |
     | Account API | `/v1/account/apps/{applicationId}`, `…/secrets` | `/v1/account/packages`, `/v1/account/packages/{packageId}/choice`, `/v1/account/packages/{packageId}/secrets/{slot}`, `/v1/account/packages/activate` |
-    | MCP | "List Apps" on the Pipeline MCP | packages on the Pipeline MCP; one agent at `/v1/agents/{agent}/mcp` |
+    | MCP | `/v1/apps/{app}/mcp`, "List Apps" on the Pipeline MCP | `/v1/agents/{agent}/mcp` with the id as one segment (`alice%2Fsaver`); packages on the Pipeline MCP |
     | CLI 0.x | `aomi app`, `aomi deploy`, `aomi secret add NAME=value` | `aomi library`, `aomi build publish`, `aomi secrets add NAME` (value from stdin) |
-    {/* <!-- verify: client SDK option name for choosing an agent; widget no longer takes `routing` (AomiFrame takes AomiRoutingConfig { agents, defaultAgent }). --> */}
+    
   </Step>
 </Steps>
 

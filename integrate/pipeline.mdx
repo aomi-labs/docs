@@ -1,6 +1,6 @@
 ---
 title: "Pipeline API"
-description: "Build, simulate, and commit EVM or SVM transactions through the Aomi harness — full lifecycle walkthroughs, catalog discovery, and App operations."
+description: "Build, simulate, and commit EVM or SVM transactions through the Aomi harness — full lifecycle walkthroughs, catalog discovery, and package operations."
 ---
 
 The Pipeline API directly exposes the Aomi harness to external clients and agents. It discovers live capabilities, builds chain actions, simulates them, and keeps commit explicit.
@@ -13,7 +13,7 @@ flowchart LR
     end
     subgraph harness["Aomi harness"]
         API["<b>/v1/pipeline</b><br/><i>stateless resource</i>"]
-        CAT["<b>Live catalog</b><br/>apps · skills · core"]
+        CAT["<b>Live catalog</b><br/>packages · operations · core"]
         LIFE["<b>Build engine</b><br/>stage → simulate → commit"]
         FORK["<b>Fork simulation</b>"]
     end
@@ -28,7 +28,7 @@ flowchart LR
     client -->|"review, sign, submit"| CHAIN
 ```
 
-The catalog is the runtime's own registry of Apps, skills, and core operations, and the build engine is the same stage → simulate → commit machinery the Agent uses — minus the conversation. The resource is stateless: nothing is stored between calls, state lives in your application or on chain, and wallet work comes back as `ActionRequest` values without durable Agent Action IDs. The `committed` response describes the Pipeline operation, not proof of on-chain confirmation.
+The catalog is the runtime's own registry of packages, their skills and operations, and core operations, and the build engine is the same stage → simulate → commit machinery the Agent uses — minus the conversation. The resource is stateless: nothing is stored between calls, state lives in your application or on chain, and wallet work comes back as `ActionRequest` values without durable Agent Action IDs. The `committed` response describes the Pipeline operation, not proof of on-chain confirmation.
 
 <Info>
   The **Pipeline API** is a callable product surface. The [transaction pipeline](/concepts/transaction-pipeline) is the broader build → simulate → sign → broadcast safety model.
@@ -181,58 +181,40 @@ Each chain namespace also exposes read operations alongside the Build lifecycle,
 | `context` | `get_time_and_onchain_context` | `svm_get_context` |
 | `encode-call` | `encode_and_call` | — |
 
-List them with `GET /v1/pipeline/evm` or `GET /v1/pipeline/svm` and invoke with `POST`, like an App operation. For the live input schema, read the underlying tool's descriptor — `GET /v1/pipeline/apps/default/operations/{tool}` — which is the guaranteed-schema path; the chain-level `GET` returns only a pointer descriptor.
+List them with `GET /v1/pipeline/evm` or `GET /v1/pipeline/svm` and invoke with `POST`, like a package operation. For the live input schema, read the underlying tool's descriptor — `GET /v1/pipeline/operations/{tool}` — which is the guaranteed-schema path; the chain-level `GET` returns only a pointer descriptor.
 
-The aliases are a curated subset. The rest of the core namespaces — including `simulate_batch` and `sync_chain` on EVM — is discoverable and invocable through the default App's operations catalog at `/v1/pipeline/apps/default/operations`. The SDK does not yet expose typed methods for any of these; call them through the raw transport or HTTP.
+The aliases are a curated subset. The rest of the core namespaces — including `simulate_batch` and `sync_chain` on EVM — is discoverable and invocable through the operations catalog at `/v1/pipeline/operations`. The SDK does not yet expose typed methods for any of these; call them through the raw transport or HTTP.
 
-## Catalog with Apps and Skills
+## Catalog of packages and operations
 
-Do not hard-code a second registry of Apps or skills. Read the catalog exposed by your environment:
+Do not hard-code a second registry of packages. Read the catalog exposed by your environment. Every call runs as an agent: `aomi/main` unless you name one, and the catalog lists the packages on for it.
 
 ```ts
-const [apps, skills] = await Promise.all([
-  aomi.raw.pipeline.apps.list(),
-  aomi.raw.pipeline.skills.list(),
-]);
+const packages = await aomi.pipeline.packages({ agent: "alice/saver" });
+const operations = await aomi.pipeline.operations({ agent: "alice/saver" });
+const lendOnly = await aomi.pipeline.operations({ package: "alice/evm-lend" });
 
-console.log(apps.entries);
-console.log(skills.entries);
+console.log(packages.entries);
+console.log(operations.entries);
 ```
+{/* <!-- verify: client 2.x pipeline method names and the HTTP query parameter that names the agent (?agent=). --> */}
 
 ### Browse it like a filesystem
 
-The catalog is a hypermedia tree: every `GET` returns a JSON node with a `path`, a `kind`, and `href`s you can follow, so a client walks capabilities the same way it would walk directories. Start at `GET /v1/pipeline` and you get a directory whose children are more directories:
-
-```json
-{
-  "kind": "directory",
-  "path": "/v1/pipeline",
-  "entries": [
-    { "name": "core", "kind": "directory", "href": "/v1/pipeline/core" },
-    { "name": "evm", "kind": "directory", "href": "/v1/pipeline/evm" },
-    { "name": "svm", "kind": "directory", "href": "/v1/pipeline/svm" },
-    { "name": "apps", "kind": "directory", "href": "/v1/pipeline/apps" },
-    { "name": "skills", "kind": "directory", "href": "/v1/pipeline/skills" }
-  ]
-}
-```
-
-The tree that produces:
+The catalog is a hypermedia tree: every `GET` returns a JSON node with a `path`, a `kind`, and `href`s you can follow, so a client walks capabilities the same way it would walk directories. Start at `GET /v1/pipeline`:
 
 ```text
 /v1/pipeline
-├── core/                        (empty directory today)
+├── core/
 ├── evm/
 │   ├── account, contract, …     operation   GET=descriptor   POST=invoke
 │   └── build, stage, simulate, commit
 ├── svm/                         same shape, SVM names
-├── apps/                        paged listing from the backend catalog
-│   └── {app}/
-│       └── operations/
-│           └── {operation}      GET=descriptor   POST=invoke
-└── skills/
-    └── {skill}/
-        ├── SKILL.md             document (text/markdown)
+├── operations/                  every operation the agent may run
+│   └── {operation}              GET=descriptor   POST=invoke
+└── packages/                    the packages on for the agent
+    └── {package}/               publisher/name
+        ├── skills/{file}        document (text/markdown)
         └── operations/
             └── {operation}      GET=descriptor   POST=invoke
 ```
@@ -243,34 +225,32 @@ Three node kinds:
 | --- | --- | --- |
 | `directory` | List children (`entries`, with `next` on paged listings) | — |
 | `operation` | Read the descriptor (`inputSchema`, method, `href`) | Execute it |
-| `document` | Return the file (`SKILL.md` as markdown) | — |
+| `document` | Return the file (a skill as Markdown) | — |
 
 ## Inspect an operation
 
 Operation descriptors include the current input schema:
 
 ```ts
-const echo = await aomi.pipeline
-  .app("default")
-  .operation("dummy_echo");
+const scope = aomi.pipeline.scope({ package: "alice/evm-lend" });
+const position = await scope.operation("position");
 
-console.log(echo.description);
-console.log(echo.inputSchema);
+console.log(position.description);
+console.log(position.inputSchema);
 ```
 
-The `dummy_echo` example accepts a `message` string when that operation is exposed by your environment. Catalog contents vary by environment, so discover the App and operation before relying on them. The SDK validates Build arguments against the descriptor schema. A read-only operation such as `dummy_echo` is a discovery example; use an operation that produces chain actions for `build()`.
+Catalog contents vary by environment and by agent, so discover the package and operation before relying on them. The SDK validates Build arguments against the descriptor schema.
 
-## Build from an App operation
+## Build from a package operation
 
-Where the direct lanes take calls or instructions you already built, an App operation builds them for you — the operation resolves your arguments into staged, simulated chain actions:
+Where the direct lanes take calls or instructions you already built, a package operation builds them for you: the operation resolves your arguments into staged, simulated chain actions, checked against the package's `[onchain]` rules.
 
 ```ts
-const scope = aomi.pipeline.app(selectedApp);
-const descriptor = await scope.operation(selectedOperation);
+const descriptor = await aomi.pipeline.scope({ package: selectedPackage }).operation(selectedOperation);
 
 renderForm(descriptor.inputSchema);
 
-const build = await scope.build(selectedOperation, formValues);
+const build = await aomi.pipeline.build(selectedOperation, formValues, { package: selectedPackage });
 
 console.log(build.summary);
 console.log(build.actions);
@@ -280,15 +260,9 @@ console.log(build.digest);
 
 `build()` returns a simulated EVM or SVM Build — the same object as step 2 of the lifecycle above. Review and commit it exactly the same way.
 
-## Read skill instructions
+## Read a package's skills
 
-```ts
-const instructions = await aomi.pipeline
-  .skill("leveraged-lending")
-  .instructions();
-```
-
-Skill and App operations remain runtime-discovered. Avoid documenting a fixed list of catalog entries in your integration.
+`GET /v1/pipeline/packages/{package}/skills/{file}` returns one of the package's skills as Markdown, the same text the agent reads. Package and operation lists remain runtime-discovered; avoid documenting a fixed list in your integration.
 
 ## Handle errors
 
