@@ -5,65 +5,86 @@
     "version": "1.0.0",
     "description": "Intent enters the runtime; one ordered stream of concrete Events leaves it. Actions are durable Events whose nested ActionRequest requires a client response."
   },
+  "servers": [
+    {
+      "url": "https://aomi.chat",
+      "description": "Production"
+    },
+    {
+      "url": "https://staging.aomi.chat",
+      "description": "Staging"
+    }
+  ],
   "x-aomi-route-manifest": [
-    "DELETE /v1/account/apps/{applicationId}",
-    "DELETE /v1/account/apps/{applicationId}/secrets",
-    "DELETE /v1/account/apps/{applicationId}/secrets/{name}",
+    "DELETE /v1/account/packages/{packageId}",
+    "DELETE /v1/account/packages/{packageId}/choice",
+    "DELETE /v1/account/packages/{packageId}/secrets/{slot}",
     "DELETE /v1/agent/sessions/{sessionId}",
     "GET /.well-known/api-catalog",
+    "GET /.well-known/jwks.json",
     "GET /health",
     "GET /openapi.json",
     "GET /ready",
-    "GET /v1/account/apps",
-    "GET /v1/account/apps/{applicationId}/secrets",
-    "GET /v1/account/credits",
-    "GET /v1/account/statement",
+    "GET /v1/account/packages",
+    "GET /v1/account/transaction-safety",
+    "GET /v1/account/transaction-safety/threads/{threadId}",
+    "GET /v1/account/wallets",
     "GET /v1/agent/chat/{sessionId}",
     "GET /v1/agent/chat/{sessionId}/stream",
     "GET /v1/agent/sessions",
     "GET /v1/agent/sessions/{sessionId}",
+    "GET /v1/commits/{ref}",
     "GET /v1/pipeline",
-    "GET /v1/pipeline/apps",
-    "GET /v1/pipeline/apps/{app}",
-    "GET /v1/pipeline/apps/{app}/operations",
-    "GET /v1/pipeline/apps/{app}/operations/{operation}",
     "GET /v1/pipeline/core",
     "GET /v1/pipeline/evm",
     "GET /v1/pipeline/evm/account",
     "GET /v1/pipeline/evm/build",
     "GET /v1/pipeline/evm/commit",
+    "GET /v1/pipeline/evm/commits/{commitId}",
     "GET /v1/pipeline/evm/context",
     "GET /v1/pipeline/evm/contract",
     "GET /v1/pipeline/evm/encode-call",
     "GET /v1/pipeline/evm/simulate",
     "GET /v1/pipeline/evm/stage",
     "GET /v1/pipeline/evm/token-holdings",
-    "GET /v1/pipeline/skills",
-    "GET /v1/pipeline/skills/{skill}",
-    "GET /v1/pipeline/skills/{skill}/SKILL.md",
-    "GET /v1/pipeline/skills/{skill}/operations",
-    "GET /v1/pipeline/skills/{skill}/operations/{operation}",
+    "GET /v1/pipeline/operations",
+    "GET /v1/pipeline/operations/{operation}",
+    "GET /v1/pipeline/packages",
+    "GET /v1/pipeline/packages/{package}",
+    "GET /v1/pipeline/packages/{package}/operations",
+    "GET /v1/pipeline/packages/{package}/operations/{operation}",
+    "GET /v1/pipeline/packages/{package}/skills/{file}",
     "GET /v1/pipeline/svm",
     "GET /v1/pipeline/svm/account",
     "GET /v1/pipeline/svm/build",
     "GET /v1/pipeline/svm/commit",
+    "GET /v1/pipeline/svm/commits/{commitId}",
     "GET /v1/pipeline/svm/context",
     "GET /v1/pipeline/svm/program",
     "GET /v1/pipeline/svm/simulate",
     "GET /v1/pipeline/svm/stage",
     "GET /v1/pipeline/svm/token-holdings",
     "PATCH /v1/agent/sessions/{sessionId}",
-    "POST /v1/account/apps/{applicationId}",
-    "POST /v1/account/apps/{applicationId}/secrets",
-    "POST /v1/account/credits/top-up",
+    "POST /v1/account/packages/activate",
     "POST /v1/agent/chat",
     "POST /v1/agent/chat/{sessionId}/actions/{actionId}/result",
     "POST /v1/agent/chat/{sessionId}/interrupt",
+    "POST /v1/agent/chat/{sessionId}/steer",
     "POST /v1/agent/mcp",
-    "POST /v1/pipeline/apps/{app}/operations/{operation}",
+    "POST /v1/agents/{agent}/mcp",
+    "POST /v1/commits/{ref}/approve",
+    "POST /v1/commits/{ref}/attempts",
+    "POST /v1/commits/{ref}/attempts/{attemptId}/report",
+    "POST /v1/commits/{ref}/broadcast",
+    "POST /v1/commits/{ref}/reject",
+    "POST /v1/commits/{ref}/renew",
+    "POST /v1/commits/{ref}/sign",
     "POST /v1/pipeline/evm/account",
     "POST /v1/pipeline/evm/build",
     "POST /v1/pipeline/evm/commit",
+    "POST /v1/pipeline/evm/commits/{commitId}/manual",
+    "POST /v1/pipeline/evm/commits/{commitId}/wallet-attempts",
+    "POST /v1/pipeline/evm/commits/{commitId}/wallet-attempts/{attemptId}/report",
     "POST /v1/pipeline/evm/context",
     "POST /v1/pipeline/evm/contract",
     "POST /v1/pipeline/evm/encode-call",
@@ -71,15 +92,26 @@
     "POST /v1/pipeline/evm/stage",
     "POST /v1/pipeline/evm/token-holdings",
     "POST /v1/pipeline/mcp",
-    "POST /v1/pipeline/skills/{skill}/operations/{operation}",
+    "POST /v1/pipeline/operations/{operation}",
+    "POST /v1/pipeline/packages/{package}/operations/{operation}",
     "POST /v1/pipeline/svm/account",
     "POST /v1/pipeline/svm/build",
     "POST /v1/pipeline/svm/commit",
+    "POST /v1/pipeline/svm/commits/{commitId}/manual",
+    "POST /v1/pipeline/svm/commits/{commitId}/wallet-attempts",
+    "POST /v1/pipeline/svm/commits/{commitId}/wallet-attempts/{attemptId}/report",
     "POST /v1/pipeline/svm/context",
     "POST /v1/pipeline/svm/program",
     "POST /v1/pipeline/svm/simulate",
     "POST /v1/pipeline/svm/stage",
-    "POST /v1/pipeline/svm/token-holdings"
+    "POST /v1/pipeline/svm/token-holdings",
+    "POST /v1/task/build",
+    "POST /v1/task/{quoteId}/result",
+    "POST /v1/task/{quoteId}/status",
+    "PUT /v1/account/packages/{packageId}/choice",
+    "PUT /v1/account/packages/{packageId}/secrets/{slot}",
+    "PUT /v1/account/transaction-safety",
+    "PUT /v1/account/transaction-safety/threads/{threadId}"
   ],
   "paths": {
     "/health": {
@@ -89,8 +121,7 @@
           "200": {
             "description": "Process is alive"
           }
-        },
-        "x-hidden": true
+        }
       }
     },
     "/ready": {
@@ -103,8 +134,7 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        },
-        "x-hidden": true
+        }
       }
     },
     "/openapi.json": {
@@ -114,165 +144,7 @@
           "200": {
             "description": "This document"
           }
-        },
-        "x-hidden": true
-      }
-    },
-    "/v1/account/credits": {
-      "get": {
-        "operationId": "getAccountCredits",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            }
-          },
-          {
-            "name": "before_id",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Current included allowance, Credit Bank balance, and recent activity"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "account:credits:read"
-            ]
-          }
-        ]
-      }
-    },
-    "/v1/account/credits/top-up": {
-      "post": {
-        "operationId": "topUpAccountCredits",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "amount_microusd"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "amount_microusd": {
-                    "type": "integer",
-                    "minimum": 10000,
-                    "maximum": 1000000000
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Updated Credit Bank position"
-          },
-          "402": {
-            "$ref": "#/components/responses/Error"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "account:credits:topup"
-            ]
-          }
-        ]
-      }
-    },
-    "/v1/account/statement": {
-      "get": {
-        "operationId": "getAccountStatement",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "from",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "to",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Priced usage statement"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "account:usage:read"
-            ]
-          }
-        ]
+        }
       }
     },
     "/v1/agent/chat": {
@@ -479,6 +351,58 @@
         ]
       }
     },
+    "/v1/agent/chat/{sessionId}/steer": {
+      "post": {
+        "operationId": "steerTurn",
+        "description": "Add a follow-up to the running turn; it is applied at the turn's next model call. 409 no_active_turn when no turn is running: start a turn instead.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SessionId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SteerIntent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordered event page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:write"
+            ]
+          }
+        ]
+      }
+    },
     "/v1/agent/chat/{sessionId}/actions/{actionId}/result": {
       "post": {
         "operationId": "respondToAction",
@@ -543,7 +467,8 @@
     },
     "/v1/agent/mcp": {
       "post": {
-        "operationId": "agentMcp",
+        "operationId": "agentGatewayMcp",
+        "description": "Dual-era stateless MCP endpoint supporting modern 2026-07-28 requests and legacy initialize clients.",
         "requestBody": {
           "required": true,
           "content": {
@@ -554,7 +479,17 @@
         },
         "responses": {
           "200": {
-            "description": "MCP JSON-RPC response"
+            "description": "MCP JSON-RPC response",
+            "headers": {
+              "mcp-protocol-version": {
+                "schema": {
+                  "enum": [
+                    "2026-07-28",
+                    "2025-06-18"
+                  ]
+                }
+              }
+            }
           },
           "202": {
             "description": "Notification accepted"
@@ -575,8 +510,67 @@
               "mcp:agent"
             ]
           }
+        ]
+      }
+    },
+    "/v1/agents/{agent}/mcp": {
+      "post": {
+        "operationId": "agentMcp",
+        "description": "Agent MCP locked to one agent: every aomi_chat turn runs in that agent, without Auto execution, and a different agent argument is a 400. An unknown agent is 404 agent_not_found. The OAuth resource is this exact URL on the portal origin.",
+        "parameters": [
+          {
+            "name": "agent",
+            "in": "path",
+            "required": true,
+            "description": "Agent slug publisher/name; percent-encode the slash as part of this path segment.",
+            "schema": {
+              "type": "string",
+              "minLength": 3
+            }
+          }
         ],
-        "x-hidden": true
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MCP JSON-RPC response",
+            "headers": {
+              "mcp-protocol-version": {
+                "schema": {
+                  "enum": [
+                    "2026-07-28",
+                    "2025-06-18"
+                  ]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Notification accepted"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "mcp:agent"
+            ]
+          }
+        ]
       }
     },
     "/v1/agent/sessions": {
@@ -750,8 +744,7 @@
           "200": {
             "description": "Public API catalog"
           }
-        },
-        "x-hidden": true
+        }
       }
     },
     "/v1/pipeline": {
@@ -783,6 +776,12 @@
     "/v1/pipeline/core": {
       "get": {
         "operationId": "browsePipelineCore",
+        "description": "The agent's core operations: its tools of no package.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/components/responses/PipelineDirectory"
@@ -858,77 +857,12 @@
         ]
       }
     },
-    "/v1/pipeline/apps": {
+    "/v1/pipeline/operations": {
       "get": {
-        "operationId": "browsePipelineApps",
+        "operationId": "browsePipelineOperations",
         "parameters": [
           {
-            "$ref": "#/components/parameters/CatalogCursor"
-          },
-          {
-            "$ref": "#/components/parameters/AppPageLimit"
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/PipelineDirectory"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "pipeline:catalog"
-            ]
-          }
-        ]
-      }
-    },
-    "/v1/pipeline/apps/{app}": {
-      "get": {
-        "operationId": "browsePipelineApp",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PipelineApp"
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/PipelineDirectory"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "pipeline:catalog"
-            ]
-          }
-        ]
-      }
-    },
-    "/v1/pipeline/apps/{app}/operations": {
-      "get": {
-        "operationId": "browsePipelineAppOperations",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PipelineApp"
+            "$ref": "#/components/parameters/PipelineAgent"
           },
           {
             "$ref": "#/components/parameters/CatalogCursor"
@@ -960,15 +894,18 @@
         ]
       }
     },
-    "/v1/pipeline/apps/{app}/operations/{operation}": {
+    "/v1/pipeline/operations/{operation}": {
       "get": {
-        "operationId": "describePipelineAppOperation",
+        "operationId": "describePipelineOperation",
         "parameters": [
           {
-            "$ref": "#/components/parameters/PipelineApp"
+            "$ref": "#/components/parameters/PipelineOperation"
           },
           {
-            "$ref": "#/components/parameters/PipelineOperation"
+            "$ref": "#/components/parameters/PipelineAgent"
+          },
+          {
+            "$ref": "#/components/parameters/PipelineOperationPackage"
           }
         ],
         "responses": {
@@ -994,31 +931,16 @@
         ]
       },
       "post": {
-        "operationId": "invokePipelineAppOperation",
+        "operationId": "invokePipelineOperation",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/PipelineApp"
-          },
           {
             "$ref": "#/components/parameters/PipelineOperation"
           },
           {
-            "name": "application_id",
-            "in": "query",
-            "description": "Numeric registered application identity, required for hosted apps; used for admission funding and source-bound backend resolution.",
-            "schema": {
-              "type": "integer",
-              "format": "int64",
-              "minimum": 1
-            }
+            "$ref": "#/components/parameters/PipelineAgent"
           },
           {
-            "name": "platform",
-            "in": "query",
-            "description": "Optional platform hint; must match the registered application.",
-            "schema": {
-              "type": "string"
-            }
+            "$ref": "#/components/parameters/PipelineOperationPackage"
           }
         ],
         "requestBody": {
@@ -1047,10 +969,131 @@
         ]
       }
     },
-    "/v1/pipeline/skills": {
+    "/v1/pipeline/packages": {
       "get": {
-        "operationId": "browsePipelineSkills",
+        "operationId": "browsePipelinePackages",
         "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/PipelineDirectory"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:catalog"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/packages/{package}": {
+      "get": {
+        "operationId": "browsePipelinePackage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelinePackage"
+          },
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/PipelineDirectory"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:catalog"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/packages/{package}/skills/{file}": {
+      "get": {
+        "operationId": "readPipelinePackageSkill",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelinePackage"
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The package's skill file, as released",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:catalog"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/packages/{package}/operations": {
+      "get": {
+        "operationId": "browsePipelinePackageOperations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelinePackage"
+          },
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          },
           {
             "$ref": "#/components/parameters/CatalogCursor"
           },
@@ -1081,115 +1124,18 @@
         ]
       }
     },
-    "/v1/pipeline/skills/{skill}": {
+    "/v1/pipeline/packages/{package}/operations/{operation}": {
       "get": {
-        "operationId": "browsePipelineSkill",
+        "operationId": "describePipelinePackageOperation",
         "parameters": [
           {
-            "$ref": "#/components/parameters/PipelineSkill"
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/PipelineDirectory"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "pipeline:catalog"
-            ]
-          }
-        ]
-      }
-    },
-    "/v1/pipeline/skills/{skill}/SKILL.md": {
-      "get": {
-        "operationId": "readPipelineSkill",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PipelineSkill"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Authoritative skill Markdown",
-            "content": {
-              "text/markdown": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "pipeline:catalog"
-            ]
-          }
-        ]
-      }
-    },
-    "/v1/pipeline/skills/{skill}/operations": {
-      "get": {
-        "operationId": "browsePipelineSkillOperations",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PipelineSkill"
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/PipelineDirectory"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "pipeline:catalog"
-            ]
-          }
-        ]
-      }
-    },
-    "/v1/pipeline/skills/{skill}/operations/{operation}": {
-      "get": {
-        "operationId": "describePipelineSkillOperation",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PipelineSkill"
+            "$ref": "#/components/parameters/PipelinePackage"
           },
           {
             "$ref": "#/components/parameters/PipelineOperation"
+          },
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
           }
         ],
         "responses": {
@@ -1215,13 +1161,16 @@
         ]
       },
       "post": {
-        "operationId": "invokePipelineSkillOperation",
+        "operationId": "invokePipelinePackageOperation",
         "parameters": [
           {
-            "$ref": "#/components/parameters/PipelineSkill"
+            "$ref": "#/components/parameters/PipelinePackage"
           },
           {
             "$ref": "#/components/parameters/PipelineOperation"
+          },
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
           }
         ],
         "requestBody": {
@@ -1229,7 +1178,7 @@
         },
         "responses": {
           "200": {
-            "description": "Skill-scoped request-local operation result"
+            "description": "Request-local authoritative operation result"
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -1253,7 +1202,7 @@
     "/v1/pipeline/mcp": {
       "post": {
         "operationId": "pipelineMcp",
-        "description": "Stateless streamable-HTTP MCP JSON-RPC over the same PipelineApiService as REST.",
+        "description": "Dual-era stateless streamable-HTTP MCP JSON-RPC over the same PipelineApiService as REST. Modern requests use the 2026-07-28 per-request metadata and routing-header contract; legacy initialize clients remain supported.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1268,7 +1217,10 @@
             "headers": {
               "mcp-protocol-version": {
                 "schema": {
-                  "const": "2025-06-18"
+                  "enum": [
+                    "2026-07-28",
+                    "2025-06-18"
+                  ]
                 }
               }
             }
@@ -1295,8 +1247,525 @@
               "mcp:pipeline"
             ]
           }
+        ]
+      }
+    },
+    "/v1/pipeline/evm/commits/{commitId}": {
+      "get": {
+        "operationId": "evmGetPipelineCommit",
+        "parameters": [
+          {
+            "name": "commitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-thread-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
         ],
-        "x-hidden": true
+        "description": "Continue the exact owner-bound standalone Pipeline cohort through Commit Service, under the commit's own chain family: an EVM commit under /evm/, a Solana commit under /svm/. Pipeline-only credentials cannot access chat commits.",
+        "responses": {
+          "200": {
+            "description": "Canonical durable lifecycle state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/svm/commits/{commitId}": {
+      "get": {
+        "operationId": "svmGetPipelineCommit",
+        "parameters": [
+          {
+            "name": "commitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-thread-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "description": "Continue the exact owner-bound standalone Pipeline cohort through Commit Service, under the commit's own chain family: an EVM commit under /evm/, a Solana commit under /svm/. Pipeline-only credentials cannot access chat commits.",
+        "responses": {
+          "200": {
+            "description": "Canonical durable lifecycle state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/evm/commits/{commitId}/manual": {
+      "post": {
+        "operationId": "evmResolvePipelineCommit",
+        "parameters": [
+          {
+            "name": "commitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-thread-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "description": "Continue the exact owner-bound standalone Pipeline cohort through Commit Service, under the commit's own chain family: an EVM commit under /evm/, a Solana commit under /svm/. Pipeline-only credentials cannot access chat commits.",
+        "responses": {
+          "200": {
+            "description": "Canonical durable lifecycle state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitManual"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/svm/commits/{commitId}/manual": {
+      "post": {
+        "operationId": "svmResolvePipelineCommit",
+        "parameters": [
+          {
+            "name": "commitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-thread-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "description": "Continue the exact owner-bound standalone Pipeline cohort through Commit Service, under the commit's own chain family: an EVM commit under /evm/, a Solana commit under /svm/. Pipeline-only credentials cannot access chat commits.",
+        "responses": {
+          "200": {
+            "description": "Canonical durable lifecycle state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitManual"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/evm/commits/{commitId}/wallet-attempts": {
+      "post": {
+        "operationId": "evmClaimPipelineWalletAttempt",
+        "parameters": [
+          {
+            "name": "commitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-thread-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "description": "Continue the exact owner-bound standalone Pipeline cohort through Commit Service, under the commit's own chain family: an EVM commit under /evm/, a Solana commit under /svm/. Pipeline-only credentials cannot access chat commits.",
+        "responses": {
+          "200": {
+            "description": "Canonical durable lifecycle state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitWalletAttemptView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitWalletAttemptRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/svm/commits/{commitId}/wallet-attempts": {
+      "post": {
+        "operationId": "svmClaimPipelineWalletAttempt",
+        "parameters": [
+          {
+            "name": "commitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-thread-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "description": "Continue the exact owner-bound standalone Pipeline cohort through Commit Service, under the commit's own chain family: an EVM commit under /evm/, a Solana commit under /svm/. Pipeline-only credentials cannot access chat commits.",
+        "responses": {
+          "200": {
+            "description": "Canonical durable lifecycle state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitWalletAttemptView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitWalletAttemptRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/evm/commits/{commitId}/wallet-attempts/{attemptId}/report": {
+      "post": {
+        "operationId": "evmReportPipelineWalletAttempt",
+        "parameters": [
+          {
+            "name": "commitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-thread-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Continue the exact owner-bound standalone Pipeline cohort through Commit Service, under the commit's own chain family: an EVM commit under /evm/, a Solana commit under /svm/. Pipeline-only credentials cannot access chat commits.",
+        "responses": {
+          "200": {
+            "description": "Canonical durable lifecycle state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitWalletAttemptOutcome"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/pipeline/svm/commits/{commitId}/wallet-attempts/{attemptId}/report": {
+      "post": {
+        "operationId": "svmReportPipelineWalletAttempt",
+        "parameters": [
+          {
+            "name": "commitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-thread-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "description": "Continue the exact owner-bound standalone Pipeline cohort through Commit Service, under the commit's own chain family: an EVM commit under /evm/, a Solana commit under /svm/. Pipeline-only credentials cannot access chat commits.",
+        "responses": {
+          "200": {
+            "description": "Canonical durable lifecycle state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitView"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitWalletAttemptOutcome"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
       }
     },
     "/v1/pipeline/evm/build": {
@@ -1326,8 +1795,12 @@
       },
       "post": {
         "operationId": "buildevmPipeline",
-        "description": "Stateless chain lifecycle operation. The complete portable Build moves by value; commit revalidates and re-simulates before custody.",
-        "parameters": [],
+        "description": "The complete portable Build moves by value. EVM commit revalidates and re-simulates, then publishes an owner-bound durable cohort without invoking a wallet. Continue through the returned thread and Commit Service references. SVM commit does the same through the agent's Solana commit: exact-byte simulation, sized compute budget, a safety assessment of those bytes under the Build's transactionSafetyMode, then Commit Service commits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1395,8 +1868,12 @@
       },
       "post": {
         "operationId": "stageevmPipeline",
-        "description": "Stateless chain lifecycle operation. The complete portable Build moves by value; commit revalidates and re-simulates before custody.",
-        "parameters": [],
+        "description": "The complete portable Build moves by value. EVM commit revalidates and re-simulates, then publishes an owner-bound durable cohort without invoking a wallet. Continue through the returned thread and Commit Service references. SVM commit does the same through the agent's Solana commit: exact-byte simulation, sized compute budget, a safety assessment of those bytes under the Build's transactionSafetyMode, then Commit Service commits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1464,8 +1941,12 @@
       },
       "post": {
         "operationId": "simulateevmPipeline",
-        "description": "Stateless chain lifecycle operation. The complete portable Build moves by value; commit revalidates and re-simulates before custody.",
-        "parameters": [],
+        "description": "The complete portable Build moves by value. EVM commit revalidates and re-simulates, then publishes an owner-bound durable cohort without invoking a wallet. Continue through the returned thread and Commit Service references. SVM commit does the same through the agent's Solana commit: exact-byte simulation, sized compute budget, a safety assessment of those bytes under the Build's transactionSafetyMode, then Commit Service commits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1533,10 +2014,13 @@
       },
       "post": {
         "operationId": "commitevmPipeline",
-        "description": "Stateless chain lifecycle operation. The complete portable Build moves by value; commit revalidates and re-simulates before custody.",
+        "description": "The complete portable Build moves by value. EVM commit revalidates and re-simulates, then publishes an owner-bound durable cohort without invoking a wallet. Continue through the returned thread and Commit Service references. SVM commit does the same through the agent's Solana commit: exact-byte simulation, sized compute budget, a safety assessment of those bytes under the Build's transactionSafetyMode, then Commit Service commits.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
           }
         ],
         "requestBody": {
@@ -1606,8 +2090,12 @@
       },
       "post": {
         "operationId": "buildsvmPipeline",
-        "description": "Stateless chain lifecycle operation. The complete portable Build moves by value; commit revalidates and re-simulates before custody.",
-        "parameters": [],
+        "description": "The complete portable Build moves by value. EVM commit revalidates and re-simulates, then publishes an owner-bound durable cohort without invoking a wallet. Continue through the returned thread and Commit Service references. SVM commit does the same through the agent's Solana commit: exact-byte simulation, sized compute budget, a safety assessment of those bytes under the Build's transactionSafetyMode, then Commit Service commits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1675,8 +2163,12 @@
       },
       "post": {
         "operationId": "stagesvmPipeline",
-        "description": "Stateless chain lifecycle operation. The complete portable Build moves by value; commit revalidates and re-simulates before custody.",
-        "parameters": [],
+        "description": "The complete portable Build moves by value. EVM commit revalidates and re-simulates, then publishes an owner-bound durable cohort without invoking a wallet. Continue through the returned thread and Commit Service references. SVM commit does the same through the agent's Solana commit: exact-byte simulation, sized compute budget, a safety assessment of those bytes under the Build's transactionSafetyMode, then Commit Service commits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1744,8 +2236,12 @@
       },
       "post": {
         "operationId": "simulatesvmPipeline",
-        "description": "Stateless chain lifecycle operation. The complete portable Build moves by value; commit revalidates and re-simulates before custody.",
-        "parameters": [],
+        "description": "The complete portable Build moves by value. EVM commit revalidates and re-simulates, then publishes an owner-bound durable cohort without invoking a wallet. Continue through the returned thread and Commit Service references. SVM commit does the same through the agent's Solana commit: exact-byte simulation, sized compute budget, a safety assessment of those bytes under the Build's transactionSafetyMode, then Commit Service commits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1813,10 +2309,13 @@
       },
       "post": {
         "operationId": "commitsvmPipeline",
-        "description": "Stateless chain lifecycle operation. The complete portable Build moves by value; commit revalidates and re-simulates before custody.",
+        "description": "The complete portable Build moves by value. EVM commit revalidates and re-simulates, then publishes an owner-bound durable cohort without invoking a wallet. Continue through the returned thread and Commit Service references. SVM commit does the same through the agent's Solana commit: exact-byte simulation, sized compute budget, a safety assessment of those bytes under the Build's transactionSafetyMode, then Commit Service commits.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/PipelineAgent"
           }
         ],
         "requestBody": {
@@ -2038,7 +2537,7 @@
       },
       "post": {
         "operationId": "readEvmTokenHoldings",
-        "description": "Read an ERC-20 token balance for a holder. A token filter is required today; unfiltered enumeration is not yet supported on EVM.",
+        "description": "Discover nonzero ERC-20 holdings on one configured Alchemy Portfolio network, with exact decimal USD ranking, filters and live pagination. Excludes native currency and NFTs.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2190,7 +2689,7 @@
       },
       "post": {
         "operationId": "simulateEvmCall",
-        "description": "Encode calldata from a function signature and simulate the contract call in one step. Simulation only \u2014 nothing is signed or broadcast.",
+        "description": "Encode calldata from a function signature and simulate the contract call in one step. Simulation only — nothing is signed or broadcast.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2543,156 +3042,399 @@
         ]
       }
     },
-    "/v1/account/apps": {
+    "/.well-known/jwks.json": {
       "get": {
-        "operationId": "listAccountApps",
-        "description": "List available apps and exact installed state",
-        "parameters": [],
+        "operationId": "signingJwks",
+        "security": [],
+        "summary": "Public signing keys for verifying Aomi API attestations",
         "responses": {
           "200": {
-            "description": "List available apps and exact installed state",
+            "description": "Ed25519 verification keys; contains no private key material",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                  "type": "object",
+                  "required": [
+                    "keys"
+                  ],
+                  "properties": {
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "kty",
+                          "crv",
+                          "alg",
+                          "kid",
+                          "x"
+                        ],
+                        "properties": {
+                          "kty": {
+                            "const": "OKP"
+                          },
+                          "crv": {
+                            "const": "Ed25519"
+                          },
+                          "alg": {
+                            "const": "EdDSA"
+                          },
+                          "kid": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               }
             }
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
           }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "account:apps:read"
-            ]
-          }
-        ]
+        }
       }
     },
-    "/v1/account/apps/{applicationId}": {
+    "/v1/task/build": {
       "post": {
-        "operationId": "installAccountApp",
-        "description": "Install an app after checking required user credentials",
+        "operationId": "prepareTask",
+        "security": [],
+        "summary": "Purchase one preparation attempt for 0.01 USDC",
+        "description": "Validate intent, then pay the x402 challenge by retrying the same body. Returns a private job capability. Preparation attempts are non-refundable; no TaskAuthorization or execution signature is required.",
         "parameters": [
           {
-            "name": "applicationId",
-            "in": "path",
-            "required": true,
+            "in": "header",
+            "name": "Payment-Signature",
             "schema": {
-              "type": "integer",
-              "format": "int64",
-              "minimum": 1
+              "type": "string"
             }
           }
         ],
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.01"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "scheme": "GatewayWalletBatched"
+              }
+            }
+          ]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "intent",
+                  "chainId",
+                  "sender"
+                ],
+                "properties": {
+                  "executionKind": {
+                    "enum": [
+                      "eoa_transactions",
+                      "smart_account_calls"
+                    ],
+                    "default": "eoa_transactions"
+                  },
+                  "transactionSafetyMode": {
+                    "$ref": "#/components/schemas/TransactionSafetyMode",
+                    "description": "Transaction safety selection, EVM and Solana. Initial build, stage, and Task requests use the account default when omitted. Simulation and commit inherit the sealed Build selection when omitted; an explicit override requires a fresh assessment and review."
+                  },
+                  "intent": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  },
+                  "chainId": {
+                    "type": "integer",
+                    "enum": [
+                      5042,
+                      5042002
+                    ]
+                  },
+                  "sender": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
+                  "payer": {
+                    "type": "string"
+                  },
+                  "calls": {
+                    "type": "array",
+                    "maxItems": 16,
+                    "default": [],
+                    "description": "Exact ordered inner calls. Allowed only with smart_account_calls; simulated without planner reconstruction.",
+                    "items": {
+                      "$ref": "#/components/schemas/TaskWalletCall"
+                    }
+                  },
+                  "constraints": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "maxOutgoingUsdcWei": {
+                        "type": "string",
+                        "pattern": "^[0-9]+$",
+                        "description": "Maximum gross outgoing native USDC in 18-decimal base units, represented as an integer string."
+                      },
+                      "maxGasUnits": {
+                        "type": "integer",
+                        "format": "uint64",
+                        "minimum": 0,
+                        "description": "Maximum simulated gas units across all actions."
+                      },
+                      "allowedTargets": {
+                        "type": "array",
+                        "default": [],
+                        "items": {
+                          "type": "string",
+                          "pattern": "^0x[0-9a-fA-F]{40}$"
+                        },
+                        "description": "If nonempty, every action target must be in this allowlist."
+                      },
+                      "minimumReceived": {
+                        "type": "array",
+                        "default": [],
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "asset",
+                            "amount"
+                          ],
+                          "properties": {
+                            "asset": {
+                              "type": "string",
+                              "description": "Currently supported: native (18-decimal USDC units) or Arc USDC precompile 0x3600000000000000000000000000000000000000 (6-decimal units). Other assets fail closed because received-balance evidence is unavailable."
+                            },
+                            "amount": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$",
+                              "description": "Minimum net increase in the sender balance across the simulated batch, in the specified asset's base units."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
-            "description": "Install an app after checking required user credentials",
+          "202": {
+            "description": "Preparation payment pending or accepted; quoteId, retrievalToken, statusUrl, resultUrl, retryAfter",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/TaskJob"
                 }
               }
             }
           },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "account:apps:write"
-            ]
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "uninstallAccountApp",
-        "description": "Remove an app installation",
-        "parameters": [
-          {
-            "name": "applicationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64",
-              "minimum": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Remove an app installation",
-            "content": {
-              "application/json": {
+          "402": {
+            "description": "0.01 USDC preparation challenge",
+            "headers": {
+              "Payment-Required": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "type": "string"
                 }
               }
             }
           },
+          "422": {
+            "description": "Invalid input; not charged"
+          },
           "default": {
             "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
           }
-        },
-        "security": [
-          {
-            "aomiOAuth": [
-              "account:apps:write"
-            ]
-          }
-        ]
+        }
       }
     },
-    "/v1/account/apps/{applicationId}/secrets": {
+    "/v1/task/{quoteId}/status": {
+      "post": {
+        "operationId": "taskStatus",
+        "security": [],
+        "summary": "Free progress, terminal failure, or attested preview and 3% retrieval quote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quoteId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "retrievalToken"
+                ],
+                "properties": {
+                  "retrievalToken": {
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Free progress, terminal failure, or attested preview and 3% retrieval quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskProgress"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Work or payment pending; retry existing job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskProgress"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown job or invalid capability"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/task/{quoteId}/result": {
+      "post": {
+        "operationId": "taskResult",
+        "security": [],
+        "summary": "Purchase frozen bundle for 3% of gross outgoing USDC; zero outflow is free. Repeat retrieval lasts 30 days",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quoteId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Payment-Signature",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "retrievalToken"
+                ],
+                "properties": {
+                  "retrievalToken": {
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Purchase frozen bundle for 3% of gross outgoing USDC; zero outflow is free. Repeat retrieval lasts 30 days"
+          },
+          "202": {
+            "description": "Work or payment pending; retry existing job"
+          },
+          "404": {
+            "description": "Unknown job or invalid capability"
+          },
+          "402": {
+            "description": "Attested preview and variable fee; pay by retrying identical request",
+            "headers": {
+              "Payment-Required": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-payment-info": {
+          "price": {
+            "mode": "dynamic",
+            "currency": "USD",
+            "min": "0"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "scheme": "GatewayWalletBatched"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "/v1/account/packages": {
       "get": {
-        "operationId": "listAccountAppSecrets",
-        "description": "Read credential declarations and presence, never values",
+        "operationId": "listAccountPackages",
+        "description": "Every package the chat can run, with its effective state and why",
         "parameters": [
           {
-            "name": "applicationId",
-            "in": "path",
-            "required": true,
+            "name": "thread_id",
+            "in": "query",
+            "required": false,
+            "description": "Read as this owned thread's agent; aomi/main without it.",
             "schema": {
-              "type": "integer",
-              "format": "int64",
-              "minimum": 1
+              "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Read credential declarations and presence, never values",
+            "description": "Every package the chat can run, with its effective state and why",
             "content": {
               "application/json": {
                 "schema": {
@@ -2715,29 +3457,30 @@
         "security": [
           {
             "aomiOAuth": [
-              "account:credentials:read"
+              "account:packages:read"
             ]
           }
         ]
-      },
+      }
+    },
+    "/v1/account/packages/activate": {
       "post": {
-        "operationId": "saveAccountAppSecrets",
-        "description": "Save the authenticated account's declared credentials",
+        "operationId": "activateAccountPackage",
+        "description": "Activate a private package with its code; the package row",
         "parameters": [
           {
-            "name": "applicationId",
-            "in": "path",
-            "required": true,
+            "name": "thread_id",
+            "in": "query",
+            "required": false,
+            "description": "Read as this owned thread's agent; aomi/main without it.",
             "schema": {
-              "type": "integer",
-              "format": "int64",
-              "minimum": 1
+              "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Save the authenticated account's declared credentials",
+            "description": "Activate a private package with its code; the package row",
             "content": {
               "application/json": {
                 "schema": {
@@ -2765,17 +3508,266 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "secrets"
+                  "code"
                 ],
                 "properties": {
-                  "secrets": {
-                    "type": "object",
-                    "minProperties": 1,
-                    "maxProperties": 64,
-                    "additionalProperties": {
-                      "type": "string",
-                      "writeOnly": true
-                    }
+                  "code": {
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "account:packages:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/account/packages/{packageId}": {
+      "delete": {
+        "operationId": "removeAccountPackage",
+        "description": "Take out a package the account added with a code: its access and keys end and it is off",
+        "parameters": [
+          {
+            "name": "packageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Take out a package the account added with a code: its access and keys end and it is off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "account:packages:write",
+              "account:credentials:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/account/packages/{packageId}/choice": {
+      "put": {
+        "operationId": "chooseAccountPackage",
+        "description": "Switch a package on or off for the account; the updated row",
+        "parameters": [
+          {
+            "name": "packageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "thread_id",
+            "in": "query",
+            "required": false,
+            "description": "Read as this owned thread's agent; aomi/main without it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Switch a package on or off for the account; the updated row",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "enabled"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "account:packages:write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "clearAccountPackageChoice",
+        "description": "Remove the account's choice; the row back at its default",
+        "parameters": [
+          {
+            "name": "packageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "thread_id",
+            "in": "query",
+            "required": false,
+            "description": "Read as this owned thread's agent; aomi/main without it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remove the account's choice; the row back at its default",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "account:packages:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/account/packages/{packageId}/secrets/{slot}": {
+      "put": {
+        "operationId": "setAccountPackageSecret",
+        "description": "Store the account's value for a person slot, never returned",
+        "parameters": [
+          {
+            "name": "packageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Store the account's value for a person slot, never returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "writeOnly": true
                   }
                 }
               }
@@ -2791,11 +3783,11 @@
         ]
       },
       "delete": {
-        "operationId": "clearAccountAppSecrets",
-        "description": "Remove all credentials for this account and app",
+        "operationId": "deleteAccountPackageSecret",
+        "description": "Remove the account's value for a slot",
         "parameters": [
           {
-            "name": "applicationId",
+            "name": "packageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2803,11 +3795,21 @@
               "format": "int64",
               "minimum": 1
             }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Remove all credentials for this account and app",
+            "description": "Remove the account's value for a slot",
             "content": {
               "application/json": {
                 "schema": {
@@ -2836,40 +3838,28 @@
         ]
       }
     },
-    "/v1/account/apps/{applicationId}/secrets/{name}": {
-      "delete": {
-        "operationId": "deleteAccountAppSecret",
-        "description": "Remove one credential for this account and app",
-        "parameters": [
-          {
-            "name": "applicationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64",
-              "minimum": 1
-            }
-          },
-          {
-            "name": "name",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "maxLength": 128,
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
-            }
-          }
-        ],
+    "/v1/account/transaction-safety": {
+      "get": {
+        "operationId": "getTransactionSafetyDefault",
+        "description": "Authenticated transaction safety preference. Danger mode cannot be an account default; writes compare the expected revision atomically.",
+        "parameters": [],
         "responses": {
           "200": {
-            "description": "Remove one credential for this account and app",
+            "description": "Authoritative policy selection",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/TransactionSafetyPolicy"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Policy revision changed; read and review before retrying",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -2887,7 +3877,754 @@
         "security": [
           {
             "aomiOAuth": [
-              "account:credentials:write"
+              "account:transaction-safety:read"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "operationId": "setTransactionSafetyDefault",
+        "description": "Authenticated transaction safety preference. Danger mode cannot be an account default; writes compare the expected revision atomically.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Authoritative policy selection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionSafetyPolicy"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Policy revision changed; read and review before retrying",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionSafetyUpdate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "account:transaction-safety:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/account/transaction-safety/threads/{threadId}": {
+      "get": {
+        "operationId": "getTransactionSafetyThread",
+        "description": "Authenticated transaction safety preference. Danger mode cannot be an account default; writes compare the expected revision atomically.",
+        "parameters": [
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authoritative policy selection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionSafetyPolicy"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Policy revision changed; read and review before retrying",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "account:transaction-safety:read"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "operationId": "setTransactionSafetyThread",
+        "description": "Authenticated transaction safety preference. Danger mode cannot be an account default; writes compare the expected revision atomically.",
+        "parameters": [
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authoritative policy selection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionSafetyPolicy"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Policy revision changed; read and review before retrying",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionSafetyUpdate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "account:transaction-safety:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/commits/{ref}": {
+      "get": {
+        "operationId": "getCommitRef",
+        "description": "Owner-scoped commit by ref, without a thread. A ref that is not the caller's own commit is 404 commit_not_found. A write whose version or review_digest is no longer current is 409 commit_version_conflict or commit_review_digest_mismatch.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitRefView"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:read"
+            ]
+          },
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/commits/{ref}/sign": {
+      "post": {
+        "operationId": "signCommitRef",
+        "description": "Owner-scoped commit by ref, without a thread. A ref that is not the caller's own commit is 404 commit_not_found. A write whose version or review_digest is no longer current is 409 commit_version_conflict or commit_review_digest_mismatch.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitRefView"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitRefSign"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:write"
+            ]
+          },
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/commits/{ref}/broadcast": {
+      "post": {
+        "operationId": "broadcastCommitRef",
+        "description": "Owner-scoped commit by ref, without a thread. A ref that is not the caller's own commit is 404 commit_not_found. A write whose version or review_digest is no longer current is 409 commit_version_conflict or commit_review_digest_mismatch.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitRefView"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitRefBroadcast"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:write"
+            ]
+          },
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/commits/{ref}/attempts": {
+      "post": {
+        "operationId": "startCommitRefWalletAttempt",
+        "description": "Owner-scoped commit by ref, without a thread. A ref that is not the caller's own commit is 404 commit_not_found. A write whose version or review_digest is no longer current is 409 commit_version_conflict or commit_review_digest_mismatch.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitWalletAttemptView"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitWalletAttemptRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:write"
+            ]
+          },
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/commits/{ref}/attempts/{attemptId}/report": {
+      "post": {
+        "operationId": "reportCommitRefWalletAttempt",
+        "description": "Owner-scoped commit by ref, without a thread. A ref that is not the caller's own commit is 404 commit_not_found. A write whose version or review_digest is no longer current is 409 commit_version_conflict or commit_review_digest_mismatch.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitRefView"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitWalletAttemptOutcome"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:write"
+            ]
+          },
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/commits/{ref}/reject": {
+      "post": {
+        "operationId": "rejectCommitRef",
+        "description": "Owner-scoped commit by ref, without a thread. A ref that is not the caller's own commit is 404 commit_not_found. A write whose version or review_digest is no longer current is 409 commit_version_conflict or commit_review_digest_mismatch.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitRefView"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitRefReject"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:write"
+            ]
+          },
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/commits/{ref}/renew": {
+      "post": {
+        "operationId": "renewCommitRef",
+        "description": "Owner-scoped commit by ref, without a thread. A ref that is not the caller's own commit is 404 commit_not_found. A write whose version or review_digest is no longer current is 409 commit_version_conflict or commit_review_digest_mismatch.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitRefView"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitRefReject"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:write"
+            ]
+          },
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/commits/{ref}/approve": {
+      "post": {
+        "operationId": "approveCommitRef",
+        "description": "Approve a commit that awaits approval, and its whole batch. The owner's portal session approves, as does a connection (the CLI, an OAuth client) the owner lets approve its own trades; any other caller gets 403 commit_approval_forbidden. 410 commit_expired when the approval window ended; nothing was signed.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitRefView"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitRefApprove"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:write"
+            ]
+          },
+          {
+            "aomiOAuth": [
+              "pipeline:execute"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/account/wallets": {
+      "get": {
+        "operationId": "listAccountWallets",
+        "description": "The account's wallets in a fixed order: agent wallets (most recently used first, archived ones left out), browser wallets, embedded wallets.",
+        "responses": {
+          "200": {
+            "description": "Wallets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "wallets"
+                  ],
+                  "properties": {
+                    "wallets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AccountWallet"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "aomiOAuth": [
+              "agent:read"
             ]
           }
         ]
@@ -2914,16 +4651,6 @@
           "pattern": "^act_[A-Za-z0-9_-]+$"
         }
       },
-      "PipelineApp": {
-        "name": "app",
-        "in": "path",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160
-        }
-      },
       "IdempotencyKey": {
         "name": "Idempotency-Key",
         "in": "header",
@@ -2944,14 +4671,35 @@
           "maxLength": 160
         }
       },
-      "PipelineSkill": {
-        "name": "skill",
+      "PipelinePackage": {
+        "name": "package",
         "in": "path",
         "required": true,
+        "description": "Package id `publisher/name`, encoded as one segment (`publisher%2Fname`).",
         "schema": {
           "type": "string",
-          "minLength": 1,
+          "minLength": 3,
           "maxLength": 160
+        }
+      },
+      "PipelineAgent": {
+        "name": "agent",
+        "in": "query",
+        "required": false,
+        "description": "The agent this read or operation is for, `publisher/name`; omitted is `aomi/main`. Discovery and execution use the same capability view of it.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[^/]+/[^/]+$"
+        }
+      },
+      "PipelineOperationPackage": {
+        "name": "package",
+        "in": "query",
+        "required": false,
+        "description": "The one package a core operation may use the labels of, `publisher/name`; omitted, the labels its arguments name choose.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[^/]+/[^/]+$"
         }
       },
       "CatalogCursor": {
@@ -2960,17 +4708,6 @@
         "required": false,
         "schema": {
           "type": "string"
-        }
-      },
-      "AppPageLimit": {
-        "name": "limit",
-        "in": "query",
-        "required": false,
-        "schema": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 20,
-          "default": 20
         }
       },
       "CatalogPageLimit": {
@@ -3048,29 +4785,31 @@
             "minLength": 1,
             "maxLength": 32000
           },
-          "applicationId": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "app": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "mode": {
+          "regenerate": {
             "type": [
               "string",
               "null"
             ],
-            "enum": [
-              "auto",
-              "direct",
-              null
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "Durable completed assistant message_key in this session. Replace the conversation from the user message before it and rerun that message as a normal turn."
+          },
+          "edit": {
+            "type": [
+              "string",
+              "null"
             ],
-            "description": "Execution policy. Omit for Auto unless app or applicationId selects a Direct target."
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "User message_key to replace with message. Replace the conversation from that message and run the new text as a normal turn; mutually exclusive with regenerate."
+          },
+          "agent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[^/ ]+/[^/ ]+$",
+            "description": "The agent a new session runs as, publisher/name. A session keeps its agent: naming another is refused with thread_agent_mismatch. Unknown is 404 agent_not_found. A browser Origin other than Aomi's portal that the agent's allowed_origins does not list is 403 origin_not_allowed."
           },
           "model": {
             "type": [
@@ -3100,6 +4839,22 @@
               "null"
             ],
             "description": "The caller's current event cursor. When supplied, the start page carries only events after it instead of the whole history; an expired cursor falls back to the full page rather than failing the accepted turn."
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[^/ ]+/[^/ ]+$"
+            },
+            "description": "Packages (publisher/name) active from this turn's first pass. Each must be on for the caller in the session's agent, else 422 package_not_on."
+          },
+          "wallet": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^w_[1-9][0-9]*$",
+            "description": "Switch the session's active wallet for that wallet's chain family to this account wallet before the turn runs, with the same checks as PUT /api/thread/wallet: 404 wallet_not_found for an id that is not the caller's, 409 wallet_switch_pending while the family has pending work, 422 wallet_switch_unavailable where the signer is fixed."
           }
         }
       },
@@ -3112,6 +4867,20 @@
         "properties": {
           "turnId": {
             "type": "string"
+          }
+        }
+      },
+      "SteerIntent": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32000
           }
         }
       },
@@ -3152,9 +4921,58 @@
           "ext": {
             "type": "object",
             "additionalProperties": true
+          },
+          "wallet_pick": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The client's current wallet pick per family. Adopted only for a family the session has no active wallet for; switching an existing session takes PUT /api/thread/wallet.",
+            "properties": {
+              "evm": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^w_[1-9][0-9]*$"
+              },
+              "svm": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^w_[1-9][0-9]*$"
+              }
+            }
+          },
+          "wallet_presence": {
+            "type": "array",
+            "maxItems": 64,
+            "description": "Ids of the account's linked wallets that are connected on this device.",
+            "items": {
+              "type": "string",
+              "pattern": "^w_[1-9][0-9]*$"
+            }
+          },
+          "active_wallet": {
+            "$ref": "#/components/schemas/ActiveWallet"
           }
         },
         "additionalProperties": false
+      },
+      "ActiveWallet": {
+        "type": "object",
+        "readOnly": true,
+        "additionalProperties": false,
+        "description": "The session's active wallet id per family. Sent by the server; ignored as input.",
+        "properties": {
+          "evm": {
+            "type": "string",
+            "pattern": "^w_[1-9][0-9]*$"
+          },
+          "svm": {
+            "type": "string",
+            "pattern": "^w_[1-9][0-9]*$"
+          }
+        }
       },
       "UserStateConnection": {
         "type": "object",
@@ -3213,7 +5031,7 @@
               "hosted",
               "venue"
             ],
-            "description": "Selected submitter. Auto selects hosted before assembly; an explicit wallet selection is invalid for Auto. App policy still bounds this choice."
+            "description": "Selected submitter. Auto selects hosted before assembly; an explicit wallet selection is invalid for Auto. Agent policy still bounds this choice."
           }
         }
       },
@@ -3258,7 +5076,7 @@
               "hosted",
               "venue"
             ],
-            "description": "Selected submitter. Auto selects hosted before assembly; an explicit wallet selection is invalid for Auto. App policy still bounds this choice."
+            "description": "Selected submitter. Auto selects hosted before assembly; an explicit wallet selection is invalid for Auto. Agent policy still bounds this choice."
           }
         }
       },
@@ -3414,6 +5232,25 @@
               "string",
               "null"
             ]
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "chain_switch",
+              "transaction_request"
+            ]
+          },
+          "provider_code": {
+            "type": "string",
+            "enum": [
+              "4001"
+            ]
+          },
+          "reason_category": {
+            "type": "string",
+            "enum": [
+              "user_rejected"
+            ]
           }
         }
       },
@@ -3421,8 +5258,10 @@
         "type": "string",
         "enum": [
           "sign_and_broadcast",
-          "browser_send"
-        ]
+          "browser_send",
+          "send_calls"
+        ],
+        "description": "send_calls: the first member of a browser-wallet EVM batch runs every member's call as one EIP-5792 bundle; the others settle with it."
       },
       "CommitWalletAttemptRequest": {
         "type": "object",
@@ -3501,6 +5340,25 @@
             "additionalProperties": false,
             "required": [
               "kind",
+              "calls_id"
+            ],
+            "description": "Only EIP-5792 status 400 for the matched bundle: not included on chain and wallet will not retry. Never an unknown error.",
+            "properties": {
+              "kind": {
+                "const": "calls_not_submitted"
+              },
+              "calls_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8194
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
               "transaction_id"
             ],
             "properties": {
@@ -3516,15 +5374,97 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
+              "kind",
+              "transaction_ids"
+            ],
+            "description": "Every transaction a send_calls bundle landed, in order.",
+            "properties": {
+              "kind": {
+                "const": "calls"
+              },
+              "transaction_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
               "kind"
             ],
             "properties": {
               "kind": {
                 "const": "rejected"
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "chain_switch",
+                  "transaction_request"
+                ]
+              },
+              "provider_code": {
+                "type": "string",
+                "enum": [
+                  "4001"
+                ]
+              },
+              "reason_category": {
+                "type": "string",
+                "enum": [
+                  "user_rejected"
+                ]
               }
             }
           }
         ]
+      },
+      "CommitContinuationView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "state",
+          "attempts"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "retrying",
+              "completed",
+              "assistant_recovery_required",
+              "exhausted"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "effect_reconciliation_required",
+              "empty_assistant_result",
+              "execution_stopped",
+              "continuation_retry_exhausted"
+            ]
+          }
+        }
       },
       "CommitView": {
         "type": "object",
@@ -3580,11 +5520,12 @@
               "hosted",
               "venue"
             ],
-            "description": "Selected submitter. Auto selects hosted before assembly; an explicit wallet selection is invalid for Auto. App policy still bounds this choice."
+            "description": "Selected submitter. Auto selects hosted before assembly; an explicit wallet selection is invalid for Auto. Agent policy still bounds this choice."
           },
           "state": {
             "type": "string",
             "enum": [
+              "awaiting_approval",
               "needs_signature",
               "awaiting_broadcast",
               "submitted",
@@ -3593,6 +5534,12 @@
               "failed",
               "expired"
             ]
+          },
+          "approval": {
+            "$ref": "#/components/schemas/CommitApprovalView"
+          },
+          "account_change": {
+            "$ref": "#/components/schemas/AccountChange"
           },
           "supported_transports": {
             "type": "array",
@@ -3606,6 +5553,15 @@
               "string",
               "null"
             ]
+          },
+          "signature": {
+            "type": "string",
+            "description": "A confirmed message commit's signature: hex for an EVM message, base64 ed25519 for a Solana message."
+          },
+          "transaction_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Public explorer link for a confirmed transaction when the receipt RPC has a public origin."
           },
           "failure_code": {
             "type": [
@@ -3622,6 +5578,10 @@
                 "type": "null"
               }
             ]
+          },
+          "atomic": {
+            "type": "boolean",
+            "description": "Commit Service sends every member of this commit's batch as one operation; they land and settle together."
           },
           "review": {
             "oneOf": [
@@ -3642,6 +5602,9 @@
                 "type": "null"
               }
             ]
+          },
+          "continuation": {
+            "$ref": "#/components/schemas/CommitContinuationView"
           },
           "action": {
             "oneOf": [
@@ -3707,6 +5670,83 @@
                 }
               }
             ]
+          },
+          "signing_mode": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "external",
+              "auto"
+            ]
+          }
+        }
+      },
+      "CommitApprovalView": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Present only for an agent-wallet commit that had to wait for approval.",
+        "required": [
+          "state",
+          "client",
+          "expires_at",
+          "approved_at",
+          "approved_by"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "cancelled",
+              "expired"
+            ]
+          },
+          "client": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Connection that asked: portal, cli, oauth:<client id>, telegram:<bot id>."
+          },
+          "expires_at": {
+            "type": "integer",
+            "description": "End of the approval window, unix seconds."
+          },
+          "approved_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "approved_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "portal, cli or telegram:<bot id>:<telegram user id>."
+          }
+        }
+      },
+      "AccountChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The agent wallet's operation also points its account at new code (EIP-7702): the address runs delegate from then on.",
+        "required": [
+          "delegate",
+          "from"
+        ],
+        "properties": {
+          "delegate": {
+            "type": "string",
+            "description": "The contract the account runs from now on."
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The contract it ran before, or null for a plain address."
           }
         }
       },
@@ -3771,48 +5811,6 @@
             "type": "object",
             "required": [
               "kind",
-              "chain_id",
-              "signer",
-              "requests"
-            ],
-            "properties": {
-              "kind": {
-                "const": "user_operation"
-              },
-              "chain_id": {
-                "type": "integer"
-              },
-              "signer": {
-                "type": "string"
-              },
-              "requests": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "kind",
-                    "message",
-                    "raw_payload"
-                  ],
-                  "properties": {
-                    "kind": {
-                      "const": "personal_sign"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "raw_payload": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "object",
-            "required": [
-              "kind",
               "signer",
               "transaction_base64"
             ],
@@ -3825,6 +5823,147 @@
               },
               "transaction_base64": {
                 "type": "string"
+              },
+              "last_valid_block_height": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "The last block height its blockhash can land at."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "cluster",
+              "signer",
+              "message_base64"
+            ],
+            "description": "A Solana message for the wallet to sign; the ed25519 signature covers exactly these bytes.",
+            "properties": {
+              "kind": {
+                "const": "svm_message"
+              },
+              "cluster": {
+                "type": "string"
+              },
+              "signer": {
+                "type": "string"
+              },
+              "message_base64": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "chain_id",
+              "signer",
+              "message",
+              "digest"
+            ],
+            "description": "An off-chain message for the wallet to sign; digest is what the signature covers.",
+            "properties": {
+              "kind": {
+                "const": "evm_message"
+              },
+              "chain_id": {
+                "type": "integer"
+              },
+              "signer": {
+                "type": "string"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "message": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "format",
+                      "typed_data"
+                    ],
+                    "properties": {
+                      "format": {
+                        "const": "typed_data"
+                      },
+                      "typed_data": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "EIP-712 typed data (domain, types, primaryType, message)."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "format",
+                      "message"
+                    ],
+                    "properties": {
+                      "format": {
+                        "const": "personal"
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "ERC-191 bytes: 0x hex, or text signed as its UTF-8 bytes."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "chain_id",
+              "signer",
+              "calls"
+            ],
+            "description": "A send_calls attempt's request: every batch member's call, in order.",
+            "properties": {
+              "kind": {
+                "const": "wallet_calls"
+              },
+              "chain_id": {
+                "type": "integer"
+              },
+              "signer": {
+                "type": "string"
+              },
+              "calls": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "to",
+                    "value",
+                    "data",
+                    "gas_limit"
+                  ],
+                  "properties": {
+                    "to": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string",
+                      "description": "Decimal wei."
+                    },
+                    "data": {
+                      "type": "string"
+                    },
+                    "gas_limit": {
+                      "type": "integer"
+                    }
+                  }
+                }
               }
             }
           }
@@ -3840,6 +5979,18 @@
         ],
         "additionalProperties": false,
         "properties": {
+          "started_turn_id": {
+            "type": "string",
+            "description": "Admitted run identity on start responses, independent of bounded history pages; retained on replay."
+          },
+          "stopped_turn_id": {
+            "type": "string",
+            "description": "Present only when the requested turn is durably interrupted; independent of page position."
+          },
+          "terminal_turn": {
+            "$ref": "#/components/schemas/TerminalTurn",
+            "description": "Actual terminal outcome of the requested interrupt, including completion or failure that won the race; independent of pagination."
+          },
           "session_id": {
             "type": "string"
           },
@@ -3860,6 +6011,29 @@
             "items": {
               "$ref": "#/components/schemas/CommitView"
             }
+          },
+          "active_wallet": {
+            "$ref": "#/components/schemas/ActiveWallet"
+          }
+        }
+      },
+      "TerminalTurn": {
+        "type": "object",
+        "required": [
+          "turn_id",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "turn_id": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "complete",
+              "failed",
+              "interrupted"
+            ]
           }
         }
       },
@@ -3905,6 +6079,9 @@
             "$ref": "#/components/schemas/MessageEvent"
           },
           {
+            "$ref": "#/components/schemas/BranchEvent"
+          },
+          {
             "$ref": "#/components/schemas/TurnStateChangedEvent"
           },
           {
@@ -3929,6 +6106,15 @@
             "$ref": "#/components/schemas/TitleEvent"
           },
           {
+            "$ref": "#/components/schemas/ContextCompactingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContextCompactedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ToolOutputTrimmedEvent"
+          },
+          {
             "$ref": "#/components/schemas/ErrorEvent"
           },
           {
@@ -3939,6 +6125,7 @@
           "propertyName": "type",
           "mapping": {
             "message": "#/components/schemas/MessageEvent",
+            "branch": "#/components/schemas/BranchEvent",
             "turn_state_changed": "#/components/schemas/TurnStateChangedEvent",
             "tool_update": "#/components/schemas/ToolUpdateEvent",
             "tool_complete": "#/components/schemas/ToolCompleteEvent",
@@ -3947,6 +6134,9 @@
             "task_activity": "#/components/schemas/TaskActivityEvent",
             "task_completed": "#/components/schemas/TaskCompletedEvent",
             "title_changed": "#/components/schemas/TitleEvent",
+            "context_compacting": "#/components/schemas/ContextCompactingEvent",
+            "context_compacted": "#/components/schemas/ContextCompactedEvent",
+            "tool_output_trimmed": "#/components/schemas/ToolOutputTrimmedEvent",
             "error": "#/components/schemas/ErrorEvent",
             "action": "#/components/schemas/Action"
           }
@@ -3985,6 +6175,13 @@
               "content": {
                 "type": "string"
               },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Machine-readable reason on a notice, e.g. `execution_active_timeout`"
+              },
               "tool_call_id": {
                 "type": [
                   "string",
@@ -4017,6 +6214,57 @@
               "tool_arguments": {},
               "is_streaming": {
                 "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "BranchEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EventMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "kind",
+              "target_message_key",
+              "user_message_key",
+              "content",
+              "removed_message_keys",
+              "removed_turn_ids"
+            ],
+            "properties": {
+              "type": {
+                "const": "branch"
+              },
+              "kind": {
+                "enum": [
+                  "regenerate",
+                  "edit"
+                ]
+              },
+              "target_message_key": {
+                "type": "string"
+              },
+              "user_message_key": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "removed_message_keys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "removed_turn_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -4130,7 +6378,7 @@
               "call_id",
               "agent_id",
               "label",
-              "app",
+              "agent",
               "resumed"
             ],
             "properties": {
@@ -4149,7 +6397,7 @@
                   "null"
                 ]
               },
-              "app": {
+              "agent": {
                 "type": "string"
               },
               "resumed": {
@@ -4170,7 +6418,7 @@
               "type",
               "call_id",
               "agent_id",
-              "app",
+              "agent",
               "phase",
               "elapsed_ms",
               "observed_at_ms"
@@ -4185,7 +6433,7 @@
               "agent_id": {
                 "type": "string"
               },
-              "app": {
+              "agent": {
                 "type": "string"
               },
               "phase": {
@@ -4347,6 +6595,113 @@
           }
         ]
       },
+      "ContextCompactingEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EventMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "id",
+              "tokens_before"
+            ],
+            "description": "Earlier conversation is being summarized to fit the model's context window; the turn waits for it. A ContextCompactedEvent with the same id follows. Never sent to the model.",
+            "properties": {
+              "type": {
+                "const": "context_compacting"
+              },
+              "id": {
+                "type": "string"
+              },
+              "tokens_before": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        ]
+      },
+      "ContextCompactedEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EventMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "id",
+              "published",
+              "tokens_before",
+              "tokens_after",
+              "duration_ms"
+            ],
+            "description": "The summary for the compaction with this id finished. published is false when it could not be used and the turn continued without it. A working-trace step; never sent to the model.",
+            "properties": {
+              "type": {
+                "const": "context_compacted"
+              },
+              "id": {
+                "type": "string"
+              },
+              "published": {
+                "type": "boolean"
+              },
+              "tokens_before": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tokens_after": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        ]
+      },
+      "ToolOutputTrimmedEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EventMeta"
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "tool",
+              "id",
+              "bytes",
+              "tokens"
+            ],
+            "description": "A tool output was larger than the model's share; the model saw a shortened view (about `tokens`) and can page the full output (`bytes`) by `id`.",
+            "properties": {
+              "type": {
+                "const": "tool_output_trimmed"
+              },
+              "tool": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        ]
+      },
       "TitleEvent": {
         "allOf": [
           {
@@ -4477,6 +6832,20 @@
               },
               "simulation": {
                 "$ref": "#/components/schemas/PipelineSimulation"
+              },
+              "commitStages": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "readOnly": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Server-authored ordered durable Commit Service stage references. Clients must resolve all references and use Commit Service; never fall back to a direct wallet send."
+              },
+              "transactionSafety": {
+                "$ref": "#/components/schemas/TransactionSafetyProjection"
               }
             }
           },
@@ -4501,6 +6870,9 @@
               },
               "simulation": {
                 "$ref": "#/components/schemas/PipelineSimulation"
+              },
+              "transactionSafety": {
+                "$ref": "#/components/schemas/TransactionSafetyProjection"
               }
             }
           },
@@ -4586,8 +6958,50 @@
               "hosted"
             ]
           },
-          "fee_outcome": {
-            "$ref": "#/components/schemas/FeeOutcome"
+          "prepared_by": {
+            "type": "string"
+          },
+          "failure_rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "classification",
+                "advice"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "any": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "classification": {
+                  "type": "string"
+                },
+                "advice": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "follow_up": {
+            "type": "object",
+            "required": [
+              "tool",
+              "note"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "data": {}
+            }
           }
         }
       },
@@ -4664,113 +7078,6 @@
             "type": "string"
           }
         }
-      },
-      "SigningCall": {
-        "type": "object",
-        "required": [
-          "to",
-          "value"
-        ],
-        "properties": {
-          "to": {
-            "type": "string"
-          },
-          "value": {
-            "type": "string"
-          },
-          "data": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        }
-      },
-      "SigningFeeAsset": {
-        "oneOf": [
-          {
-            "type": "object",
-            "required": [
-              "kind"
-            ],
-            "properties": {
-              "kind": {
-                "const": "native"
-              }
-            }
-          },
-          {
-            "type": "object",
-            "required": [
-              "kind",
-              "address"
-            ],
-            "properties": {
-              "kind": {
-                "const": "token"
-              },
-              "address": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      },
-      "SigningFee": {
-        "type": "object",
-        "required": [
-          "asset",
-          "amount",
-          "recipient"
-        ],
-        "properties": {
-          "policy_version": {
-            "type": "integer"
-          },
-          "asset": {
-            "$ref": "#/components/schemas/SigningFeeAsset"
-          },
-          "amount": {
-            "type": "string"
-          },
-          "recipient": {
-            "type": "string"
-          }
-        }
-      },
-      "FeeOutcome": {
-        "oneOf": [
-          {
-            "type": "object",
-            "required": [
-              "kind"
-            ],
-            "properties": {
-              "kind": {
-                "const": "flat"
-              }
-            }
-          },
-          {
-            "type": "object",
-            "required": [
-              "kind",
-              "asset",
-              "amount"
-            ],
-            "properties": {
-              "kind": {
-                "const": "flow"
-              },
-              "asset": {
-                "$ref": "#/components/schemas/SigningFeeAsset"
-              },
-              "amount": {
-                "type": "string"
-              }
-            }
-          }
-        ]
       },
       "SvmAssemblyConfig": {
         "type": "object",
@@ -4865,9 +7172,6 @@
           },
           "current_lifecycle": {
             "type": "string"
-          },
-          "fee_outcome": {
-            "$ref": "#/components/schemas/FeeOutcome"
           }
         }
       },
@@ -4919,38 +7223,8 @@
           "operationId": {
             "type": "string"
           },
-          "executor": {
-            "type": "string"
-          },
           "expiresAt": {
             "type": "string"
-          },
-          "callsDigest": {
-            "type": "string"
-          },
-          "calls": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SigningCall"
-            }
-          },
-          "fees": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SigningFee"
-            }
-          },
-          "sponsorship": {
-            "type": "string",
-            "enum": [
-              "none",
-              "required"
-            ]
-          },
-          "maxNetworkFee": {
-            "type": "string",
-            "pattern": "^[0-9]+$",
-            "description": "Maximum network cost in native base units, separate from application fees and principal."
           },
           "domain": {
             "type": "object",
@@ -4958,6 +7232,9 @@
           },
           "requestKind": {
             "type": "string"
+          },
+          "transactionSafety": {
+            "$ref": "#/components/schemas/TransactionSafetyProjection"
           }
         }
       },
@@ -5153,6 +7430,20 @@
           },
           "archived": {
             "type": "boolean"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "portal",
+              "widget",
+              "cli",
+              "sdk",
+              "mcp",
+              "api",
+              "telegram",
+              "cron"
+            ],
+            "description": "Where the session was started."
           }
         }
       },
@@ -5423,33 +7714,76 @@
       },
       "PipelineEvmTokenHoldingsRequest": {
         "type": "object",
-        "required": [
-          "chain_id",
-          "token_address"
-        ],
         "properties": {
           "chain_id": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 1,
-            "description": "EVM chain ID to read."
-          },
-          "token_address": {
-            "type": "string",
-            "description": "ERC-20 token contract address. Required \u2014 holdings enumeration without a token filter is not yet supported on EVM."
+            "description": "null (the default for balance questions) scans every indexed mainnet in one call. Set one chain id only when the chain is already fixed or to page that chain with cursor."
           },
           "holder_address": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Holder to read. Defaults to the connected EVM wallet."
+            "description": "Optional wallet address. Omit to use the backend-resolved execution account; pass an explicit address to inspect that address exactly."
           },
-          "block_tag": {
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Page size (default 20). For top N assets, set N here and sort_by=usd_value, sort_order=desc."
+          },
+          "cursor": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Optional block tag; defaults to latest."
+            "description": "For a selected chain only: opaque next_cursor from its previous response. Keep chain, holder, filters and sorting unchanged. Pages are live, not a snapshot."
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "usd_value",
+              "symbol",
+              "token_address"
+            ],
+            "description": "Default usd_value. Never rank different tokens by raw balance."
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "Default desc. Unknown USD values always sort last under usd_value."
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 256,
+            "description": "Case-insensitive discovery substring of symbol/name/address, not token identity. Named-token answers must consult query_resolution and identity; an exact contract reads that candidate. Missing or filtered holdings do not establish a zero balance."
+          },
+          "min_usd_value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Minimum USD value as a decimal string. null uses 1 to hide spam dust. Once the wallet total is known, raise it to about 0.1% of that total so immaterial balances stay hidden; set it to 0 when small balances matter, such as checking gas."
+          },
+          "include_unpriced": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "null/true keeps tokens without a price, sorted after priced ones, since any token may be real; false hides them."
           }
         }
       },
@@ -5457,32 +7791,160 @@
         "type": "object",
         "required": [
           "chain_id",
-          "token",
+          "chain_name",
           "holder",
-          "balance_raw",
-          "balance",
-          "decimals"
+          "source",
+          "coverage",
+          "complete",
+          "items",
+          "total_matching",
+          "next_cursor",
+          "hidden",
+          "warnings",
+          "registry",
+          "query_resolution"
         ],
         "properties": {
           "chain_id": {
             "type": "integer"
           },
-          "token": {
+          "chain_name": {
             "type": "string"
           },
           "holder": {
             "type": "string"
           },
-          "balance_raw": {
-            "type": "string",
-            "description": "Raw base-unit amount; may exceed f64 precision."
+          "hidden": {
+            "type": "object",
+            "description": "Counts excluded by min_usd_value, missing prices or provider screening. Flagged contracts can be inspected with an exact contract query.",
+            "properties": {
+              "below_min_usd": {
+                "type": "integer"
+              },
+              "unpriced": {
+                "type": "integer"
+              },
+              "flagged": {
+                "type": "integer"
+              }
+            }
           },
-          "balance": {
+          "source": {
             "type": "string",
-            "description": "Decimal-adjusted numeric string."
+            "enum": [
+              "alchemy_portfolio",
+              "rpc"
+            ]
           },
-          "decimals": {
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "indexed",
+              "known_tokens_only"
+            ],
+            "description": "known_tokens_only: the chain has no indexer; only the native balance and the tokens known there were read."
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "True when all indexer pages were traversed; always false for known_tokens_only. Does not imply price coverage or a stable snapshot."
+          },
+          "total_matching": {
             "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "registry": {
+            "type": "object",
+            "description": "LI.FI and Uniswap reference freshness and age; separate from balance/indexer completeness."
+          },
+          "query_resolution": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Independent reference candidates, including contracts absent from this wallet page. Not balances. Preserve ambiguity; read exact contracts for zero/dust."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "token_address",
+                "identity",
+                "symbol",
+                "name",
+                "decimals",
+                "balance_raw",
+                "balance",
+                "price_usd",
+                "value_usd",
+                "price_updated_at"
+              ],
+              "properties": {
+                "token_address": {
+                  "type": "string"
+                },
+                "identity": {
+                  "type": "object",
+                  "description": "screening (native/verified/flagged/unverified/unknown), registry_sources, provider assessments. Approval is not issuer identity; absence is not spam."
+                },
+                "symbol": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decimals": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "balance_raw": {
+                  "type": "string"
+                },
+                "balance": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "price_usd": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "value_usd": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "price_updated_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -6054,7 +8516,13 @@
       },
       "PipelineLifecycleRequest": {
         "type": "object",
-        "description": "Build request, explicit stage input, or a complete portable Build envelope depending on the endpoint."
+        "description": "Build request, explicit stage input, or a complete portable Build envelope depending on the endpoint.",
+        "properties": {
+          "transactionSafetyMode": {
+            "$ref": "#/components/schemas/TransactionSafetyMode",
+            "description": "Transaction safety selection, EVM and Solana. Initial build, stage, and Task requests use the account default when omitted. Simulation and commit inherit the sealed Build selection when omitted; an explicit override requires a fresh assessment and review."
+          }
+        }
       },
       "PipelineBuild": {
         "type": "object",
@@ -6082,16 +8550,16 @@
           },
           "origin": {
             "type": "object",
-            "description": "App, skills, and Catalog operations that assembled the actions.",
+            "description": "The agent, activated packages and operations that assembled the actions. A Build whose origin names no agent was staged before Builds named one: simulate and commit refuse it with 422 restage.",
             "required": [
-              "app",
+              "agent",
               "operations"
             ],
             "properties": {
-              "app": {
+              "agent": {
                 "type": "string"
               },
-              "skills": {
+              "packages": {
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -6116,7 +8584,17 @@
           },
           "attestation": {
             "type": "string",
-            "description": "Server authentication of the Build, its owner, and app scope."
+            "description": "Server authentication of the Build owner, agent, status, and simulation guard evidence. Older attestation versions require a new stage and simulation."
+          },
+          "transactionSafetyMode": {
+            "$ref": "#/components/schemas/TransactionSafetyMode",
+            "description": "Transaction safety selection sealed into this Build digest and attestation."
+          },
+          "guardEvidence": {
+            "type": "object",
+            "readOnly": true,
+            "additionalProperties": true,
+            "description": "Server-authored exact operation evidence carried unchanged with the sealed EVM Build."
           }
         }
       },
@@ -6124,47 +8602,199 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "family",
           "status",
           "digest",
           "result",
           "requests"
         ],
         "properties": {
+          "family": {
+            "const": "evm",
+            "description": "The result's chain family; the commit results of both families are one union tagged by it."
+          },
           "status": {
-            "const": "committed"
+            "const": "committed",
+            "description": "Legacy preparation response label; returned CommitViews describe the durable cohort, which may already be invoked on replay."
+          },
+          "preparation_status": {
+            "const": "prepared"
+          },
+          "provider_invoked": {
+            "const": false,
+            "description": "This preparation endpoint did not invoke a provider. Returned CommitViews own the current cohort lifecycle."
+          },
+          "next_required_action": {
+            "type": "string",
+            "enum": [
+              "submit_wallet_request",
+              "continue_commit_cohort"
+            ]
           },
           "digest": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
           },
-          "result": {},
+          "result": {
+            "type": "object",
+            "required": [
+              "provider_invoked",
+              "next_required_action"
+            ],
+            "properties": {
+              "provider_invoked": {
+                "const": false,
+                "description": "This preparation endpoint did not invoke a provider. Returned CommitViews own the current cohort lifecycle."
+              },
+              "next_required_action": {
+                "type": "string",
+                "enum": [
+                  "submit_wallet_request",
+                  "continue_commit_cohort"
+                ]
+              }
+            }
+          },
           "requests": {
-            "type": "array"
+            "type": "array",
+            "description": "Durable Action requests with ordered commitStages. Continue through canonical CommitViews; replay may recover an already invoked cohort.",
+            "items": {
+              "$ref": "#/components/schemas/ActionRequest"
+            }
+          },
+          "thread_id": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            }
+          },
+          "commits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommitView"
+            }
           }
         }
+      },
+      "CommitManual": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "payloads"
+            ],
+            "properties": {
+              "kind": {
+                "const": "signed"
+              },
+              "payloads": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "review_digest": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "transaction_id"
+            ],
+            "properties": {
+              "kind": {
+                "const": "broadcast"
+              },
+              "transaction_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "review_digest": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "rejected"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        ]
       },
       "PipelineSvmCommitResult": {
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "family",
           "status",
           "digest",
-          "results",
-          "requests"
+          "result",
+          "thread_id",
+          "commits"
         ],
         "properties": {
+          "family": {
+            "const": "svm",
+            "description": "The result's chain family; the commit results of both families are one union tagged by it."
+          },
           "status": {
-            "const": "committed"
+            "const": "committed",
+            "description": "Legacy preparation response label; returned CommitViews describe the durable commits."
+          },
+          "preparation_status": {
+            "const": "prepared"
+          },
+          "provider_invoked": {
+            "const": false,
+            "description": "This preparation endpoint did not invoke a provider. Returned CommitViews own the lifecycle."
+          },
+          "next_required_action": {
+            "const": "submit_wallet_request"
           },
           "digest": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
           },
-          "results": {
-            "type": "array"
+          "result": {
+            "type": "object",
+            "description": "The commit operation's result: what was committed and where it is signed."
           },
-          "requests": {
-            "type": "array"
+          "thread_id": {
+            "type": "string"
+          },
+          "commits": {
+            "type": "array",
+            "description": "Commit Service commits, in order. Sign, approve and follow them through the commit routes; Commit Service resends until the blockhash expires.",
+            "items": {
+              "$ref": "#/components/schemas/CommitView"
+            }
           }
         }
       },
@@ -6185,7 +8815,8 @@
           "status": {
             "enum": [
               "passed",
-              "failed"
+              "failed",
+              "unavailable"
             ]
           },
           "balanceChanges": {
@@ -6294,6 +8925,7 @@
               "erc721",
               "erc1155",
               "erc721_or_erc1155",
+              "spl_token",
               null
             ]
           },
@@ -6321,6 +8953,10 @@
               "null"
             ],
             "minimum": 1
+          },
+          "uiMultiplier": {
+            "type": "string",
+            "description": "What wallets multiply amount by for display (a Solana scaled-UI token, such as a tokenized stock); amount stays raw."
           }
         }
       },
@@ -6381,7 +9017,8 @@
               "erc20",
               "erc721",
               "erc1155",
-              "erc721_or_erc1155"
+              "erc721_or_erc1155",
+              "spl_token"
             ]
           },
           "symbol": {
@@ -6405,6 +9042,12 @@
           "chainId": {
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "cluster": {
+            "type": [
+              "string",
               "null"
             ]
           },
@@ -6484,7 +9127,8 @@
             "enum": [
               "passed",
               "failed",
-              "warning"
+              "warning",
+              "unavailable"
             ]
           },
           "message": {
@@ -6560,6 +9204,1130 @@
             "minimum": 1
           }
         }
+      },
+      "TaskSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "transactionSafety",
+          "interpretedTask",
+          "expectedEffects",
+          "approvals",
+          "gas",
+          "constraints",
+          "source",
+          "senderBinding",
+          "requestHash",
+          "payerIdentity",
+          "actionCount",
+          "outgoingUsdcWei"
+        ],
+        "properties": {
+          "transactionSafety": {
+            "$ref": "#/components/schemas/TransactionSafetyProjection"
+          },
+          "interpretedTask": {
+            "type": "string"
+          },
+          "expectedEffects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PipelineBalanceChange"
+            }
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PipelineApprovalChange"
+            }
+          },
+          "gas": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PipelineGasEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PipelineGuardResult"
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "chainId",
+              "blockNumber",
+              "blockHash",
+              "engine",
+              "rules"
+            ],
+            "properties": {
+              "chainId": {
+                "type": "integer"
+              },
+              "blockNumber": {
+                "type": "integer"
+              },
+              "blockHash": {
+                "type": "string"
+              },
+              "engine": {
+                "type": "string"
+              },
+              "rules": {
+                "type": "string"
+              }
+            }
+          },
+          "senderBinding": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "executionKind",
+              "counterfactual",
+              "simulationScope"
+            ],
+            "properties": {
+              "executionKind": {
+                "enum": [
+                  "eoa_transactions",
+                  "smart_account_calls"
+                ]
+              },
+              "codeHash": {
+                "type": "string"
+              },
+              "counterfactual": {
+                "type": "boolean"
+              },
+              "simulationScope": {
+                "enum": [
+                  "wallet_transactions",
+                  "inner_calls_only"
+                ]
+              }
+            }
+          },
+          "requestHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "payerIdentity": {
+            "type": "string"
+          },
+          "actionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outgoingUsdcWei": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "TaskWalletCall": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "to",
+          "data",
+          "value"
+        ],
+        "properties": {
+          "to": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "data": {
+            "type": "string",
+            "pattern": "^0x(?:[0-9a-fA-F]{2})*$"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "X402PaymentRequirements": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scheme",
+          "network",
+          "asset",
+          "amount",
+          "payTo",
+          "maxTimeoutSeconds"
+        ],
+        "properties": {
+          "scheme": {
+            "const": "exact"
+          },
+          "maxTimeoutSeconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "network": {
+            "type": "string",
+            "pattern": "^eip155:[0-9]+$"
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "payTo": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          }
+        }
+      },
+      "TaskJob": {
+        "type": "object",
+        "required": [
+          "quoteId",
+          "retrievalToken",
+          "statusUrl",
+          "resultUrl",
+          "status",
+          "retryAfter"
+        ],
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retrievalToken": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "statusUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "resultUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "status": {
+            "enum": [
+              "payment_pending",
+              "preparing",
+              "ready",
+              "failed"
+            ]
+          },
+          "retryAfter": {
+            "type": "integer"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TaskPreview": {
+        "type": "object",
+        "required": [
+          "status",
+          "quoteId",
+          "requestHash",
+          "request",
+          "summary",
+          "pricing",
+          "payloadHash",
+          "expiresAt",
+          "attestation",
+          "paymentRequired"
+        ],
+        "properties": {
+          "status": {
+            "const": "ready"
+          },
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestHash": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object",
+            "description": "Canonical normalized original request; integer quantities are decimal strings"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TaskSummary"
+          },
+          "pricing": {
+            "type": "object",
+            "required": [
+              "outgoing_usdc_wei",
+              "fee_microusd",
+              "preparation_fee_microusd"
+            ],
+            "properties": {
+              "outgoing_usdc_wei": {
+                "type": "string"
+              },
+              "fee_microusd": {
+                "type": "string"
+              },
+              "preparation_fee_microusd": {
+                "const": "10000"
+              }
+            }
+          },
+          "payloadHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "expiresAt": {
+            "type": "integer"
+          },
+          "attestation": {
+            "type": "string"
+          },
+          "paymentRequired": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TaskProgress": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TaskPreview"
+          },
+          {
+            "type": "object",
+            "required": [
+              "quoteId",
+              "status"
+            ],
+            "properties": {
+              "quoteId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "enum": [
+                  "payment_pending",
+                  "preparing",
+                  "failed",
+                  "expired",
+                  "ready"
+                ]
+              },
+              "purchased": {
+                "type": "boolean",
+                "description": "Ready after an existing accepted retrieval; reuse the saved verified preview"
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "retryAfter": {
+                "type": "integer"
+              }
+            }
+          }
+        ]
+      },
+      "TransactionSafetyMode": {
+        "type": "string",
+        "enum": [
+          "strict",
+          "balanced",
+          "yolo"
+        ]
+      },
+      "TransactionSafetyPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "revision",
+          "scope",
+          "source"
+        ],
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/TransactionSafetyMode"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "account_default",
+              "thread"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "default",
+              "user"
+            ]
+          }
+        }
+      },
+      "TransactionSafetyUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "expectedRevision"
+        ],
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/TransactionSafetyMode"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "GuardCheck": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "guardId",
+          "operationIds",
+          "state",
+          "evidenceIds",
+          "ruleVersion"
+        ],
+        "properties": {
+          "guardId": {
+            "type": "string"
+          },
+          "operationIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "checking",
+              "complete",
+              "unavailable",
+              "stale"
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ruleVersion": {
+            "type": "string"
+          }
+        }
+      },
+      "GuardFinding": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "code",
+          "severity",
+          "operationIds",
+          "message"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ]
+          },
+          "operationIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "GuardLimitation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "operationIds",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "operationIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "GuardAssessment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "assessmentDigest",
+          "candidateDigest",
+          "registryVersion",
+          "coverage",
+          "state",
+          "supportedOperationCount",
+          "totalOperationCount",
+          "findings",
+          "limitations"
+        ],
+        "properties": {
+          "checks": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GuardCheck"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "assessmentDigest": {
+            "type": "string"
+          },
+          "candidateDigest": {
+            "type": "string"
+          },
+          "registryVersion": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "partial",
+              "generic"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "checking",
+              "complete",
+              "unavailable",
+              "stale"
+            ]
+          },
+          "supportedOperationCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalOperationCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardFinding"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardLimitation"
+            }
+          }
+        }
+      },
+      "TransactionSafetyDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assessmentDigest",
+          "mode",
+          "policyRevision",
+          "eligibility",
+          "reasonCode",
+          "bypassedFindingIds",
+          "bypassedRequirements"
+        ],
+        "properties": {
+          "assessmentDigest": {
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/TransactionSafetyMode"
+          },
+          "policyRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "blocked",
+              "waiting"
+            ]
+          },
+          "reasonCode": {
+            "type": "string"
+          },
+          "bypassedFindingIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bypassedRequirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AuthorityEligibility": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eligibility",
+          "reasonCode"
+        ],
+        "properties": {
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "blocked",
+              "waiting"
+            ]
+          },
+          "reasonCode": {
+            "type": "string"
+          }
+        }
+      },
+      "TransactionSafetyProjection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assessment",
+          "decision",
+          "authority",
+          "simulationStatus"
+        ],
+        "properties": {
+          "assessment": {
+            "$ref": "#/components/schemas/GuardAssessment"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/TransactionSafetyDecision"
+          },
+          "authority": {
+            "$ref": "#/components/schemas/AuthorityEligibility"
+          },
+          "simulationStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "passed",
+              "failed",
+              "unavailable"
+            ]
+          }
+        }
+      },
+      "ThreadOrigin": {
+        "type": "string",
+        "enum": [
+          "portal",
+          "widget",
+          "cli",
+          "sdk",
+          "mcp",
+          "api",
+          "telegram",
+          "cron"
+        ]
+      },
+      "CommitRefView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "commit_id",
+          "thread_id",
+          "stage_id",
+          "chain_family",
+          "chain_ref",
+          "signer",
+          "broadcaster",
+          "state",
+          "action",
+          "transaction_id",
+          "failure_code",
+          "batch",
+          "review",
+          "wallet_attempt",
+          "origin",
+          "origin_agent_id",
+          "initiator",
+          "notify",
+          "sign_url",
+          "created_at",
+          "can_approve"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "commit_id": {
+            "type": "string"
+          },
+          "thread_id": {
+            "type": "string"
+          },
+          "stage_id": {
+            "type": "string"
+          },
+          "chain_family": {
+            "type": "string",
+            "enum": [
+              "evm",
+              "svm"
+            ]
+          },
+          "chain_ref": {
+            "type": "string"
+          },
+          "signer": {
+            "type": "string"
+          },
+          "broadcaster": {
+            "type": "string",
+            "enum": [
+              "wallet",
+              "hosted",
+              "venue"
+            ],
+            "description": "Selected submitter. Auto selects hosted before assembly; an explicit wallet selection is invalid for Auto. Agent policy still bounds this choice."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "awaiting_approval",
+              "needs_signature",
+              "awaiting_broadcast",
+              "submitted",
+              "confirmed",
+              "rejected",
+              "failed",
+              "expired"
+            ]
+          },
+          "approval": {
+            "$ref": "#/components/schemas/CommitApprovalView"
+          },
+          "account_change": {
+            "$ref": "#/components/schemas/AccountChange"
+          },
+          "supported_transports": {
+            "type": "array",
+            "description": "Additive capability advertisement. Absence on an older cached view means the legacy sign-and-broadcast route.",
+            "items": {
+              "$ref": "#/components/schemas/CommitTransport"
+            }
+          },
+          "transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signature": {
+            "type": "string",
+            "description": "A confirmed message commit's signature: hex for an EVM message, base64 ed25519 for a Solana message."
+          },
+          "transaction_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Public explorer link for a confirmed transaction when the receipt RPC has a public origin."
+          },
+          "failure_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "batch": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CommitBatchMember"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "atomic": {
+            "type": "boolean",
+            "description": "Commit Service sends every member of this commit's batch as one operation; they land and settle together."
+          },
+          "review": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CommitReviewSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wallet_attempt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CommitWalletAttemptStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuation": {
+            "$ref": "#/components/schemas/CommitContinuationView"
+          },
+          "action": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "payload"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "sign"
+                  },
+                  "payload": {
+                    "$ref": "#/components/schemas/SignableCommit"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "signed_transaction",
+                  "transaction_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "broadcast"
+                  },
+                  "signed_transaction": {
+                    "type": "string"
+                  },
+                  "transaction_id": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "description": "Historical cached-view compatibility; new views use sign plus supported_transports.",
+                "deprecated": true,
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "payload",
+                  "review_digest"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "start_wallet_send"
+                  },
+                  "payload": {
+                    "$ref": "#/components/schemas/SignableCommit"
+                  },
+                  "review_digest": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "signing_mode": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "external",
+              "auto"
+            ]
+          },
+          "origin": {
+            "allOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "portal",
+                  "widget",
+                  "cli",
+                  "sdk",
+                  "mcp",
+                  "api",
+                  "telegram",
+                  "cron"
+                ]
+              }
+            ],
+            "description": "Where the commit's thread was started."
+          },
+          "origin_agent_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Agent id the thread runs inside, if any."
+          },
+          "initiator": {
+            "type": "string",
+            "description": "Authenticated client that created the commit: portal, widget, cli, sdk, oauth:<client id>, telegram:<bot id>, cron."
+          },
+          "notify": {
+            "type": "string",
+            "description": "Where the commit's card or receipt goes; same vocabulary as initiator."
+          },
+          "sign_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Absolute <portal origin>/sign/<ref>."
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "Commit creation time, unix seconds."
+          },
+          "can_approve": {
+            "type": "boolean",
+            "description": "The commit awaits approval and this caller may approve it: the owner's portal session, or the connection the trade came from when its ask mode on the signing wallet is \"Ask in\" that connection or Instant."
+          }
+        }
+      },
+      "CommitRefSign": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "review_digest",
+          "payloads"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "review_digest": {
+            "type": "string",
+            "description": "view.review.digest; the empty string only when view.review is null."
+          },
+          "payloads": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CommitRefBroadcast": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "review_digest",
+          "transaction_id"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "review_digest": {
+            "type": "string",
+            "description": "view.review.digest; the empty string only when view.review is null."
+          },
+          "transaction_id": {
+            "type": "string"
+          }
+        }
+      },
+      "CommitRefApprove": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "review_digest"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "review_digest": {
+            "type": "string",
+            "description": "view.review.digest; the empty string only when view.review is null."
+          }
+        }
+      },
+      "CommitRefReject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "AccountWallet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "family",
+          "address",
+          "label",
+          "custom_label",
+          "browser_app",
+          "provider",
+          "created_at",
+          "agent_wallet_id",
+          "maker_agent"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^w_[1-9][0-9]*$",
+            "description": "w_<public key id>; stable across account merges."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "browser",
+              "embedded"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "evm",
+              "svm"
+            ]
+          },
+          "address": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "description": "An agent wallet's name; else the user's label or a default: the wallet app, 'Privy' or 'Para'."
+          },
+          "custom_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "browser_app": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The browser wallet app (MetaMask, Rabby) that linked it."
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "agent_wallet_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The agent wallet this key belongs to; its EVM and SVM keys share it."
+          },
+          "maker_agent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The agent that made the agent wallet."
+          },
+          "ask_mode": {
+            "type": "string",
+            "enum": [
+              "ask_aomi",
+              "ask_client",
+              "instant"
+            ],
+            "description": "An agent wallet's ask mode for the caller's connection: ask_aomi (the user approves its trades on Aomi), ask_client (the caller approves its own trades), instant (they sign at once). Before the rename these were portal, here and instant."
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -6574,19 +10342,16 @@
               "agent:read": "Read owned Agent turns and sessions",
               "agent:write": "Start, continue, interrupt, update, or delete Agent sessions",
               "agent:actions:resolve": "Resolve a durable Agent Action",
-              "pipeline:catalog": "Browse public Pipeline apps, skills, and operations",
+              "pipeline:catalog": "Browse an agent's Pipeline packages and operations",
               "pipeline:execute": "Attempt Pipeline execution subject to Gate F policy",
-              "account:apps:read": "Read available applications and installed state",
-              "account:apps:write": "Install and remove applications",
-              "account:credentials:read": "Read credential declarations and presence without values",
-              "account:credentials:write": "Save and remove owned application credentials",
-              "account:credits:read": "Read included allowance and Credit Bank activity",
-              "account:credits:topup": "Buy durable Credit Bank value through x402",
-              "account:usage:read": "Read priced account usage",
+              "account:transaction-safety:read": "Read owned transaction safety preferences",
+              "account:transaction-safety:write": "Update owned transaction safety preferences",
+              "account:packages:read": "Read the package Library: each package's state and slot status, never values",
+              "account:packages:write": "Switch packages on or off, and add and remove private packages",
+              "account:credentials:write": "Save and remove the account's own package keys",
               "mcp:agent": "Use the Agent MCP protected resource",
               "mcp:pipeline": "Use the Pipeline MCP protected resource",
-              "payments:submit": "Attach a client-held payment signature",
-              "custody:delegate": "Permit separately approved delegated custody"
+              "payments:submit": "Attach a client-held payment signature"
             }
           }
         },
@@ -6594,21 +10359,12 @@
         "x-aomi-resources": {
           "agent": "https://aomi.chat/v1/agent",
           "pipeline": "https://aomi.chat/v1/pipeline",
-          "agentMcp": "https://mcp.aomi.dev/",
-          "pipelineMcp": "https://mcp.aomi.dev/pipeline",
+          "agentGatewayMcp": "https://aomi.chat/v1/agent/mcp",
+          "agentMcp": "https://aomi.chat/v1/agents/{agent}/mcp",
+          "pipelineMcp": "https://aomi.chat/v1/pipeline/mcp",
           "account": "https://aomi.chat/v1/account"
         }
       }
     }
-  },
-  "servers": [
-    {
-      "url": "https://aomi.chat",
-      "description": "Production"
-    },
-    {
-      "url": "https://staging.aomi.chat",
-      "description": "Staging"
-    }
-  ]
+  }
 }
