@@ -4,7 +4,7 @@ description: "Understand how one Aomi account can link multiple wallets, and how
 ---
 
 Your Aomi account is your identity across the product. It keeps your threads,
-Apps, settings, plan, and usage together. Wallets sit beneath that account as
+Library choices, settings, plan, and usage together. Wallets sit beneath that account as
 separate signing endpoints.
 
 This separation matters because one person may use an email login, a browser
@@ -13,7 +13,7 @@ address identifies a key on a chain. It does not identify the whole person.
 
 ```mermaid
 flowchart TD
-    A["Aomi account<br/>threads, Apps, settings, and usage"]
+    A["Aomi account<br/>threads, Library, settings, and usage"]
     I["Sign-in methods<br/>email, social, or wallet"]
     E["EVM wallet<br/>0x12…89 · Ask me"]
     S["Solana wallet<br/>7gK…4pQ · Locked"]
@@ -77,7 +77,7 @@ represents the same key across EVM chains, so it carries one signing policy.
 Solana keys are recorded separately.
 
 <Note>
-Linking proves ownership or provider provenance. It does not give an App
+Linking proves ownership or provider provenance. It does not give an agent
 permission to sign. Signing authority is configured separately for each
 wallet.
 </Note>
@@ -156,7 +156,7 @@ Where offered, **Switch to that account instead** changes this browser's
 session without merging the accounts.
 
 <Warning>
-Review the destination before merging. Saved model keys and App secrets from
+Review the destination before merging. Saved model keys and package secrets from
 the other account are dropped, including keys that do not conflict. Re-enter
 them on the retained account if needed. Existing keys on the retained account
 stay intact. The other account's signed-in browser and widget sessions end.

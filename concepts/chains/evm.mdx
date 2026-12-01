@@ -5,18 +5,18 @@ description: "Configure EVM providers and understand how Aomi simulates, signs, 
 
 Aomi applies one execution model to every EVM network. Each transaction
 declares a chain ID. The runtime uses that ID to select the matching provider,
-simulate the transaction against current chain state, apply the App's guards,
+simulate the transaction against current chain state, apply the package's guards,
 request the permitted signature, and broadcast to the intended network.
 
 `providers.toml` supplies the network routes for this process. It separates the
 private fork used for simulation from the RPC endpoint used for direct network
 access. The file determines where Aomi reads and sends chain data. It does not
-grant signing authority, expand an App's allowlists, or bypass simulation.
+grant signing authority, expand a package's allowlists, or bypass simulation.
 
 ```mermaid
 flowchart LR
     A["Transaction with chain ID"] --> B["Managed fork simulation"]
-    B --> C["Wallet policy and App guards"]
+    B --> C["Wallet policy and package guards"]
     C --> D["External RPC broadcast"]
 ```
 
@@ -96,7 +96,7 @@ You can add an EVM-compatible network without creating a new execution path:
    wallet metadata to that client as well. Provider configuration adds runtime
    routing, not client presentation metadata.
 
-Adding a provider does not authorize an App to use the chain. The App's guard
+Adding a provider does not authorize a package to use the chain. The package's guard
 table and the wallet's signing policy still apply to every transaction.
 
 ## Built-in client networks
@@ -180,10 +180,10 @@ transaction. Calling it a signature does not create a less restrictive path.
 
 ## Guards
 
-An App can restrict EVM writes with per-chain guard rules. A guarded
+A package restricts EVM writes with per-chain `[onchain]` rules. A guarded
 transaction must satisfy every applicable check:
 
-- **Chain scope.** The chain ID must belong to the App's allowed set.
+- **Chain scope.** The chain must be one the package's `[onchain]` entry is deployed on.
 - **Contract allowlist.** The target address must be approved.
 - **Selector allowlist.** The calldata selector must identify an approved
   function.
@@ -191,7 +191,7 @@ transaction must satisfy every applicable check:
   approved spender.
 
 Guards fail closed when Aomi cannot decode the required fields. They constrain
-where an App may send calls. They do not determine whether an allowed trade is
+where a package may send calls. They do not determine whether an allowed trade is
 economically favorable. Simulation and your review cover that decision.
 
 ## Fees

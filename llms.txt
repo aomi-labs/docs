@@ -12,29 +12,35 @@
 - [Overview](https://aomi.dev/docs/trade/index): how Aomi executes on-chain trades.
 - [How execution works](https://aomi.dev/docs/trade/execution): the simulate-before-sign trade flow.
 
-## Build on Aomi
-- [Overview](https://aomi.dev/docs/build): why plugins exist, what an App is, and the path to ship one.
-- [Quickstart](https://aomi.dev/docs/build/first-app): zero to a deployed App.
-- [Aomi App](https://aomi.dev/docs/build/plugins/aomi-app): the crate layout, aomi.toml, preamble, and tools.
-- [Rust SDK](https://aomi.dev/docs/build/plugins/rust-sdk): the DynAomiTool trait and the dyn_aomi_app! macro.
-- [Custom tools](https://aomi.dev/docs/build/plugins/custom-tools): add your own tools with DynAomiTool.
-- [Evals and testing](https://aomi.dev/docs/build/plugins/evals-and-testing): test a plugin before it ships.
-- [aomi-run](https://aomi.dev/docs/build/toolchain/aomi-run): the local dev runtime — chat with your plugin before shipping.
-- [aomi-build](https://aomi.dev/docs/build/toolchain/aomi-build): connect, deploy, and activate from the terminal.
-- [The Developer Platform](https://aomi.dev/docs/build/developer-platform): create, deploy, and operate Apps from the browser at build.aomi.dev.
-- [Put your App on Telegram](https://aomi.dev/docs/build/telegram): turn a deployed App into a hosted Telegram bot.
+## Build
+- [Concepts](https://aomi.dev/docs/build): packages, agents, publishers, the root aomi.toml, aomi/main, extends, releases.
+- [Quickstart](https://aomi.dev/docs/build/quickstart): publish a text-only package in ten minutes, no Rust.
+- [Text-only packages](https://aomi.dev/docs/build/packages/text-only): skills, [onchain] entries, money checks, titles.
+- [Rust packages](https://aomi.dev/docs/build/packages/rust): the Tool trait, package!, Outcome, http, secrets, chain reads.
+- [EVM calls](https://aomi.dev/docs/build/packages/evm): onchain!() and chain::evm, example evm-lend.
+- [Solana](https://aomi.dev/docs/build/packages/solana): IDLs, account checks, svm::Transaction, example solana-stake.
+- [OpenAPI-backed tools](https://aomi.dev/docs/build/packages/openapi): aomi-openapi.
+- [Testing](https://aomi.dev/docs/build/testing): doctor, test, fixtures natively and in the sandbox.
+- [Publishing](https://aomi.dev/docs/build/publishing): releases, promote, roll back, publish-packages.yml.
+- [Agents](https://aomi.dev/docs/build/agents): [[agents]], extends aomi/main, embedding with agent="publisher/name".
+- [Secrets](https://aomi.dev/docs/build/secrets): builder, person and session secrets.
+- [Auth and keys](https://aomi.dev/docs/build/keys): builder keys, model keys, activation codes, partner tokens.
+- [aomi build reference](https://aomi.dev/docs/build/reference/cli), [SDK reference](https://aomi.dev/docs/build/reference/sdk), [aomi.toml reference](https://aomi.dev/docs/build/reference/aomi-toml).
+- [Migrating from SDK 7](https://aomi.dev/docs/build/migration-7-to-8): App to package plus agent.
+- [Aomi Build](https://aomi.dev/docs/build/developer-platform): the web console at aomi.build.
+- [Channels: Telegram](https://aomi.dev/docs/build/telegram): put an agent on Telegram.
 - [Common errors](https://aomi.dev/docs/build/common-errors): the errors a builder hits and the fixes.
 
 ## Widget library
 - [Widget or headless](https://aomi.dev/docs/guides/widget/widget-library): decide between the bundled widget and the headless React library.
-- [Widget installation](https://aomi.dev/docs/guides/widget/widget-installation): props, compound API, and theming.
+- [Widget installation](https://aomi.dev/docs/guides/widget/installation): props, the agent prop, compound API, and theming.
 - [Headless library](https://aomi.dev/docs/guides/widget/customization#build-a-headless-ui): the @aomi-labs/react library and the AomiClient.
 - [Hooks](https://aomi.dev/docs/guides/widget/customization#hooks): the headless hooks.
 - [Build custom UI](https://aomi.dev/docs/guides/widget/customization#complete-custom-ui-example): composers, message lists, tool views.
 - [Ship on Vercel](https://aomi.dev/docs/guides/widget/deploy/ship-on-vercel): give your widget frontend a public URL.
 
 ## Aomi Skills
-- [Aomi Skills](https://aomi.dev/docs/skills/index): the aomi-build and aomi-transact agent skills.
+- [Coding-assistant skills](https://aomi.dev/docs/guides/skills): the aomi-build and aomi-transact skills for Claude Code and Codex.
 
 ## Concepts
 - [How it works](https://aomi.dev/docs/concepts/transaction-pipeline): the request flow.
@@ -51,4 +57,4 @@
 - [HTTP API](https://aomi.dev/docs/reference/api-reference): the backend HTTP surface.
 - [Simulation](https://aomi.dev/docs/reference/simulation-reference): simulate-before-sign.
 - [Sessions](https://aomi.dev/docs/reference/sessions): session and thread handling.
-- [Apps and authentication](https://aomi.dev/docs/reference/apps-and-authentication): App keys and scoping.
+- [Authentication](https://aomi.dev/docs/integrate/authentication): credentials, agent access and package secrets.

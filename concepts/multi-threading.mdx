@@ -33,13 +33,13 @@ sequenceDiagram
     end
 ```
 
-The parent gives the child a complete work order. It can select an App, activate
+The parent gives the child a complete work order. It can select an agent, activate
 the relevant skills, and provide an initial chain context. The child then works
 in its own transcript. When it finishes, the parent receives the child's final
 message and a system-produced summary of any staged transactions.
 
 The parent can continue the same child by its `agent_id`. A continuation keeps
-the child's original App, skills, chain context, and lineage. This prevents a
+the child's original agent, skills, chain context, and lineage. This prevents a
 follow-up from silently changing the identity or capability of an existing
 child.
 
@@ -48,7 +48,7 @@ child.
 A child receives enough account and wallet context to perform its assigned
 work. It does not receive every capability of the parent.
 
-- It can read data, call its App's tools, build transactions, and simulate them.
+- It can read data, call its packages' tools, build transactions, and simulate them.
 - It cannot sign or submit a transaction. The parent must review the staged
   result and call `commit_staged`.
 - It cannot create another foreground child or schedule asynchronous work.
@@ -75,7 +75,7 @@ finish before it evaluates the result or starts the next delegated action. You
 can create separate children for independent work, but their results return to
 the parent in the order the parent runs them.
 
-Use a child thread when you need a separate specialist, a different App, or a
+Use a child thread when you need a separate specialist, a different agent, or a
 clean work context with a result returned to the current conversation. Use an
 [asynchronous task](/concepts/asynchronous-tasks) when the work should start
 without making the current conversation wait.

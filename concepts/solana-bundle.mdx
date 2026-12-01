@@ -50,7 +50,7 @@ producing transaction bytes.
 
 Aomi supports an instruction path and a venue-transaction path. Both produce a
 single `VersionedTransaction`, but they differ in who supplies the transaction
-structure. Choose the path that matches the output of your App's build tool.
+structure. Choose the path that matches the output of your package's build tool.
 
 | Path | Start with | Aomi does | Best fit |
 | --- | --- | --- | --- |
@@ -68,16 +68,16 @@ venue's lookup tables and compute-budget instructions.
 
 ## Execution lifecycle
 
-The App stages either instructions or transaction bytes, then asks Aomi to
+The package stages either instructions or transaction bytes, then asks Aomi to
 simulate the complete transaction. At commit time, Aomi checks the wallet's
-current signing policy and the App's configured submission route. The selected
+current signing policy and the package's configured submission route. The selected
 signer authorizes the exact transaction bytes prepared for that route.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User
-    participant App
+    participant App as Package tool
     participant Aomi
     participant Simulator as LiteSVM or cluster simulator
     participant Signer as Authorized wallet signer
@@ -116,13 +116,13 @@ sequenceDiagram
 ```
 
 The wallet route combines the signer and submitter in one wallet operation.
-The venue route separates them so an App can pass signed bytes to a protocol's
+The venue route separates them so a package can pass signed bytes to a protocol's
 submission endpoint. The Aomi route requires delegated signing because the
 runtime cannot submit for a wallet that still requires an interactive prompt.
 
 ## Instruction bundles
 
-The instruction path works well when your App can identify each program call.
+The instruction path works well when your package can identify each program call.
 You can stage raw instruction data or use supported semantic encoders. Aomi
 records the program id, account metadata, instruction data, payer, and cluster
 before assigning ids to the staged instructions.
@@ -153,13 +153,13 @@ simulator. A program failure remains a failure and does not trigger a different
 simulator to search for a passing result.
 
 The result reports success or failure along with program logs and compute use.
-It can also return selected account state when the App requests it. These
-details help the App explain a failure and choose an appropriate compute budget
+It can also return selected account state when the package requests it. These
+details help the package explain a failure and choose an appropriate compute budget
 before asking for a signature.
 
 <Warning>
-  Solana simulation is currently an explicit App step rather than a mandatory
-  commit gate. Your App should call the matching simulation tool and stop when
+  Solana simulation is currently an explicit package step rather than a mandatory
+  commit gate. Your package should call the matching simulation tool and stop when
   the result contains an error. A commit can otherwise reach signing without a
   stored passing simulation.
 </Warning>
@@ -179,7 +179,7 @@ the payer key alone.
 
 ## Submission routes
 
-The App declares which submission routes it permits and provides a default.
+The package declares which submission routes it permits and provides a default.
 The model forwards that decision when it stages or assembles the transaction.
 Aomi then reconciles the route with the wallet's signing policy instead of
 letting the model choose a more permissive path.
@@ -187,7 +187,7 @@ letting the model choose a more permissive path.
 | Route | Signing behavior | Submission behavior |
 | --- | --- | --- |
 | `wallet` | The connected wallet or key-holding client signs | The same client sends the transaction to Solana |
-| `venue` | A wallet or delegated provider signs | The signed bytes return to the App so the venue can submit them |
+| `venue` | A wallet or delegated provider signs | The signed bytes return to the package so the venue can submit them |
 | `aomi` | A supported provider signs under an active delegated grant | Aomi submits and monitors the transaction |
 
 An automatic signer has no interactive wallet available, so a `wallet` route
@@ -202,7 +202,7 @@ staged. This keeps byte-sensitive protocol flows intact while allowing a
 refreshable transaction to use a longer validity window.
 
 For Aomi submission, the runtime sends the signed bytes and monitors the
-transaction signature. The default target is `confirmed`, while an App can
+transaction signature. The default target is `confirmed`, while a package can
 request `processed` or `finalized`. Aomi resubmits the same bytes while the
 blockhash remains valid because Solana identifies those attempts by the same
 signature.
@@ -210,17 +210,17 @@ signature.
 If a refreshable transaction expires, Aomi rechecks the delegated grant before
 attaching a new blockhash and requesting a new signature. A transaction whose
 bytes must be preserved cannot be rewritten after expiry. It ends with an
-expired status so the App can rebuild it from the original intent.
+expired status so the package can rebuild it from the original intent.
 
 ## Guards
 
 The instruction path exposes each program id and instruction discriminator to
-the App's guard policy. This allows a guarded App to restrict writes to an
+the package's guard policy. This allows a guarded package to restrict writes to an
 approved cluster and a known set of program operations. Anything the guard
 cannot decode fails closed before signing.
 
 An opaque venue transaction cannot be inspected with the same instruction-level
-policy guarantees. A guarded App should use the instruction path when it needs
+policy guarantees. A guarded package should use the instruction path when it needs
 program and discriminator allowlists. This gives up the convenience of a
 ready-made transaction in exchange for an auditable instruction bundle.
 

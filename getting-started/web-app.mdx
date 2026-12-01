@@ -7,7 +7,7 @@ The Aomi Web App is the fastest way to start using Aomi. Visit [aomi.chat](https
 
 ## Getting Started
 
-The Web App gives you access to AI assistants that can perform native blockchain operations like checking balances, executing swaps, and bridging assets, plus any enterprise integrations configured in the active App.
+The Web App gives you access to AI assistants that can perform native blockchain operations like checking balances, executing swaps, and bridging assets, plus the packages turned on in your Library.
 
 ## Using the Interface
 
@@ -20,8 +20,8 @@ Type a message in the composer and press Enter. The assistant streams its respon
 The control bar at the top lets you:
 
 - **Model selector.** Switch between Claude, GPT-4o, or other models.
-- **App selector.** Switch between different Aomi Apps (changes the agent entirely).
-- **API key.** Enter a scoped API key for private Apps.
+- **Agent.** Talk to `aomi/main` or another agent (changes the voice and package set).
+- **Library.** Turn packages on or off, or activate a private package with a code.
 - **Wallet.** Connect your wallet via WalletConnect.
 - **Network.** Select the active blockchain network.
 
@@ -68,7 +68,7 @@ A single request can trigger multiple sequential tool calls.
 
 - **Be specific.** "What's the price of ETH in USDC?" works better than "price."
 - **Provide context.** "I want to swap 500 USDC for ETH on Ethereum mainnet" gives the assistant everything it needs.
-- **Verify the active App** matches the task you want to perform.
+- **Verify the active agent and packages** match the task you want to perform.
 - **Connect a wallet** before attempting on-chain transactions.
 - **Review simulation results** before signing any transaction.
 - **Use threads for different topics.** Keep swaps in one thread, portfolio analysis in another.

@@ -11,8 +11,31 @@ Track significant changes to the Aomi platform, SDK, widget, and runtime. For da
 
 - **Discord bot.** Bringing the assistant to Discord servers ([status](/getting-started/discord)).
 - **iOS app.** Native mobile experience ([status](/getting-started/ios)).
-- **Agent discovery surfaces.** Make Apps visible across the network.
+- **Agent discovery surfaces.** Make agents and packages visible across the network.
 - **Stable markdown mirrors.** Documentation parity across channels.
+
+---
+
+## 2026-12 · SDK 8: packages and agents
+
+Aomi Apps split into **packages** (skills, `[onchain]` rules and optional Rust tools) and **agents** (a voice and a package selection). See [Migrating from SDK 7](/build/migration-7-to-8).
+
+**Changed**
+
+- **`aomi-sdk` 8.0.0.** Packages are WebAssembly components (`wasm32-wasip2`) run in a sandbox. `Tool` and `package!` replace `DynAomiTool` and `dyn_aomi_app!`; outcomes are `data`, `stage` and `sign`, with `.then(…)` continuations. Features `evm` and `svm`.
+- **`aomi build` in `@aomi-labs/cli` 2.x.** `init`, `onchain add`, `doctor`, `test`, `publish`, `promote`, `codes`, `secret`, `whoami` replace the Rust `aomi-build` binary and `aomi-run`.
+- **Agents are named.** `agent="publisher/name"` replaces the widget's numeric `applicationId`; the client takes `target: { agent }`. `aomi/main` is the default agent.
+- **Releases.** Every publish makes an immutable release; promote one to make it live, promote an earlier one to roll back.
+- **APIs.** `/v1/pipeline/packages` and `/v1/account/packages` replace the `apps` and `skills` routes; one agent's MCP endpoint is `/v1/agents/{agent}/mcp`.
+- **CLI names.** `aomi model-keys` (was `keys`), `aomi secrets` (was `secret`; values from stdin), `aomi library activate` (was `library add`).
+
+**Added**
+
+- Text-only packages, `[onchain]` money checks enforced on every staged transaction, fixtures that run natively and in the sandbox, builder and person secrets, activation codes, and `publish-packages.yml` for CI.
+
+**Removed**
+
+- Native plugins, `aomi-run`, the GitHub "Projects" deploy flow, and App keys.
 
 ---
 

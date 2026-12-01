@@ -11,13 +11,13 @@ kernel-enforced policy decides whether that transaction may reach a signer.
 
 **Composition is open. Signing is gated.**
 
-A prompt, App, or skill can request an action. None of them can grant themselves
+A prompt, agent, package or skill can request an action. None of them can grant themselves
 permission to sign. The wallet's policy remains authoritative across chat,
 scheduled work, and embedded surfaces.
 
 ```mermaid
 flowchart LR
-    A["Model or App proposes"] --> D{"Authorization gate"}
+    A["Model or package proposes"] --> D{"Authorization gate"}
     B["Account and wallet identity"] --> D
     C["Wallet policy and signing capability"] --> D
     D -->|Authority is clear| E["Request a signature"]
@@ -30,11 +30,11 @@ flowchart LR
 | --- | --- | --- |
 | **You** | Wallet connections, signing policy, approvals, and revocation | Change policy without proving control of an authorized wallet |
 | **Model** | The proposed intent and tool calls | Set its own signing mode or produce a wallet signature |
-| **App and skills** | The tools available to the model and any configured constraints | Override the wallet's policy |
+| **Agent and packages** | The tools available to the model and the package's `[onchain]` constraints | Override the wallet's policy |
 | **Aomi runtime** | Policy evaluation and routing to the permitted signing path | Use a self-custody key that remains in your wallet |
 | **Wallet or provider** | The cryptographic signature | Expand the transaction beyond what it is asked to sign |
 
-Your Aomi account owns threads, settings, Apps, and wallet-policy records. A
+Your Aomi account owns threads, settings, Library choices, and wallet-policy records. A
 linked wallet remains a distinct signing identity. Linking another wallet does
 not merge its funds, keys, or permissions with an existing wallet.
 
@@ -75,7 +75,7 @@ signer.
 ### Transaction constraints
 
 Signing permission does not make every transaction acceptable. Read
-[Transaction safety](/security/transaction-safety) for simulation, App and
+[Transaction safety](/security/transaction-safety) for simulation, package and
 skill constraints, protocol checks, batch integrity, and fail-closed behavior.
 
 ## How authorization is evaluated
@@ -112,7 +112,7 @@ and failure outcomes applied to a proposed transaction.
 
 ## What this model protects
 
-The permission model prevents a prompt, model, App, or skill from becoming its
+The permission model prevents a prompt, model, package, or skill from becoming its
 own source of signing authority. It also keeps authorization scoped to the
 specific account, wallet, chain family, policy version, and transaction path
 being evaluated.

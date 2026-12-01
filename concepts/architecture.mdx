@@ -70,7 +70,7 @@ The scheduler is a process-wide registry. Each tool belongs to either a package 
 The LLM interface supports Anthropic, OpenAI, and OpenRouter through one interface. A thread can select a model without changing the agent.
 
 - **Per-thread model switching.** A thread can change its model between turns through the API; the selection persists with the thread and survives reconstruction.
-- **Bring your own key (BYOK).** A user can register an Anthropic, OpenAI, or OpenRouter API key. The key lives in a secret vault associated with that user. Model clients that contain keys are never shared between users. Turns that use a user's key bypass platform metering for model usage.
+- **Model keys.** A person or a builder can register their own Anthropic, OpenAI, or OpenRouter API key. The key lives in a secret vault associated with that user. Model clients that contain keys are never shared between users. Turns that use a user's key bypass platform metering for model usage.
 
 ## Forks infrastructure
 

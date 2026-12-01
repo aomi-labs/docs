@@ -159,7 +159,7 @@ aomi wallet current
 aomi tx sign <action-id>
 ```
 
-You can instead pass `--solana-private-key` or `SOLANA_PRIVATE_KEY` for one invocation. The CLI accepts a base58 64-byte secret or a JSON byte array. Cluster values are `mainnet-beta`, `devnet`, `testnet`, or the equivalent `solana:*` identifiers.
+You can instead pass `--solana-private-key` or `SOLANA_PRIVATE_KEY` for one invocation. The CLI accepts a base58 64-byte secret or a JSON byte array. Cluster values are `mainnet`, `devnet`, `testnet`, or the equivalent `solana:*` identifiers.
 
 For `execute_svm`, the CLI requires every transaction to use the configured payer and cluster, sends them in order, and waits for confirmation. For SVM `sign` Actions, it signs the exact prepared message or transaction bytes and returns the signed result to the backend.
 

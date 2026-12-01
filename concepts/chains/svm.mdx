@@ -6,18 +6,18 @@ description: "Configure Solana RPC providers and understand how Aomi stages, sig
 Aomi applies the same execution model to EVM and SVM requests, while preserving
 the transaction rules of each virtual machine. On Solana, the runtime routes a
 request by cluster, assembles instructions into a legacy or versioned
-transaction, applies the App's guards, requests the permitted signature, and
+transaction, applies the package's guards, requests the permitted signature, and
 submits through the selected broadcaster.
 
 `providers.toml` connects each recognized Solana cluster to an RPC endpoint.
 It also defines an optional fallback for transient transport failures. This
 configuration controls network access. It does not choose who may sign, change
-an App's program allowlist, or select the broadcaster for a transaction.
+a package's program allowlist, or select the broadcaster for a transaction.
 
 ```mermaid
 flowchart LR
     A["Request with cluster"] --> B["Primary RPC and simulation"]
-    B --> C["Wallet policy and App guards"]
+    B --> C["Wallet policy and package guards"]
     C --> D["Selected broadcaster"]
     B -. "transport failure" .-> E["First fallback RPC"]
 ```
@@ -35,7 +35,7 @@ Declare one `[solana.<cluster>]` table for each cluster you want to configure.
 [api-keys]
 helius_api_key = "{HELIUS_API_KEY}"
 
-[solana.mainnet-beta]
+[solana.mainnet]
 kind = "rpc"
 rpc_url = "https://mainnet.helius-rpc.com/?api-key={HELIUS_API_KEY}"
 fallback_urls = ["https://api.mainnet-beta.solana.com"]
@@ -66,7 +66,7 @@ The fields have direct effects:
 Aomi resolves placeholders and canonicalizes cluster names when it loads the
 file. Missing environment variables, unknown clusters, and duplicate aliases
 are startup errors. For example, `[solana.mainnet]` and
-`[solana.mainnet-beta]` refer to the same cluster, so you cannot declare both.
+the older `[solana.mainnet-beta]` refer to the same cluster, so you cannot declare both.
 
 Pass a specific file with `--providers <path>` or set `PROVIDERS_TOML`. Without
 either option, Aomi searches for `providers.toml` from the current directory
@@ -76,7 +76,7 @@ upward.
 
 Use these steps to point Aomi at another provider:
 
-1. Choose one of the recognized clusters: `mainnet-beta`, `devnet`, `testnet`,
+1. Choose one of the recognized clusters: `mainnet` (`mainnet-beta` is accepted as an alias), `devnet`, `testnet`,
    or `localnet`.
 2. Add or update its `[solana.<cluster>]` table.
 3. Set `rpc_url` to the primary endpoint. Use an environment placeholder for
@@ -115,9 +115,9 @@ testnet. Localnet remains available to a locally configured runtime.
 
 ## Stage a Solana transaction
 
-An App can stage Solana work in two forms:
+A package can stage Solana work in two forms:
 
-- **`svm_stage_ix`** accepts instructions composed by the App. Aomi can inspect
+- **`svm_stage_ix`** accepts instructions composed by the package or the agent. Aomi can inspect
   each program ID and instruction discriminator before it creates the wallet
   request.
 - **`svm_stage_tx`** accepts a venue-built base64 transaction, such as a
@@ -148,7 +148,7 @@ choice after assembly:
 
 - **`wallet`** asks the connected wallet to sign and submit. This is the
   standard attended flow.
-- **`venue`** returns the signed bytes to the App's submit tool so the venue can
+- **`venue`** returns the signed bytes to the package's submit tool so the venue can
   broadcast them.
 - **`aomi`** lets the runtime submit through the configured cluster RPC after
   it verifies the signed bytes and expected wallet.
@@ -159,7 +159,7 @@ not roll back an earlier transaction across a multi-transaction sequence.
 
 ## Guards
 
-A guarded App can restrict three parts of a Solana request:
+A package's `[onchain]` rules restrict three parts of a Solana request:
 
 - **Programs.** Every instruction's `program_id` must be allowed.
 - **Instruction discriminators.** Each inspectable Anchor discriminator must
@@ -168,7 +168,7 @@ A guarded App can restrict three parts of a Solana request:
 
 The guard fails closed when it cannot inspect required data. A venue-built
 transaction staged through `svm_stage_tx` cannot be checked against program
-and discriminator allowlists. Guarded Apps should compose instructions through
+and discriminator allowlists. Guarded packages should compose instructions through
 `svm_stage_ix` when those checks are required.
 
 ## Simulation boundaries

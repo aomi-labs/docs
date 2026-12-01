@@ -23,13 +23,13 @@ You need the APIs you want exposed as tools. The Aomi runtime is hosted, so you 
 
 ### Can I try Aomi without writing code?
 
-Yes. Use the [Web App](https://aomi.chat) or the [Telegram bot](https://t.me/aomi_sendit_bot) with the default App, no API key required.
+Yes. Use the [Web App](https://aomi.chat) or the [Telegram bot](https://t.me/aomi_sendit_bot) with `aomi/main`, no API key required.
 
-## Apps & tools
+## Packages, agents & tools
 
-### What is an Aomi App?
+### What are packages and agents?
 
-An App is an isolated agent environment: its tools, system prompt (preamble), model, and API key. Switching Apps changes the agent's full capability surface. See [Apps & Authentication](/reference/apps-and-authentication).
+A **package** teaches the agent a protocol or an API: skills, contract rules the host enforces, and optional Rust tools. An **agent** is what people chat with: a voice, chains and a set of packages. `aomi/main` is Aomi's own agent. See [Concepts](/build).
 
 ### What is a tool call?
 
@@ -41,11 +41,11 @@ Yes. Tools can execute concurrently when the model issues parallel calls.
 
 ### How do I add custom tools?
 
-Use the Rust SDK to define a tool that wraps your API. See the [`DynAomiTool` reference](/build/plugins/rust-sdk#the-dynaomitool-trait).
+Write a Rust package: implement `aomi_sdk::Tool` for each tool. See [Rust packages](/build/packages/rust).
 
 ### Can I use my existing OpenAPI / REST endpoints?
 
-Yes, that's the intended path. Wrap each endpoint as a tool. A one-to-one mapping isn't required; you can group multiple endpoints into a single tool for cleaner LLM context.
+Yes, that's the intended path. [`aomi-openapi`](/build/packages/openapi) generates a client and tool stubs from the spec. A one-to-one mapping isn't required; you can group multiple endpoints into a single tool for cleaner LLM context.
 
 ## Models
 
@@ -95,7 +95,7 @@ Threads organize conversations into separate sessions. Each maintains its own hi
 
 ### Why did the assistant refuse my request?
 
-The assistant operates inside the active App's constraints. If the preamble restricts certain actions, or the required tools aren't available in the App, it refuses. Switch Apps if you need different capabilities.
+The assistant operates inside the agent's and packages' constraints. If the agent's voice restricts certain actions, or no package that is on provides the needed tools, it refuses. Turn on another package in the Library, or switch agents.
 
 ### How long are sessions retained?
 
@@ -119,11 +119,11 @@ The runtime API is plain HTTP \+ SSE, so any frontend can talk to it. The `@aomi
 
 ### How much does Aomi cost?
 
-Pricing varies by usage and App configuration. [Contact us](https://aomi.dev/contact) for a quote.
+Pricing varies by usage and agent configuration. [Contact us](https://aomi.dev/contact) for a quote.
 
 ### How do I get an API key?
 
-You usually do not need one. The client SDK and CLI start in guest mode, and the default Agent and public Apps need no key. A signed-in CLI or service uses a self-registered OAuth client ID, and only a **private** App needs an App key, which the Aomi team issues to the App's owner. See [Which credential do I need?](/integrate/authentication#which-credential-do-i-need) for how to obtain each credential. For pricing or a provisioned integration, [contact us](https://aomi.dev/contact).
+You usually do not need one. The client SDK and CLI start in guest mode, and `aomi/main` and other public agents need no key. A signed-in CLI or service uses a self-registered OAuth client ID; a `partner` agent needs a user token or agent key from its builder. Builders publish with a [builder key](/build/keys#builder-keys). See [Which credential do I need?](/integrate/authentication#which-credential-do-i-need) for how to obtain each credential. For pricing or a provisioned integration, [contact us](https://aomi.dev/contact).
 
 ## Troubleshooting
 
@@ -133,11 +133,11 @@ Reach out through the [Telegram bot](https://t.me/aomi_sendit_bot) or [aomi.dev/
 
 ### What data does the assistant have access to?
 
-Only the tools and data sources configured in the active App. It cannot access data outside the App's scope. Conversation history is retained per session for context.
+Only the tools and data sources of the agent and the packages on in the thread. It cannot access data outside them. Conversation history is retained per session for context.
 
 ### My tool isn't being called: what's wrong?
 
-Common causes: the tool isn't registered in the active App, the description is unclear, or required parameters aren't typed. See [Troubleshooting](/guides/troubleshooting).
+Common causes: the package isn't on in the thread, the tool isn't listed in `package!`, the description is unclear, or required parameters aren't typed. See [Troubleshooting](/guides/troubleshooting).
 
 ## Next steps
 

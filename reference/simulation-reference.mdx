@@ -41,12 +41,12 @@ A Build uses `version: 2` and carries:
 | --- | --- |
 | `status` | `staged` or `simulated` |
 | `actions` | Ordered chain actions |
-| `origin` | App, skills, and catalog operations that assembled the actions |
+| `origin` | Agent, packages, and catalog operations that assembled the actions |
 | `simulation` | Typed evidence on a simulated Build |
 | `summary` | Optional application-facing summary |
 | `expiresAt` | Unix timestamp after which commit is rejected |
 | `digest` | SHA-256 identity of the Build |
-| `attestation` | Server authentication of the Build, owner, and App scope |
+| `attestation` | Server authentication of the Build, owner, and agent scope |
 
 Pass the returned Build unchanged to the next lifecycle call. Editing its
 actions, order, digest, expiry, or attestation invalidates it.
