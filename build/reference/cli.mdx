@@ -87,7 +87,7 @@ Build and upload packages and agents. Without `--package` or `--agent`, everythi
 | `--package <name>` | Only this package (repeatable). |
 | `--agent <name>` | Only this agent (repeatable). |
 | `--promote` | Make each new release live. |
-| `--list` | List the packages publicly after publishing. Add `--promote` to make the new versions live. |
+| `--list` | Also list the packages in the public Library. |
 | builder, building, `--root` | |
 
 The package output identifies the version, release, digest, live release and how it was built. Different content with the same version fails with `version_exists`.
@@ -106,7 +106,7 @@ aomi build promote package evm-lend 1.4.1 --keep-live
 aomi build promote agent saver 1
 ```
 
-For a package, pass its name and either a version or release number. For an agent, pass its name and release number. Promote an earlier release to roll back. With `--keep-live`, a package version becomes eligible for matching agent ranges while the current live version stays live. Flags: builder.
+Make a release live: a package by version or release number, an agent by release number. Rolling back is promoting an earlier one. `--keep-live` makes a package version available to agent ranges without moving live. Flags: builder.
 
 {/* verify: G3 capture promote by version and --keep-live output, including which version stays live. */}
 
@@ -148,8 +148,8 @@ A refused command prints `error: code: message` and exits 1. Common codes: `insu
 | --- | --- |
 | `aomi library list [--agent <publisher/name>] [--search <text>] [--chain <chain>] [--tag <tag>] [--on]` | Packages, their on/off state and any verification, removal or new-capability notice. With `--agent`, the packages on for that agent. |
 | `aomi library show <publisher/name> [--agent <publisher/name>] [--instructions]` | Capabilities, the version running, any newly requested capabilities, checks and skills. |
-| `aomi library on <publisher/name> [--yes]` | Turn on a verified package directly. For an unverified release, review the warning and repeat with `--yes` to accept. Use the same command to accept additional capabilities. |
-| `aomi library off\|reset <publisher/name>` | Turn a package off or restore the agent’s default. |
+| `aomi library on <publisher/name> [--yes]` | Turn a package on. An unverified release prints what it may do and needs `--yes` to accept it (also for a release that asks for more). |
+| `aomi library off\|reset <publisher/name>` | Turn a package off or restore the agent's default. |
 | `aomi library activate` | Add a private package with a code (stdin or prompt). It starts off. |
 | `aomi library remove <publisher/name>` | Remove a package you activated. |
 | `aomi library connect\|disconnect <publisher/name> <slot>` | Add or remove your [person secret](/build/secrets#person-secrets) for a slot. |

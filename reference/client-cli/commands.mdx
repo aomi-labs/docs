@@ -98,7 +98,7 @@ Find packages, turn them on or off, add your secrets.
 | --- | --- |
 | `library list [--search] [--chain] [--tag] [--on] [--thread] [--agent <publisher/name>]` | Packages, their on/off state and any verification, removal or new-capability notice. With `--agent`, the packages on for that agent. |
 | `library show <publisher/name> [--agent] [--instructions]` | Capabilities, running version, newly requested capabilities and checks. |
-| `library on <pkg> [--yes]` / `library off <pkg>` | For an unverified release, review the warning and repeat with `--yes` to accept. This also accepts a release that asks for more. |
+| `library on <pkg> [--yes]` / `library off <pkg>` | Turn a package on or off. An unverified release needs `--yes`, which accepts what it may do (also for a release that asks for more). |
 | `library reset <pkg>` | Go back to the package's default. |
 | `library activate` | Activate a private package with a code (stdin or a prompt) and add it to your Library. It starts off. |
 | `library remove <pkg>` | Remove a package you activated. |

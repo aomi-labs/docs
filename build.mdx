@@ -81,14 +81,14 @@ exclude = ["tag:perps"]
 
 ## Release and promote
 
-A **release** is an immutable snapshot. A package author gives each release a semantic version, such as `1.0.0`. Agents use numbered releases. **Promote** makes a release live. **List** makes a package discoverable in the Library. To publish a new package, make it live and list it publicly, run `aomi build publish --promote --list`. See [Publishing](/build/publishing).
+A **release** is an immutable snapshot of a package or agent. A package release has a semantic version, such as `1.0.0`; an agent release has a number. **Promoting** makes a release live, and rolling back is promoting an earlier one. **Listing** shows a package in the public Library. `aomi build publish --promote --list` does all three. See [Publishing](/build/publishing).
 
 ## What the host checks
 
 Aomi runs your package for people who hold real money, so the host checks it at every step:
 
 - **At publish:** the manifest, skills, interfaces and tool schemas are validated, and a Rust package's WebAssembly component is loaded and described. `aomi build doctor` and `aomi build test` run the same checks locally.
-- **At every staged transaction:** the `[onchain]` money checks from verified packages enabled in the chat. A `supply` whose `onBehalfOf` must be `$wallet` is refused if it names anyone else, whatever the model or your code says. Builtin guards cover calls that simple checks cannot.
+- **At every staged transaction:** the `[onchain]` money checks of the verified packages that are on. A `supply` whose `onBehalfOf` must be `$wallet` is refused if it names anyone else, whatever the model or your code says. Builtin guards cover calls that simple checks cannot.
 - **At every tool call:** a Rust package runs in a sandbox. It reaches only the hosts it lists in `[network]`, sees secrets only as the host injects them, and has limits on time, memory, requests and chain reads.
 - **Before anyone signs:** every transaction is simulated and shown on a review card with the titles you wrote. Signing stays with the person's wallet.
 

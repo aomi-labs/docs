@@ -66,15 +66,15 @@ A person can turn on any other package they may use from the Library; `packages`
 
 ## Package versions
 
-Use a range when an agent depends on a particular tool or behavior. For example, if version 1.4 added a tool your agent calls, require at least that minor:
+Write a range when your agent needs a particular version. If version 1.4 added a tool your agent calls:
 
 ```toml
 packages = ["alice/evm-lend@^1.4"]
 ```
 
-This accepts 1.4.0 and later compatible 1.x releases. The agent runs the live release if it matches. If 2.0.0 goes live, the agent picks the highest eligible promoted version that still matches. Publishing without promoting never makes a release a candidate. If no release qualifies, the dependency is unavailable. In Build, open your agent to see each package's range and the version it resolves to.
+The agent runs the live release when it is in range. Otherwise it runs the highest promoted release in range, so an agent on `^1.4` stays on 1.x when 2.0.0 goes live. A release that was never promoted is never picked. If nothing matches, the package is unavailable. Build shows each package's range and the version it resolves to.
 
-When you omit the range, Aomi chooses one from the live version when you publish the agent:
+Without a range, Aomi picks one from the live version when you publish the agent:
 
 | Live version | Default range |
 | --- | --- |
@@ -83,13 +83,15 @@ When you omit the range, Aomi chooses one from the live version when you publish
 | `0.0.3` | `=0.0.3` (exact version) |
 | Release from before versioning | `*` with a warning |
 
-Write ranges on package IDs in `packages` or `defaults`. Tag selectors use the default for each package they select. Keep `exclude` entries bare. An agent inherits ranges from its base, and an agent published before ranges keeps following live until you republish it. Renaming or removing a package tool requires a new major package version so agents can keep using the old name.
+Ranges go on package ids in `packages` and `defaults`. `tag:` selectors and `exclude` entries take none; the packages a tag selects get the default. Ranges from an `extends` base are kept. An agent published before versions existed follows each package's live release until you publish it again.
+
+Package authors bump the major version when they rename or remove a tool, so agents on the old range keep working.
 
 ## Unverified packages
 
 Your agent can include unverified packages from your own publisher. The agent card and chat header say **Includes unverified packages**. Those packages run in its chats without a separate consent prompt for each person.
 
-Every package from another publisher must resolve to a verified release, including dependencies from a tag, `defaults` or `extends`. Giving the agent access through an activation code still requires verification. If verification changes, the agent uses a verified release in range if one exists. Aomi's default agent, `aomi/main`, applies the verified-only rule to all its registry packages, including Aomi's own. A person can still explicitly [turn on an unverified package](/trade/portal#unverified-packages) for themselves.
+A package from another publisher must resolve to a verified release, also when it comes from a tag, `defaults` or `extends`, and also when the agent holds an activation code for it. Otherwise publish fails with `package_unverified`. If a release loses its mark later, the agent runs the newest verified release in range, or none. `aomi/main` applies this rule to every registry package, Aomi's own included. A person can still [turn on an unverified package](/trade/portal#unverified-packages) for themselves.
 
 ## extends
 
@@ -114,7 +116,7 @@ Aomi derives wallet families from the effective scope. The example union gives t
 | `name` | `[a-z0-9-]`; the agent id is `publisher/name`. |
 | `display_name` | The name people see. |
 | `voice` | Path to a Markdown file: the agent's system prompt. |
-| `chains` | Optional chain names (`base`, `solana`) or family wildcards (`evm:*`, `svm:*`). |
+| `chains` | Optional. Chain words (`base`, `solana`) or family wildcards (`evm:*`, `svm:*`). Omitted: the chains of its packages, see [Chain scope](#chain-scope). |
 | `model_cost` | Who pays for the model: `builder` (you) or `person` (each person, with credits or their own model key). |
 | `audience` | Who may chat: `public`, `signed-in`, or `partner` (only people your backend vouches for, see `user_token_key`). |
 | `user_token_key` | For a `partner` agent: the Ed25519 public key (base64url, 32 bytes) your backend signs user tokens with. |

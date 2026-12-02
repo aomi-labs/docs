@@ -3,11 +3,11 @@ title: "Publishing"
 description: "Publish releases, promote one live, roll back, and publish from GitHub Actions with publish-packages.yml."
 ---
 
-Publishing saves an immutable release. Promoting chooses the version people can run. Listing makes a package discoverable in the public Library. You can do all three in one command or test privately first.
+Publishing saves an immutable release. Promoting makes a release live. Listing shows a package in the public Library. You can do all three in one command, or test privately first.
 
 ## Publish
 
-Set `version` and `engine` in the package's `aomi.toml`. For example, `version = "1.4.0"` names your release and `engine = "^1.0"` declares which Aomi host interfaces it supports. Bump the patch for a fix, the minor for a compatible addition, and the major when you rename or remove a tool. See the [manifest reference](/build/reference/aomi-toml#package-version-and-engine).
+Each package's `aomi.toml` sets `version` (such as `"1.4.0"`) and `engine` (the host interfaces it needs, `"^1.0"`). Bump the patch for a fix, the minor for an addition, and the major when you rename or remove a tool. See the [manifest reference](/build/reference/aomi-toml#package-version-and-engine).
 
 ```sh
 export AOMI_BUILDER_KEY="aomi_key_…"     # or --key-file path
@@ -15,7 +15,7 @@ aomi build publish                       # upload the packages and agents in the
 aomi build publish --package evm-lend --promote --list  # make this package live and public
 ```
 
-A package version can identify only one release. Publishing different content under an existing version fails with `version_exists`. Retrying the identical bundle returns the existing release. To change it, bump `[package] version` and publish again.
+A version names one release. Publishing other content under a used version fails with `version_exists`; publishing the same bundle again returns the existing release.
 
 Packages publish before agents. Promote a package before publishing an agent that depends on its new version. If a later promotion fails, the CLI reports which live releases already changed and gives the rollback command for each. Use `--json` for per-item failure details.
 
@@ -27,13 +27,13 @@ aomi build promote package evm-lend 1.4.0
 aomi build promote agent saver 1
 ```
 
-To roll back, promote a previous package version or release number. Agents still use numbered releases. In [Aomi Build](https://aomi.build), open the package or agent to see its release history and promote or roll back a release.
+To roll back, promote an earlier version or release number. Agents have release numbers only. [Aomi Build](https://aomi.build) shows each package's and agent's history with the same actions.
 
-If `2.0.0` is live and you publish a fix for agents on `^1`, run `aomi build promote package evm-lend 1.4.1 --keep-live`. Those agents can pick up the fix while `2.0.0` stays live. See [Agent package versions](/build/agents#package-versions).
+To ship a fix to agents on `^1` while `2.0.0` stays live, run `aomi build promote package evm-lend 1.4.1 --keep-live`. See [Agent package versions](/build/agents#package-versions).
 
 ### See how a release was built
 
-Open the package's release history in Build or run `aomi build releases package evm-lend`. Alongside the package version, look for a line like this:
+Build's release history and `aomi build releases package evm-lend` show a line like this beside each version:
 
 ```text
 built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
@@ -41,22 +41,22 @@ built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
 
 {/* verify: G3 capture the built-with line for a Rust package in Build and CLI release history. */}
 
-Build-core records its own version, its revision when available, the SDK version when the component reports it, the exact host interfaces the component imports, and the bundle format in `provenance.json`. Text-only packages have no component, SDK version or imports. Older releases show `0.0.<release number>` and **published before versioning** because they have no recorded provenance.
+It comes from the bundle's `provenance.json`: the build-core version and revision, the SDK version, the `aomi:package` interfaces the component imports, and the bundle format. A text-only package has no SDK version or imports. A release from before versioning shows `0.0.<release number>` and **published before versioning**.
 
 ## Who gets a release
 
-A new package starts unlisted. You can try it with an [activation code](/build/keys#activation-codes) or include it in your own agent. To publish publicly in one step, use `aomi build publish --promote --list`. To change an existing package's visibility, use its listing control in Build or run one of these commands:
+A new package starts unlisted: only holders of an [activation code](/build/keys#activation-codes) and your own agents can use it. `aomi build publish --promote --list` publishes it publicly in one step. Later, use the listing switch in Build or:
 
 ```sh
 aomi build list evm-lend
 aomi build unlist evm-lend
 ```
 
-Listing makes the package visible immediately. Its live release shows **Not verified** until Aomi reviews it. After review, a check mark identifies releases within the approved capabilities. A release that asks for more than Aomi approved loses that mark. Build shows both listing and verification.
+A listed package is visible at once and shows **Not verified** until Aomi reviews it. After review, releases within the approved capabilities get a check mark; a release that asks for more does not.
 
-Before someone turns on an unverified package, the Library shows its capabilities and asks for consent. Its own checks count in transaction review only after verification. An agent can include its publisher's own unverified packages. Other publishers' packages in an agent must resolve to verified releases. See [Unverified packages](/trade/portal#unverified-packages) and [Agents](/build/agents#unverified-packages).
+Before a person turns on an unverified package, the Library shows what it may do and asks them to accept. Its own checks count in transaction review only once it is verified. Your agents may include your own unverified packages, but not other publishers'. See [Unverified packages](/trade/portal#unverified-packages) and [Agents](/build/agents#unverified-packages).
 
-Aomi can **delist** a package. It disappears from the public Library and stops running for people who enabled it through that listing. Build shows the reason. Code holders and the publisher's own agents retain access unless Aomi also stops the package. Only Aomi can lift a delisting before you list the package again.
+Aomi can **delist** a package: it leaves the public Library and stops for people who turned it on from there. Code holders and your own agents keep it unless Aomi also stops the package. Build shows the reason. Only Aomi can lift a delisting.
 
 ## Publish from CI
 

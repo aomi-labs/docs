@@ -13,15 +13,15 @@ Sign in with GitHub. The first time, choose your **publisher** slug: the `alice`
 
 **Packages** lists every package you published, with its live version, listing state, verification mark and kind (**Text-only** or **Rust**). A package page shows:
 
-- **Releases**, newest first, with **Promote** and **Roll back**. Each release shows the package version and engine range, the build-core version and, for a marked Rust component, the SDK version.
-- A listing control to make the package visible in the Library or unlist it. If Aomi delists it, Build shows the reason.
+- **Releases**, newest first, with **Promote** and **Roll back**. Each shows its version, engine range and what built it (build-core and SDK versions).
+- A **List publicly** / **Unlist** switch. If Aomi delisted the package, Build shows the reason.
 - What the package may do: its `[onchain]` contracts, the writes it may stage and their checks, its network hosts and tools.
 - **Secrets**: each `[[secrets]]` slot. Set builder secrets here or with `aomi build secret set`; person slots show "each person adds their own".
 - **Activation codes** for a private package.
 
 ## Agents
 
-**Agents** lists your agents. An agent page shows its live release and history, its voice, chains and packages (including what `extends` brought in), its audience and allowed origins, and the channels it runs on. Each package shows its range and resolved version. An agent using its own publisher’s unverified packages is marked **Includes unverified packages**.
+**Agents** lists your agents. An agent page shows its live release and history, its voice, chains and packages (including what `extends` brought in), its audience and allowed origins, and the channels it runs on. Each package shows its range and resolved version. An agent using its own publisher's unverified packages is marked **Includes unverified packages**.
 
 ## Create with AI
 

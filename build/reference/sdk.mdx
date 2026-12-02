@@ -27,7 +27,7 @@ aomi-sdk = { version = "8", features = ["evm"] }   # or "svm", or none
 | `Family`, `Chain`, `Wallet`, `WalletKind` | types | Chain families (`Evm`, `Svm`), a wallet's address, active chain and kind. |
 | `ToolAudience` | enum | `Model` or `Direct`: who may call a tool. |
 | `Error`, `err(code, message)`, `Result<T>` | | A package error: `code` is `[a-z0-9_]`, at most 64 bytes. |
-| `WORLD` | const | The world major this SDK reports from the component. Declare compatible host interfaces with `[package] engine` in `aomi.toml`. |
+| `WORLD` | const | The `aomi:package` major this SDK builds (`1`); the component reports it and the host checks it. The range a package accepts is `[package] engine`. |
 
 ## Outcome
 

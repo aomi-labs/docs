@@ -40,9 +40,9 @@ audience = "public"
 
 `name`, `display_name`, `voice` (Markdown path), `chains`, `packages`, `defaults`, `exclude`, `extends` (`publisher/name[@number]`), `model_cost` (`builder` \| `person`), `audience` (`public` \| `signed-in` \| `partner`), `user_token_key`, `allowed_origins`, `subagents`, `read_only`, and the tables below.
 
-Agent `chains` accepts the same names and wildcards as package `chains`. Omit it to use the union of the selected package releases’ chains, including defaults and inherited packages after exclusions. An explicit list must contain at least one entry. Wallet families follow the resulting scope. A legacy `[agents.wallet_rules] families` field is ignored and `aomi build doctor` flags it for removal.
+Agent `chains` takes the same words and wildcards as package `chains`. Omitted, it is the union of the chains of the agent's packages (with `defaults` and `extends`, after `exclude`); written, it must not be empty. Wallet families follow from it: an old `[agents.wallet_rules] families` is ignored, and `aomi build doctor` asks you to remove it.
 
-In `packages` and `defaults`, write `publisher/name@range` to select package versions. A bare ID uses the live major at agent publish for versions 1.0.0 and later. Tag selectors and exclusions take no range. See [agent package versions](/build/agents#package-versions) for pre-1.0 defaults and resolution.
+In `packages` and `defaults`, `publisher/name@range` picks package versions; a bare id gets `^<live major>` at agent publish. `tag:` selectors and `exclude` take no range. See [agent package versions](/build/agents#package-versions) for pre-1.0 defaults and resolution.
 
 | Table | Fields |
 | --- | --- |
@@ -75,28 +75,28 @@ skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "…" }]
 | `icon` | A square SVG in the folder, drawn in `currentColor` only (the Library draws it as a mask in the accent colour); no scripts, links or fetches. |
 | `version` | Required package release version, such as `1.4.0`. |
 | `engine` | Required range of `aomi:package` host interface versions, such as `^1.0`. |
-| `chains` | Use vocabulary names such as `base`, `ethereum` and `solana`, or `evm:*` and `svm:*` for all chains of a family. When omitted, the scope comes from the chain names in `[onchain]` addresses. If both are absent, the package is chain-neutral. |
+| `chains` | Chain words (`base`, `ethereum`, `solana`, …), or `evm:*` / `svm:*` for every chain of a family. Omitted: the chains of the `[onchain]` addresses; with neither, the package is chain-neutral. |
 | `tags` | From `lending`, `dex`, `bridge`, `staking`, `perps`, `prediction`, `payments`, `yield`, `rwa`, `nft`, `data`, `social`, `wallet`. |
 | `skills` | `[{ id, path, description }]`: Markdown files the model loads when `description` matches. |
 | `guards` | Optional: a JSON file of extra guard tables (`guards.json`), for checks `[onchain]` cannot express. Most packages need none. |
 
-In both manifests, Aomi still reads bare `evm` and `svm` in `chains` as family wildcards. `aomi build doctor` suggests their canonical spellings.
+A bare `evm` or `svm` in `chains` (package or agent) still reads as the wildcard; `aomi build doctor` suggests `evm:*` / `svm:*`.
 
 ### Package version and engine
 
-Choose a unique semantic version (`MAJOR.MINOR.PATCH`) for each release of your package. A pre-release such as `1.4.0-beta.1` is valid. Build metadata such as `+local` is refused.
+Each release needs a new semantic version (`MAJOR.MINOR.PATCH`). A pre-release such as `1.4.0-beta.1` is allowed; build metadata such as `+local` is refused.
 
-`engine` describes what your package needs from the host. It uses Cargo range syntax. For example, `^1.0` accepts compatible 1.x interfaces. Build-core reads the actual `aomi:package` imports from the compiled component and checks that every imported version falls within the declared range. At publish and load, the host must serve each imported interface and a version within the range. A text-only package still needs a compatible engine.
+`engine` is the range of `aomi:package` host interface versions the package works with, in Cargo syntax: `^1.0` accepts any 1.x. Build-core reads the interfaces the compiled component imports and refuses one outside the range. At publish and load, the host refuses a package whose imports or range it does not serve. A text-only package needs `engine` too.
 
-The 1.x host interface permits additions in minor releases. Existing calls keep their names, signatures and behavior. A breaking change requires 2.0, which the host serves alongside 1.x so existing packages can keep running. A component using a new 1.x function needs a host that already serves that addition. See the [SDK compatibility contract](https://github.com/aomi-labs/aomi-sdk/blob/main/sdk/wit/CONTRACT.md).
+1.x only adds: a minor release may add interfaces or functions, and existing calls keep their names, signatures and behavior. A breaking change is 2.0, served beside 1.x so existing packages keep running. See the [SDK compatibility contract](https://github.com/aomi-labs/aomi-sdk/blob/main/sdk/wit/CONTRACT.md).
 
-Stored releases can still use the old `world` or `contract` keys. For a new release, replace the old key and add a version. See [Migrating an existing manifest](/build/migration-7-to-8#migrate-world-to-engine).
+Releases stored with the old `world` or `contract` key still load. A new release must replace it with `engine` and add `version`. See [Migrating an existing manifest](/build/migration-7-to-8#migrate-world-to-engine).
 
 ### `[onchain.<label>]`
 
 | Field | Meaning |
 | --- | --- |
-| `address` | Deployments by concrete chain name: `{ base = "0x…" }`, `{ solana = "Prog…" }`. |
+| `address` | Deployments by chain word (no wildcards): `{ base = "0x…" }`, `{ solana = "Prog…" }`. |
 | `write` | Functions or instructions the agent may stage. |
 | `approval_spender` | `true` (any ERC-20 in Aomi's catalogue), or by standard: `{ erc20 = ["<label>", …], erc721 = […], erc1155 = […] }`. |
 | `native_value` | Writes that may carry native value. |
@@ -121,7 +121,7 @@ The interface file is `abi/<label>.json` on EVM and `idl/<label>.json` on Solana
 
 | Field | Meaning |
 | --- | --- |
-| `transactions` | Permission to stage transactions. Use family IDs such as `["evm"]` or `["svm"]`, even when `chains` uses wildcards. |
+| `transactions` | The families the package may stage for: `["evm"]`, `["svm"]` (family names, not `evm:*`). |
 | `signatures` | `[{ kind, domains = [{ chain_id, verifying_contract, name, version }], primary_types }]`: the signature requests it may make; `kind` is `evm-typed-data`, `evm-message` or `svm-message`. |
 
 A stage outcome of an undeclared family is refused (`prepared_not_declared`), and so is an undeclared signature request (`sign_not_declared`). `[package] chains` must include a chain of each declared family.

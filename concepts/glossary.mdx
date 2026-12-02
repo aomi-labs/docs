@@ -71,7 +71,7 @@ A wallet available to the current browser through a wallet app or provider. Conn
 
 ### consent
 
-Your account’s acceptance of the capabilities an unverified package can use. If an update requests more, you can review the additions and choose whether to enable that version. See [Unverified packages](/trade/portal#unverified-packages).
+Your acceptance of what an unverified package may do. When an update asks for more, you accept again or keep the version you have. See [Unverified packages](/trade/portal#unverified-packages).
 
 ### credit
 
@@ -191,7 +191,7 @@ A deferred instruction stored as durable state instead of a sleeping process. It
 
 ### release
 
-An immutable snapshot of a package or agent. A package release has an author-chosen semantic version and a release number. An agent release uses a number. Promoting chooses the live release. See [Publishing](/build/publishing).
+An immutable snapshot of a package or agent. A package release has a version (`1.4.0`) and a number; an agent release has a number. **Promoting** a release makes it live; rolling back is promoting an earlier one. See [Publishing](/build/publishing).
 
 ### runtime
 
@@ -251,11 +251,11 @@ The runtime component that dispatches calls to package tools, chain gateways, an
 
 ### verified
 
-A check mark on a package release means Aomi reviewed its capabilities and the release stays within that approval. Its checks can count in transaction review. See [Skills and guards](/concepts/skills-and-guards#guards-fail-closed).
+A package release Aomi reviewed, or one that asks for no more than the reviewed one. Only a verified release's checks count in transaction review. See [Skills and guards](/concepts/skills-and-guards#guards-fail-closed).
 
 ### version
 
-A package author’s release identifier, such as `1.4.0`. Each version identifies one immutable release. Agents use ranges to select compatible releases. See [Agent package versions](/build/agents#package-versions).
+A package release's semantic version, such as `1.4.0`, set in `[package] version`. A version names one release; agents pick versions with ranges. See [Agent package versions](/build/agents#package-versions).
 
 ### widget
 

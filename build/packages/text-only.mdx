@@ -26,14 +26,14 @@ description = "Supply to or withdraw from Aave V3 on Base, and read a position."
 icon = "icon.svg"                 # optional
 version = "1.0.0"                 # this package release
 engine = "^1.0"                   # compatible host interfaces
-chains = ["base"]                 # chain names, or "evm:*" / "svm:*" for a whole family
+chains = ["base"]                 # chain words, or "evm:*" / "svm:*" for a whole family
 tags = ["lending"]                # from a fixed list; used by tag: selectors and the Library filter
 skills = [
   { id = "evm-lend", path = "skills/evm-lend.md", description = "Supply to or withdraw from Aave V3 on Base, and read a position." },
 ]
 ```
 
-You can omit `chains` when the deployment addresses below describe the whole scope. The pool deployed on `base` gives this package Base support.
+`chains` could be left out here: the `[onchain]` address on `base` below already gives the package Base.
 
 Tags come from a fixed list: `lending`, `dex`, `bridge`, `staking`, `perps`, `prediction`, `payments`, `yield`, `rwa`, `nft`, `data`, `social`, `wallet`. The full field list is in the [aomi.toml reference](/build/reference/aomi-toml).
 

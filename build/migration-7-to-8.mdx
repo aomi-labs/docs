@@ -27,16 +27,16 @@ SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App
 
 ## Migrate world to engine
 
-If your package manifest has `world = 1` (or the older `contract = 1`), remove that line. Inside the existing `[package]` section, add both fields before you pack or publish again:
+Replace `world = 1` (or the older `contract = 1`) in `[package]` with:
 
 ```toml
 version = "1.0.0"
 engine = "^1.0"
 ```
 
-Choose an unused package version. The engine range above covers the same 1.x host interfaces as the old declaration. Mixing an old key with `engine` fails validation. Run `aomi build test` on the updated package before publishing it.
+`^1.0` covers the same host as `world = 1`. Writing both an old key and `engine` is refused. Run `aomi build test` before publishing.
 
-Stored bundles keep their digests and can still be loaded or rolled back. Build shows a pre-versioning package release numbered 3 as `0.0.3`, with no recorded build provenance. Previously published agents follow the live package until you republish them with [package ranges](/build/agents#package-versions).
+Releases you already published keep loading and can still be rolled back to. Build shows release 3 of such a package as `0.0.3`, **published before versioning**. Agents published before this follow each package's live release until you publish them again with [package ranges](/build/agents#package-versions).
 
 ## Steps
 

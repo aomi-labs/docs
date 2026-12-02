@@ -89,7 +89,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     "withdraw(address,uint256,address)" = "Withdraw {asset}"
     ```
 
-    - `version` names this release of your package. `engine` declares the compatible Aomi host interfaces.
+    - `version` names this release of your package; `engine` is the range of Aomi host interfaces it works with.
     - `write` lists the functions the agent may stage on this contract. A name the ABI overloads must be its full signature; `aomi build doctor` tells you which ones (`write supply is overloaded; write one of supply(address,uint256,address,uint16), supply(bytes32)`).
     - `check` says what an argument must be. Here a supply must credit the person's own wallet and a withdrawal must pay it. Once Aomi verifies your package, the host holds every staged call to these checks (see [Publishing](/build/publishing#who-gets-a-release)).
     - `approval_spender = true` lets the agent approve tokens to the pool.
@@ -139,7 +139,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
 
     {/* verify: G3 capture the text-only built-with line and its position in aomi build test output. */}
 
-    The build summary also identifies the build-core version, the text-only package and its engine range. The two lists say what your machine cannot check: those checks need Aomi's built-in rows and run at publish or when the agent stages a call.
+    The summary also has a `built with` line (build-core version, `text-only`, engine range). The two lists say what your machine cannot check: those checks need Aomi's built-in rows and run at publish or when the agent stages a call.
   </Step>
 
   <Step title="Get a builder key">
@@ -163,39 +163,33 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
   <Step title="Publish and list the package">
     ```sh
     aomi build publish --promote --list
-    aomi build releases package evm-lend
     ```
-
-    The publish summary for this text-only package looks like this (digest abbreviated):
 
     ```text
     published alice/evm-lend 1.0.0 (release 1, sha256:…) · live 1
     built with build-core 8.0.0 · text-only · needs engine ^1.0
+    listing: listed
     ```
 
-    The first command makes version `1.0.0` live and lists your package immediately. The release history shows how it was built and its engine range. When you change the package, choose a new version before publishing. Aomi refuses a second release under the same version.
+    Version `1.0.0` is live and listed in the public Library. To publish a change, bump `version` first: a used version is refused.
 
-    {/* verify: G3 capture publish --promote --list and releases output for this text-only 1.0.0 package. */}
+    {/* verify: G3 capture publish --promote --list output for this text-only 1.0.0 package. */}
   </Step>
 
   <Step title="Turn it on and chat">
-    Sign in to Chat and inspect the package. Substitute your publisher slug for `alice`:
+    Your package is **Not verified** until Aomi reviews it, so turning it on needs `--yes`: that accepts what it may do. Use your publisher instead of `alice`:
 
     ```sh
-    aomi login
-    aomi library show alice/evm-lend
-    aomi library on alice/evm-lend
-    ```
-
-    A new public package shows **Not verified**. The last command prints the capability summary and warning, then exits without enabling it. Check the sites, chains, transaction families and signature requests. If you accept, run:
-
-    ```sh
+    aomi login                               # prints a link: open it, sign in and approve this device
+    aomi library show alice/evm-lend         # what it may do: sites, chains, transactions, signatures
     aomi library on alice/evm-lend --yes
     ```
 
+    Without `--yes`, `on` prints the same summary and a warning, and leaves the package off.
+
     {/* verify: G3 capture the text-only package's library show, on refusal and successful on --yes output. */}
 
-    Ask the agent to use your package by name:
+    Now ask the agent. Name your package, because Aomi's own Aave package is on by default and can answer the same request:
 
     ```sh
     aomi chat "Supply 1 USDC to Aave on Base with Lend on Base"

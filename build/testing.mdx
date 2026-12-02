@@ -19,7 +19,7 @@ aomi build test --package evm-lend --case position-open   # one fixture, by file
 aomi build test --no-build --wasm evm-lend=path/to/evm_lend.wasm   # a component you built
 ```
 
-The test report includes the package version and build provenance. The fixture section prints each case, then a line per staged transaction ("leg"), then what only Aomi's servers can check:
+`test` prints the package's version and `built with` line, then each case, then a line per staged transaction ("leg"), then what only Aomi's servers can check:
 
 ```text
 solana-stake  3 passed, 0 failed
