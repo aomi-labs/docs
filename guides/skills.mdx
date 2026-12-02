@@ -5,12 +5,12 @@ description: "Install Aomi's transaction and package-building skills in Claude C
 ---
 
 Aomi publishes two operating procedures for coding assistants in the [`aomi-labs/skills`](https://github.com/aomi-labs/skills) repository. These are **coding-assistant skills**, not the skills inside a [package](/build/packages/text-only#skills):
-{/* <!-- verify: aomi-labs/skills repo after its rewrite (go-live/SDK-CLI.md §6): the build skill's new name and that it teaches `aomi build`. --> */}
+{/* <!-- verify: (release) aomi-labs/skills `aomi-build` still teaches the SDK 7 `aomi-build` CLI (checked 2 Dec); rewrite it from aomi-sdk's `.agents/skills/package-builder` and settle its name before this page goes live. --> */}
 
 | Skill                                                                          | What it teaches                                                                                                  |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | [`aomi-transact`](https://github.com/aomi-labs/skills/tree/main/aomi-transact) | Drive the npm client CLI through Agent chat, Action review, EVM batch simulation, and explicit wallet execution. |
-| [`aomi-build`](https://github.com/aomi-labs/skills/tree/main/aomi-build)       | Turn an API, protocol or product requirement into an Aomi package (and an agent), test it and publish it with `aomi build`. |
+| [`package-builder`](https://github.com/aomi-labs/aomi-sdk/tree/main/.agents/skills/package-builder) | Turn an API, protocol or product requirement into an Aomi package (and an agent), test it and publish it with `aomi build`. It lives in the `aomi-sdk` repository next to the SDK it teaches. |
 
 Skills are markdown instructions and supporting references. Your coding agent reads them and uses the local tools declared by the skill.
 

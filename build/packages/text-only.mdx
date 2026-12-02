@@ -52,18 +52,21 @@ Each `[onchain.<label>]` section is one contract (EVM) or program (Solana) the p
 `aomi build onchain add` writes both the file and the section:
 
 ```sh
-# Look the address up in Aomi's contract registry
+# Look an EVM address up in Aomi's contract registry (signed in; --chain is a word or an EVM id)
 aomi build onchain add pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 --chain base
+# A Solana program id needs no --chain
+aomi build onchain add staking MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD
 # Or bring the interface yourself, with one deployment per chain
 aomi build onchain add pool --file pool.abi.json --address base=0xA238… --address ethereum=0x8787…
 ```
-{/* <!-- verify: `onchain add` flags after lane N (positional address + --chain word; --file; repeatable --address chain=address; --package name). --> */}
+
+Run it in the package's folder, or pass `--package <name>` (and `--root <dir>` outside the project). It writes the address and proposes, as comments, the writes and money checks it can infer from the interface: uncomment the ones you confirm.
 
 | Field | Meaning |
 | --- | --- |
 | `address` | The deployment on each chain, by chain word: `{ base = "0x…", ethereum = "0x…" }` or `{ solana = "Prog…" }`. All keys share one family. |
 | `write` | The functions (EVM) or instructions (Solana) the agent may stage. An overloaded EVM function is written with its full signature. |
-| `approval_spender` | The tokens this contract may be approved to spend: `true` for any ERC-20 Aomi knows on the chain, or `{ erc20 = ["usdc", "weth"] }` naming other `[onchain]` labels. |
+| `approval_spender` | The tokens this contract may be approved to spend: `true` for any ERC-20 in Aomi's catalogue on the chain, or the tokens by standard, naming other `[onchain]` labels: `{ erc20 = ["usdc", "weth"] }` (also `erc721`, `erc1155`). |
 | `native_value` | The writes that may carry native value (ETH sent with the call). |
 | `check` | Money checks, per write. See below. |
 | `verify` | A builtin verifier for calls `check` cannot express: `builtin/evm/<protocol>` or `builtin/svm/<protocol>`. |
@@ -110,8 +113,12 @@ write = ["execute"]
 verify = "builtin/evm/uniswap"
 ```
 
-The builtin checks the calls it knows. A write it does not check on a chain fails the build and is listed, so you see the gap before you publish.
-{/* <!-- verify: list the builtin ids a builder may name (from the committed guard-id list in aomi-spec, lane A3) and link it. --> */}
+The builtin checks the calls it knows. A write it does not check on a chain is refused at publish, with the gap listed. (Your machine does not have Aomi's built-in rows, so `aomi build test` lists this check under "checked only at publish".)
+
+The builtin ids, from [`evaluators.json`](https://github.com/aomi-labs/aomi-sdk/blob/main/spec/src/guards/evaluators.json) in `aomi-spec`:
+
+- `builtin/evm/…`: `aave`, `aave_v4`, `across`, `aerodrome`, `arbitrum_bridge`, `avantis`, `cctp`, `circle_gateway`, `common_erc20`, `compound`, `convex`, `curve`, `eigenlayer`, `etherfi`, `kelp`, `krexa`, `lido`, `lifi`, `mantle_staked_eth`, `morpho`, `oneinch`, `permit2`, `renzo`, `rocket_pool`, `stargate`, `sushiswap`, `tycho`, `uniswap`, `zksync_era_native`, `zora`
+- `builtin/svm/…`: `jupiter`, `jupiter_lend`, `kamino`, `lifi_solana`, `marinade`, `meteora`, `orca`, `raydium`, `sanctum`, `setup`, `spl_token`
 
 ## Titles
 
@@ -127,7 +134,7 @@ withdraw = "Withdraw {asset}"
 
 ```sh
 aomi build doctor          # publish's checks, no build
-aomi build test            # pack and check exactly as publish will
+aomi build test            # pack and check exactly as publish will, run the fixtures
 aomi build publish --promote
 ```
 

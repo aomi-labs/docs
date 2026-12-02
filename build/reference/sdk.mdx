@@ -4,7 +4,7 @@ description: "aomi-sdk 8 at a glance: the Tool trait, package!, Outcome, Ctx, ht
 ---
 
 `aomi-sdk` is the Rust guest SDK for packages: a package crate compiles to a WebAssembly component for the `aomi:package@1.0.0` world and the host calls its tools. Full API docs are on [docs.rs/aomi-sdk](https://docs.rs/aomi-sdk). This page is the map.
-{/* <!-- verify: names after lane N-sdk (ToolAudience, WORLD, Outcome::stage, .then, feature evm); docs.rs link once 8.0.0 is published. --> */}
+{/* <!-- verify: (release) the docs.rs link shows 8.0.0 once it is published. --> */}
 
 ```toml
 [dependencies]
@@ -22,7 +22,7 @@ aomi-sdk = { version = "8", features = ["evm"] }   # or "svm", or none
 | `Ctx` | struct | The call: `call_id`, `thread_id`, `account_id`, `agent_id`, `wallets`, `chains`, `public`. `ctx.wallet(Family)`, `ctx.continuation::<T>()`. |
 | `Continuation<T>` | struct | What a `then` tool receives: `commit_id`, `state: T`, `signature`, `tx_hash`, `commit_state`, `source_tx_id`. |
 | `StageTx` | struct | One staged transaction: `StageTx::evm(args)`, `svm_ix(args)`, `svm_tx(args)`, `.evidence(record)`. |
-| `SignRequest` | struct | `typed_data(value, description)`, `personal(message, description, domain, kind)`, `svm_message(bytes, description, domain, kind)`. |
+| `SignRequest` | enum | `typed_data(value, description)`, `personal(message, description, Erc191Domain)`, `svm_message(bytes, description, SvmMessageDomain)`. |
 | `Image` | struct | `Image::png(bytes)`, `Image::jpeg(bytes)`, `.caption(text)`. |
 | `Family`, `Chain`, `Wallet`, `WalletKind` | types | Chain families (`Evm`, `Svm`), a wallet's address, active chain and kind. |
 | `ToolAudience` | enum | `Model` or `Direct`: who may call a tool. |
@@ -37,9 +37,9 @@ aomi-sdk = { version = "8", features = ["evm"] }   # or "svm", or none
 | `.image(Image)` | Attach an image to a data outcome; two at most. |
 | `Outcome::stage(summary)` | Transactions for the person to review; add each with `.tx(StageTx)`. |
 | `Outcome::sign(summary, SignRequest)` | One signature request. `.then(…)` is required. |
-| `.then(tool, note, &state)` | The `continuation` tool to call after the last staged transaction or the signature, with up to 16 KiB of state. |
+| `.then(tool, note, &state)` | The `CONTINUATION` tool to call after the last staged transaction added (call it after that `.tx`) or after the signature; a sign outcome's state is at most 16 KiB. |
 | `.failure_rule(any_of, classification, advice)` | How the agent should explain a failure whose error contains one of `any_of`. |
-| `.expires_at(unix_secs)` | When a sign request lapses; capped at 30 minutes. |
+| `.expires_at(unix_secs)` | When a sign request lapses; the host caps it at 30 minutes after the outcome. |
 
 ## Modules
 
@@ -51,7 +51,7 @@ aomi-sdk = { version = "8", features = ["evm"] }   # or "svm", or none
 | `simulation` | `run(&Request)` → `Report`: EVM calls on a fork with status, return data, gas and logs. `Request::new(chain_id, from)`, `Call::new(to, data).value(wei)`. |
 | `svm` (feature `svm`) | `Pubkey`, `Transaction::from_base64` / `decode` / `is_unsigned`, `Message` (`fee_payer`, `instructions`, `resolve`), `Table`, `Instruction`, `AccountMeta`. |
 | `log` | `emit(Level, message)`: operator logs, 64 lines of 1 KiB per call. |
-| `testing` | `ctx()`, `reply(status, headers, body)`, `ready(future)`, `chain::{evm, svm, done}` queued reads; with feature `testing`, `run_fixture!(path)` and `run_fixtures!(dir)`. |
+| `testing` | `ctx()`, `reply(status, headers, body)`, `ready(future)`, `chain::{evm, svm, done}` queued reads; with feature `testing`, `run_fixture!(path)`, `run_fixtures!(dir)` and `Case` (load a fixture, change it, run it). |
 | `fixture` (feature `fixture`) | The fixture format types: `Fixture`, `Expect`, `Exchange`, `EvmRead`, `SvmRead`, `Simulation`. |
 | `alloy` (feature `evm`) | Re-exports `primitives`, `provider`, `rpc`, `sol_types` at the SDK's pins. |
 

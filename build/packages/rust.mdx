@@ -28,13 +28,10 @@ aomi-sdk = "8"
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-
-[dev-dependencies]
-aomi-sdk = { version = "8", features = ["testing"] }
 ```
 
-Install the target once: `rustup target add wasm32-wasip2`. `aomi build test` and `aomi build publish` build it for you.
-{/* <!-- verify: `aomi-sdk = "8"` resolves only after SDK 8 is on crates.io. --> */}
+Add `aomi-sdk = { version = "8", features = ["testing"] }` under `[dev-dependencies]` to run [fixtures](/build/testing) under `cargo test`. Install the target once: `rustup target add wasm32-wasip2`. `aomi build test` and `aomi build publish` build it for you.
+{/* <!-- verify: (release) `aomi-sdk = "8"` resolves only once SDK 8 is on crates.io. --> */}
 
 ## A tool
 
@@ -95,7 +92,17 @@ impl Tool for Refresh {
 
 ## Outcomes
 
-A tool returns one `Outcome`:
+A tool returns one `Outcome`. A package that returns stage outcomes declares their families, and one that asks for signatures declares each kind; the host refuses an undeclared one (`prepared_not_declared`, `sign_not_declared`):
+
+```toml aomi.toml
+[capabilities]
+transactions = ["evm"]          # "evm", "svm" or both; [package] chains must include a chain of each
+
+[[capabilities.signatures]]
+kind = "evm-typed-data"         # or "evm-message", "svm-message"
+domains = [{ chain_id = 8453, verifying_contract = "0x…" }]
+primary_types = ["Order"]
+```
 
 | Outcome | Use | Builder |
 | --- | --- | --- |
@@ -107,16 +114,24 @@ After a stage or a sign, `.then(tool, note, &state)` names the tool to call once
 
 ```rust
 Ok(Outcome::stage(json!({ "action": "approve" }))
-    .tx(StageTx::evm(json!({ "chain_id": 8453, "to": token, "data": calldata, "value": "0" })))
+    .tx(StageTx::evm(json!({
+        "chain_id": 8453,
+        "to": token,
+        "description": "Approve USDC",
+        "data": { "raw": calldata },
+        "value": "0",
+    })))
     .then("status", "check the approval", &json!({ "token": "usdc" })))
 ```
 
 ```rust
 // in the `status` tool, which sets `const CONTINUATION: bool = true;`
 let done = ctx.continuation::<Value>()?;
-// done.commit_state: "confirmed", "rejected", …; done.tx_hash; done.state
+// done.commit_state: "awaiting", "signed", "broadcast", "confirmed", "rejected", "expired" or "failed"
+// done.tx_hash, done.signature, done.source_tx_id (the staged tx of a batch), done.state
 ```
-{/* <!-- verify: Outcome::stage / .then names after lane N-sdk; CONTINUATION const name; Continuation field names. --> */}
+
+On a stage outcome, `.then` applies to the last `.tx(…)` added, so call it after the transaction it follows.
 
 Every staged transaction still passes the `[onchain]` checks and a simulation before anyone signs. Code cannot skip them.
 

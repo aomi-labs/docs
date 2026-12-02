@@ -17,13 +17,13 @@ SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App
 | `ToolReturn::with_route(…)` / `RouteStep` | `Outcome::stage(…).tx(…).then(tool, note, &state)` or `Outcome::sign(…).then(…)` |
 | `[app]` in `aomi.toml` | `[package]` in the package's `aomi.toml`; `[[agents]]` in the project's root `aomi.toml` |
 | `applicationId` (a number) | the agent id `publisher/name`, for example `alice/saver` |
-| `aomi-build init` / `compile` / `deploy` | `aomi build init` / `test` / `publish --promote` (npm `@aomi-labs/cli`) |
+| `aomi-build compile` / `deploy`, `aomi-build project create` | `aomi build test` / `publish --promote` (npm `@aomi-labs/cli`); `aomi build init` makes the project |
 | `aomi-run` (local runner) | `aomi build test` (fixtures in the real sandbox) and `cargo test` (fixtures natively) |
 | Redeploy, roll back a deploy | publish a new release, promote a release (rolling back is promoting an earlier number) |
 | GitHub "Projects" in the Developer Platform | a project is just the folder with the root `aomi.toml`; publish from CI with `publish-packages.yml` |
 | App credentials | person secrets (`aomi library connect`) or builder secrets (`aomi build secret set`) |
 | App access keys | activation codes (`aomi build codes`, `aomi library activate`) |
-| `cargo install aomi-sdk --features cli` | `cargo install aomi-openapi` |
+| `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli` for building and publishing; `cargo install aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
 
 ## Steps
 
@@ -70,7 +70,8 @@ SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App
     - There is no app state argument: a package is stateless between calls. Keep state in `then` continuations or behind your own API.
     - Replace `reqwest` or other HTTP clients with `aomi_sdk::http`, and list each host in `[network] hosts`.
     - Errors are `aomi_sdk::err(code, message)` instead of `String`.
-    - Transactions are returned as `Outcome::stage(summary).tx(StageTx::evm(args))` and must target an `[onchain]` contract you declared.
+    - Transactions are returned as `Outcome::stage(summary).tx(StageTx::evm(args))` and must target an `[onchain]` contract you declared. Declare the family in `aomi.toml` (`[capabilities] transactions = ["evm"]`), and each signature kind under `[[capabilities.signatures]]`, or the host refuses the outcome.
+    - Async tools that used `run_async` or an `AsyncExecQueue` become plain `async fn run`; the host waits for it within `[limits] timeout_s`.
   </Step>
 
   <Step title="Move the preamble and secrets">
@@ -106,7 +107,7 @@ SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App
 
     ```sh
     aomi build test
-    export AOMI_BUILDER_KEY="ab_…"
+    export AOMI_BUILDER_KEY="aomi_key_…"
     aomi build publish --promote
     ```
   </Step>

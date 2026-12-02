@@ -9,14 +9,38 @@ You check a package in three steps, from fastest to most faithful. All run local
 | --- | --- | --- |
 | 1 | `aomi build doctor` | Publish's checks on the project without building: manifests, skills, `[onchain]` entries against their ABIs and IDLs, agents. |
 | 2 | `cargo test` | Your crate's unit tests, and every fixture run natively against a mock host. Fast and debuggable. |
-| 3 | `aomi build test` | Builds each package for `wasm32-wasip2`, packs and checks it exactly as publish will, runs `cargo test`, then runs every fixture against the compiled component in the real sandbox. |
+| 3 | `aomi build test` | Builds each package for `wasm32-wasip2`, packs and checks it exactly as publish will, then runs every fixture against the compiled component in the real sandbox and checks each staged transaction against your `[onchain]` rows. It does not run `cargo test`. |
 
 ```sh
 aomi build doctor
-aomi build test                       # every package of the root aomi.toml
-aomi build test --package evm-lend    # one package (repeatable)
+aomi build test                                  # every package of the root aomi.toml
+aomi build test --package evm-lend               # one package (repeatable)
+aomi build test --package evm-lend --case position-open   # one fixture, by file stem (repeatable)
+aomi build test --no-build --wasm evm-lend=path/to/evm_lend.wasm   # a component you built
 ```
-{/* <!-- verify: `aomi build test` runs fixtures in the sandbox (lane B2); its output format. --> */}
+
+`test` prints each case, then a line per staged transaction ("leg"), then what only Aomi's servers can check:
+
+```text
+solana-stake  3 passed, 0 failed
+pass  stake-no-wallet
+pass  stake-ready
+  tx 0  svm-stage-ix  host  the fixture has no active svm_cluster: the host selects instruction rows when staged
+pass  stake-wrong-fee-payer
+legs  0 pass, 0 fail, 1 host
+checked only at publish
+  evaluator deployments compared with Aomi's built-in rows
+  [onchain] checks on tokens in Aomi's catalogue (a transfer or approve check there is refused)
+  verify coverage: whether builtin/evm|svm/<protocol> covers each verify write
+checked only when staged
+  Aomi's built-in rows and evaluators: verify writes, guards.json evaluators and tables, calls no [onchain] write declares
+  approval token standards from the host catalogue and other verified packages; approvals of any catalogue ERC-20 (approval_spender = true)
+  Solana token-account owners (token_owner checks)
+  signature requests (domains and primary types)
+  the full assessment: approval exposure, nested calls, simulation
+```
+
+A leg is `pass` when your `[onchain]` rows allow it, `fail` when they refuse it (the case fails), and `host` when the decision needs Aomi's built-in rows or chain state; its note says why. With `--json`, `test` prints the whole report per package. It exits 1 if any case fails.
 
 ## Fixtures
 
@@ -79,7 +103,7 @@ mod tests {
 
 The native mock enforces what the sandbox enforces per call: the `[network]` host allowlist, secret injection into headers and queries, refused redirects, the agent's chain scope and allowed read methods, simulation senders, and the request, read and simulation limits. It does not emulate pacing, the timeout or the memory cap; `aomi build test` does.
 
-Without a fixture, `aomi_sdk::testing::chain` queues expected chain reads for a unit test, and `testing::ctx()` builds a call context.
+Without a fixture, `aomi_sdk::testing::chain` queues expected chain reads for a unit test, `testing::ctx()` builds a call context, and `testing::Case` loads a fixture for a test that changes it first.
 
 ## The fixture format
 
@@ -87,20 +111,24 @@ Format version 1. A file without `version` is version 1. Unknown fields are refu
 
 | Field | Meaning |
 | --- | --- |
+| `$schema` | Optional, for your editor: `https://raw.githubusercontent.com/aomi-labs/aomi-sdk/main/sdk/schema/fixture-v1.schema.json`. Not read. |
+| `version` | The format version; absent means 1. |
 | `tool` | The short tool name. |
 | `args` | The arguments, as the model would pass them. |
 | `secrets` | Dummy values for `[[secrets]]` slots, by name. Never real keys. |
 | `evm_wallet`, `svm_wallet` | The wallet address in the call's scope, when the tool needs one. |
+| `svm_cluster` | The Solana wallet's active cluster, also in the agent's chains. Without it, staged-instruction checks that depend on the cluster are left to the host (`host` legs). |
 | `exchanges` | Expected HTTP requests with recorded replies. `request`: `method`, `host`, `path`, `query`, `headers` (a `null` value asserts a header is absent), `body`, `any` (JSON pointers in the body to ignore), `signed_by` (an HMAC slot). `reply`: `status`, `headers`, `body`. |
-| `evm_reads` | Recorded EVM reads: `chain_id`, `view` (`"latest"`, `{"block": n}` or `{"staged": [ids]}`), `method`, `params`, then `result` or `error`. |
-| `svm_reads` | Recorded Solana reads: `cluster`, `method`, `params`, then `result` or `error`. |
+| `evm_reads` | Recorded EVM reads: `chain_id`, `view` (`"latest"`, `{"block": n}` or `{"staged": [ids]}`), `method`, `params`, then `result` or `error`, and optionally `at` (the block it was served at). |
+| `svm_reads` | Recorded Solana reads: `cluster`, `method`, `params`, then `result` or `error`, and optionally `at` (the slot). |
 | `simulations` | Recorded `simulation.run` results: the whole `request` and its `result`. |
-| `continuation` | What the host passes a `then` tool: `commit_id`, `state`, `commit_state`, `tx_hash`, `signature`. |
+| `continuation` | What the host passes a `then` tool: `commit_id`, `state`, `commit_state`, and optionally `tx_hash`, `signature`, `source_tx_id`. |
 | `unlisted` | Hosts taken off the allowlist for this case, to test a refusal. |
-| `expect` | Exactly one of `data` (the exact JSON), `prepared` (a stage outcome: `summary` and `txs`), `sign`, `error` (your error code) or `refused` (a host refusal code such as `http_host_not_allowed`). |
+| `expect` | Exactly one of `data` (the exact JSON), `prepared` (a stage outcome: `summary` and `txs`, each `{stage, args, evidence, follow_up}`), `sign` (`summary`, `request`, `then`), `error` (your error code) or `refused` (a host refusal code such as `http_host_not_allowed`). |
 
 Every chain a fixture names in `evm_reads`, `svm_reads` or `simulations` is in the agent's scope for that case.
-{/* <!-- verify: fixture field names on the final SDK (B1); whether `expect.prepared` was renamed to `stage` by lane N; the public JSON Schema URL. --> */}
+
+The expectation keys use the names of the WIT interface: a stage outcome (`Outcome::stage`) is `prepared`, its `stage` is `evm-stage-tx`, `svm-stage-ix` or `svm-stage-tx`, and a `.then(…)` on a staged transaction is its `follow_up`.
 
 ### Recording replies
 
@@ -116,4 +144,4 @@ aomi build releases package evm-lend
 ```
 
 Then promote it when you are happy. See [Publishing](/build/publishing).
-{/* <!-- verify: how a builder tries an unpromoted release in chat (pin by number? staging Build?). --> */}
+{/* <!-- verify: (stack) how a builder tries an unpromoted release in chat (pin by number? staging Build?). --> */}

@@ -197,7 +197,7 @@ const lendOnly = await aomi.pipeline.operations({ package: "alice/evm-lend" });
 console.log(packages.entries);
 console.log(operations.entries);
 ```
-{/* <!-- verify: client 2.x pipeline method names and the HTTP query parameter that names the agent (?agent=). --> */}
+Over HTTP, the agent is the `agent` query parameter (`GET /v1/pipeline/packages?agent=alice%2Fsaver`); without it, calls run as `aomi/main`.
 
 ### Browse it like a filesystem
 

@@ -37,10 +37,12 @@ export default function Assistant() {
 }
 ```
 
-The old `routing` prop with Auto and Direct targets is gone. A composed
-`AomiFrame` host that offers several agents passes a routing config of agents
-with an optional default: `{ agents?: string[]; defaultAgent?: string }`.
-{/* <!-- verify: where AomiRoutingConfig is passed on AomiFrame (prop name) in widget 6. --> */}
+The old `routing` prop with Auto and Direct targets is gone from `AomiWidget`. A composed
+`AomiFrame` host that offers several agents passes `routing` (type `AomiRoutingConfig`,
+`{ agents?: string[]; defaultAgent?: string }`) to its control bar: `<AomiFrame.ControlBar routing={…} />`,
+or `controlBarProps={{ routing }}` on `AomiFrame.Header` or `AomiFrame.Composer`. A chat talks to its
+thread's agent when `agents` lists it, else to `defaultAgent`, else to `aomi/main`; people get no
+agent picker, and a host's own switcher calls `useControl().onAgentSelect`.
 
 ## Thread selection
 

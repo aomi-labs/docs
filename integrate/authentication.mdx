@@ -261,7 +261,7 @@ const aomi = new Aomi({
 ```
 
 Keep either credential on a server. Never put it in browser code, prompts, URLs or logs. Neither replaces an OAuth account grant or authorizes a wallet signature.
-{/* <!-- verify: user token claims/header name and how a builder issues an agent key (Build UI? CLI?) on the final stack. --> */}
+{/* <!-- verify: (stack) user token claims/header name and how a builder issues an agent key (Build UI? CLI?) on the final stack. --> */}
 
 ## Package activation and person secrets
 
@@ -275,8 +275,8 @@ await aomi.account.packages.setSecret(packageId, "EXCHANGE_API_KEY", value);
 await aomi.account.packages.clearSecret(packageId, "EXCHANGE_API_KEY");
 ```
 
-These use `/v1/account/packages` with an exact Account resource grant (`account:packages:read`, `account:packages:write`, `account:credentials:write`). Agent and Pipeline grants do not authorize them, and guests cannot keep package secrets.
-{/* <!-- verify: aomi.account.packages method names (client 2.x sdk/account.ts) and whether the SDK path is /api/account/packages or /v1/account/packages for OAuth callers. --> */}
+`packageId` is the numeric id from `list`. The SDK calls `/api/account/packages` on its `baseUrl` as the signed-in session. An OAuth client calls the public API's `/v1/account/packages` (`/activate`, `/{packageId}`, `/{packageId}/choice`, `/{packageId}/secrets/{slot}`) with an exact Account resource grant (`account:packages:read`, `account:packages:write`, `account:credentials:write`). Agent and Pipeline grants do not authorize them, and guests cannot keep package secrets.
+{/* <!-- verify: (stack) an OAuth caller reaches /v1/account/packages with these grants; whether the SDK can target the /v1 path for OAuth callers. --> */}
 
 From the CLI:
 

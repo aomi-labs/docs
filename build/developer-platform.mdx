@@ -4,7 +4,6 @@ description: "The web console for builders: packages, agents, releases, keys, mo
 ---
 
 [Aomi Build](https://aomi.build) is the web console for everything you publish. The CLI does the same work from a terminal (see [aomi build](/build/reference/cli)); use whichever fits the moment.
-{/* <!-- verify: page names and routes after lane N-fe (Model keys /model-keys, Channels /channels, Create with AI /create, "Activation codes"). --> */}
 
 ## Sign in and pick a publisher
 
@@ -46,4 +45,4 @@ See [Auth and keys](/build/keys).
 
 ## Staging
 
-`https://staging.aomi.build` is the same console against Aomi's staging environment. Publish there with `--build-url https://staging.aomi.build` (or `AOMI_BUILD_URL`), or `build-url` in [publish-packages.yml](/build/publishing#publish-from-ci). Accounts, keys and releases are separate per environment.
+`https://staging.aomi.build` is the same console against Aomi's staging environment. Publish there with `AOMI_BUILD_URL=https://staging.aomi.build` (or the hidden `--build-url` flag), or `build-url` in [publish-packages.yml](/build/publishing#publish-from-ci). Accounts, keys and releases are separate per environment.

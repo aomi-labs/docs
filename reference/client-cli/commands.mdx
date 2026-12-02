@@ -4,7 +4,6 @@ description: "Every aomi command in CLI 2.x, grouped as the CLI groups them."
 ---
 
 Each group's commands, with their arguments and main flags. Run `aomi <group> <command> --help` for every flag. `aomi build` has its own page: [aomi build reference](/build/reference/cli).
-{/* <!-- verify: generate this page from the stricli route table / help snapshots once lane N-fe lands; written from FE packages/cli/src/app.ts @8415d8bc3 plus NAMING.md §1. --> */}
 
 ## Shared flags
 
@@ -49,7 +48,7 @@ Each group's commands, with their arguments and main flags. Run `aomi <group> <c
 | `account connections` | Ways to sign in. |
 | `account unlink <id> [--yes]` | Remove a way to sign in. |
 | `account credits [--limit n]` | Balance and recent activity. |
-| `account fund <credits> [--network] [--idempotency-key]` | Buy credits from `--private-key`'s wallet. |
+| `account fund <credits> --network <caip2> --idempotency-key <key>` | Buy credits from `--private-key`'s wallet. Both flags are required. |
 | `account statement [--limit n] [--cursor c]` | Priced usage. |
 
 ## wallets

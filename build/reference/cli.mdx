@@ -9,7 +9,6 @@ description: "Every aomi build command, its flags and what it prints, plus the l
 npm install -g @aomi-labs/cli@next
 aomi build --help
 ```
-{/* <!-- verify: whole page against `aomi build --help` and the help snapshots after lane N-fe (renames rows 1.6–1.10, 1.16–1.17). --> */}
 
 ## Flags shared by several commands
 
@@ -31,7 +30,7 @@ Start a project and its first package.
 | `--publisher <slug>` | Required. Your publisher. |
 | `--name <name>` | The first package's name. Default: the folder's name. |
 
-Writes `aomi.toml` (`[project] publisher`, one `[[packages]]`), `aomi.schema.json` (for editors), `packages/<name>/aomi.toml` and `packages/<name>/skills/<name>.md`. Refuses if `aomi.toml` exists.
+Writes `aomi.toml` (`[project] publisher`, one `[[packages]]`), `aomi.schema.json` (for editors), `packages/<name>/aomi.toml` and `packages/<name>/skills/<name>.md`, and prints `<name>  packages/<name>  <root aomi.toml>`. Refuses with `project_exists` if `aomi.toml` exists.
 
 ### `aomi build new package <name>`
 
@@ -47,11 +46,13 @@ Add an `[onchain.<label>]` entry with its interface: `abi/<label>.json` (EVM) or
 
 | Flag | Meaning |
 | --- | --- |
-| `[address]` | An address or program id to look up in Aomi's contract registry. |
-| `--chain <chain>` | The chain of `[address]`: a word (`base`, `solana`) or an EVM id (`8453`). |
-| `--file <path>` | Use this ABI or IDL JSON instead of a lookup. |
-| `--address <chain>=<address>` | A deployment (repeatable), for `--file`. |
+| `[address]` | An address or program id to look up in Aomi's contract registry. The lookup uses your `aomi login` session (or `--private-key` / `--solana-private-key`). |
+| `--chain <chain>` | Required for a `0x` address: its EVM chain, a word (`base`) or an id (`8453`). A Solana program id takes no `--chain`. |
+| `--file <path>` | Use this ABI or IDL JSON instead of a lookup (no sign-in). Pass an address or `--file`, not both. |
+| `--address <chain>=<address>` | A deployment (repeatable): `base=0x…`, `solana=Prog…`. |
 | `--package <name>`, `--root <dir>` | Which package. |
+
+Prints `<address>  abi|idl  <label>  <writes found…>  <file>`. The new entry has the address; the writes and money checks the interface suggests are added as comments for you to confirm.
 
 ### `aomi build tool add <name>`
 
@@ -69,7 +70,7 @@ Run publish's checks without building. Prints one line per finding (`level  subj
 
 ### `aomi build test`
 
-Build, pack and check each package as publish will, run `cargo test`, then run the package's fixtures against the compiled component in the sandbox. Flags: building, `--root`, `--package` (repeatable), json. See [Testing](/build/testing).
+Build, pack and check each package as publish will, then run its fixtures against the compiled component in the sandbox and check each staged transaction against its `[onchain]` rows. It does not run `cargo test`. Flags: building, `--root`, `--package` (repeatable), `--case <stem>` (repeatable: only these fixture files), json. Exits 1 if a case fails. See [Testing](/build/testing).
 
 ### `aomi build pack`
 
@@ -124,7 +125,7 @@ Your publisher, what this key may do, your packages and agents. Distinct from `a
 
 ## Refusals
 
-A refused command prints `code: message` and exits 1. Common codes: `insufficient_scope` (the key lacks a capability), `not_found`, `release_unknown`, `secret_invalid`, `secrets_unavailable`, `manifest_invalid`, `bundle_invalid`, `tools_invalid`. See [Common errors](/build/common-errors).
+A refused command prints `error: code: message` and exits 1. Common codes: `insufficient_scope` (the key lacks a capability), `not_found`, `release_unknown`, `secret_invalid`, `secrets_unavailable`, `manifest_invalid`, `bundle_invalid`, `tools_invalid`. See [Common errors](/build/common-errors).
 
 ## Builder commands outside aomi build
 

@@ -135,6 +135,9 @@ Pipeline MCP currently exposes:
 | `aomi_describe_tool`     | Read the exact input schema for one tool.                                        |
 | `aomi_call_tool`         | Validate and execute one tool call.                                              |
 | `aomi_run`               | Execute a multi-step program whose intermediate values feed later calls.         |
+| `aomi_commit`            | Read one commit by ref: state, summary, `sign_url` and reviewed transactions.    |
+| `aomi_wallets`           | List the account's wallets.                                                      |
+| `aomi_policy`            | Read one agent wallet's policies: what Aomi lets it sign.                        |
 
 Use a broad-to-narrow workflow:
 
@@ -145,7 +148,7 @@ Use a broad-to-narrow workflow:
 5. Use `aomi_call_tool` for one operation or `aomi_run` for a dependent multi-step flow.
 
 Calls run as `aomi/main` unless you name an agent. To connect to one agent only, use its own endpoint, `https://aomi.chat/v1/agents/{agent}/mcp`, with the agent id as one encoded path segment (`alice%2Fsaver`). The authenticated resource's live `tools/list` response is the final authority if the inventory changes.
-{/* <!-- verify: Pipeline MCP tool list on the final host (aomi_list_packages, aomi_describe_package) and whether a per-agent MCP host exists on mcp.aomi.dev. --> */}
+{/* <!-- verify: (stack) whether a per-agent MCP host exists on mcp.aomi.dev (api-server serves /v1/agents/:agent/mcp; the edge mapping decides). --> */}
 
 ## OAuth and wallet authority
 

@@ -8,7 +8,7 @@ Publishing uploads an immutable **release** of each package and agent. Promoting
 ## Publish
 
 ```sh
-export AOMI_BUILDER_KEY="ab_…"     # or --key-file path
+export AOMI_BUILDER_KEY="aomi_key_…"     # or --key-file path
 aomi build publish                  # every package and agent in the root aomi.toml
 aomi build publish --promote        # and make each new release live
 aomi build publish --package evm-lend --agent saver
@@ -17,16 +17,19 @@ aomi build publish --package evm-lend --agent saver
 For each package, `publish` builds it for `wasm32-wasip2` (unless it is text-only), packs it, checks it with the same rules as the server, uploads it, and prints:
 
 ```text
-package alice/evm-lend  release 3  sha256:4f1c…  live 2
+package alice/evm-lend  release 3  4f1c…  live 2
 agent alice/saver  release 1  sha256:9a0e…  live -
 ```
 
-`live` is the release people get now; `-` means none yet. With `--promote` each new release is made live and the CLI prints how to undo it:
+The third column is the release's digest (a package's is its bundle's sha256). `live` is the release people get now; `-` means none yet. With `--promote` each new release is made live first, so the line shows `live 3`. If a later step fails, the CLI lists the pointers that already moved, each with its undo:
 
 ```text
-package alice/evm-lend  live 3 (was 2)  undo: aomi build promote package evm-lend 2
+These pointers moved before the failure:
+  package alice/evm-lend  live 3 (was 2)  undo: aomi build promote package evm-lend 2
 ```
-{/* <!-- verify: publish/promote output lines; the undo hint still says `rollback` in CLI source today (alias of promote). --> */}
+
+`aomi build promote` prints the same `live 3 (was 2)` line.
+{/* <!-- verify: (stack) publish and promote against the final manager. --> */}
 
 Packages publish before agents, so an agent can list a package published in the same run. A package that fails is reported after the rest publish; `--json` prints `{failed: [{kind, name, phase, message}]}`.
 
@@ -53,7 +56,7 @@ In [Aomi Build](https://aomi.build), each package and agent page shows its relea
 - A live package release reaches every agent that lists the package, at once. An agent that lists `alice/evm-lend` gets release 3 the moment you promote it.
 - An agent release pins its `extends` base to the number it resolved at publish (see [Agents](/build/agents#extends)).
 - A package is **listed** in the public Library only after Aomi verifies it. Until then it is reachable by id and by [activation code](/build/keys#activation-codes).
-{/* <!-- verify: listing/verification flow wording (verified, listed flags in /api/publishers/me). --> */}
+{/* <!-- verify: (stack) listing/verification flow wording (verified, listed flags in /api/publishers/me). --> */}
 
 ## Publish from CI
 
@@ -75,8 +78,8 @@ jobs:
 | --- | --- | --- |
 | `root` | `.` | Folder with the root `aomi.toml`. |
 | `promote` | `true` | Make each new release live. |
-| `cli-version` | pinned | The exact `@aomi-labs/cli` version to run. |
-| `rust-toolchain` | pinned | Used when the repository has no `rust-toolchain.toml`. |
+| `cli-version` | `2.0.1` | The exact `@aomi-labs/cli` version to run. |
+| `rust-toolchain` | `1.98.0` | Used when the repository has no `rust-toolchain.toml`. |
 | `environment` | none | A GitHub environment of your repository whose secrets the job reads. |
 | `build-url` | `https://aomi.build` | The Aomi Build to publish to: `https://aomi.build` or `https://staging.aomi.build`. |
 

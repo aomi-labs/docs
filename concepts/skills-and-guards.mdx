@@ -17,7 +17,6 @@ Skills make protocol execution faster, more token-efficient, and more reliable. 
 - protocol-specific hooks and guards.
 
 Every skill ships in a **package**: Aomi's protocol packages (`aomi/aave`, `aomi/jupiter`, …) and the ones builders publish. A package's `[onchain]` section in `aomi.toml` is the source of its guard table: the contracts, writes, approval spenders and money checks described below. See [Text-only packages](/build/packages/text-only) to write one.
-{/* <!-- verify: skill engine field names (tool_names, chain_ids) and activation results against the SDK 8 host; how package skills are indexed and activated. --> */}
 
 Aomi initially sees only a compact index of compatible skills. It activates the relevant one or two skills for the request, then loads their detailed instructions and skill-owned tools. This keeps unrelated protocol context out of the model while preserving Aomi's ability to work with public contracts when no specialized skill is required.
 
@@ -42,7 +41,7 @@ sequenceDiagram
     Catalog-->>Engine: Compact matching skill index
     Engine-->>Agent: uniswap: swap, AMM, Ethereum, Monad
 
-    Agent->>Engine: activate_skills(["uniswap"])
+    Agent->>Engine: activate_package(["aomi/uniswap"])
     Engine->>Catalog: Validate skill and dependencies
     Catalog-->>Engine: Instructions, tools, hooks, and chain scope
     Engine-->>Agent: Activate Uniswap context
@@ -77,102 +76,53 @@ sequenceDiagram
 
 Skill selection changes which context and tools are available to the model. It does not bypass the normal transaction pipeline. Every skill-guided transaction still passes through construction, protocol guards, simulation, signing policy, and broadcast.
 
-## Skill bundle anatomy
+## What a skill is
 
-Every skill is compiled into a common runtime format. The following excerpt is based on the generated Uniswap skill and is shortened for readability:
+A skill is a Markdown file a package ships, listed in its `aomi.toml`:
 
-```json
-{
-  "id": "uniswap",
-  "name": "uniswap",
-  "description": "Use when users want to swap tokens on Uniswap V3 or V2.",
-  "tags": ["swap", "uniswap", "v3", "v2", "amm", "dex"],
-  "tool_names": [
-    "get_time_and_onchain_context",
-    "encode_and_call",
-    "simulate_batch",
-    "evm_stage_tx",
-    "evm_commit_txs"
-  ],
-  "injected_tools": [
-    "encode_and_simulate_multicall"
-  ],
-  "source": "aomi_builtin",
-  "activation_tokens": 1976,
-  "instruction_md": "## Uniswap: Procedure\n1. Confirm the wallet and chain.\n2. Check the token balance and allowance.\n3. Build and simulate the swap.\n4. Inspect the guard result.\n5. Commit only after confirmation.",
-  "tool_hooks": [
-    {
-      "tool": "simulate_batch",
-      "pre_call": [],
-      "post_call": ["uniswap-known-addrs"]
-    },
-    {
-      "tool": "evm_stage_tx",
-      "pre_call": [],
-      "post_call": ["uniswap-known-addrs"]
-    }
-  ],
-  "tools_namespace": "evm-core",
-  "chain_ids": [1, 143]
-}
+```toml
+[package]
+name = "uniswap"
+chains = ["ethereum", "base"]
+skills = [{ id = "swap", path = "skills/swap.md", description = "Use when someone wants to swap tokens on Uniswap V3 or V2." }]
 ```
+
+The host turns each one into a skill record:
 
 | Field | Meaning |
 | --- | --- |
-| `id` | Stable identifier used during activation. |
-| `description` | Helps the model decide when the skill is relevant. |
-| `tags` | Discovery terms describing supported intents and protocols. |
-| `tool_names` | Base tools the current agent must provide. |
-| `injected_tools` | Skill-owned tools exposed only after activation. |
-| `instruction_md` | Protocol procedure and critical execution rules. |
-| `tool_hooks` | Checks applied before or after particular tool calls. |
-| `tools_namespace` | Shorthand for a complete tool family such as `evm-core`. |
-| `chain_ids` | Chains on which the skill can activate. |
-| `activation_tokens` | Estimated context consumed when the skill is activated. |
+| `id` | `<package>/<skill id>`, for example `aomi/uniswap/swap`. |
+| `name`, `description` | What the model sees in the index to decide whether the skill is relevant. |
+| `instruction_md` | The file's text: the procedure the model follows once the skill is active. |
+| `chains` | The package's chains, as canonical refs (`eip155:8453`, `solana:mainnet`); empty for any chain. |
+| `package` | The package that ships it (`publisher/name`). Its tools and its `[onchain]` guard table come with it. |
 
 ## Discovery and activation
 
-Discovery is scoped to the current thread. Aomi lists only skills of packages on in the thread whose required tools the agent provides. The compact index includes each skill's intent, tags, and chain scope without loading its complete instructions.
+Discovery is scoped to the current thread. The model sees a compact index of the packages on in the thread and their skills: ids, descriptions and chains, without the full instructions.
 
-The model normally activates one or two relevant skills in the first pass of a request:
-
-```json
-{
-  "skill_ids": ["uniswap"]
-}
-```
-
-Activation validates the skill ID, required tools, connected chain, and context budget. A successful result identifies what entered the request context:
+The model activates what the request needs with `activate_package`, by package or skill id, and the target EVM chain when it differs from the connected wallet's:
 
 ```json
 {
-  "activated": ["uniswap"],
-  "rejected": []
+  "ids": ["aomi/uniswap"],
+  "chain_id": 8453
 }
 ```
 
-Only active skills contribute detailed instructions, injected tools, hooks, and guard tables. Broad requests such as a portfolio overview can begin with general account tools and activate protocol skills only when a follow-up action requires them.
+Activation checks each id and its chain scope. The result lists what is newly `activated`, everything `active` after callbacks, and each rejected id with its reason (`invalid` for an unknown id, a wrong-chain reason when the wallet is on another chain of the same family). Activation is remembered for the thread, recorded with the release digest whose text the model read.
 
-## Base tools and skill-owned tools
+Only active packages contribute detailed instructions, tools and guard tables. Broad requests such as a portfolio overview can begin with general account tools and activate protocol packages only when a follow-up action requires them.
 
-The agent provides the base tools that determine which skills it can support. A skill can also contribute specialized tools that remain inaccessible until activation.
+## Agent tools and package tools
 
-```text
-Agent tools
-├── encode_and_call
-├── simulate_batch
-├── evm_stage_tx
-└── evm_commit_txs
+The agent provides the host tools every package can rely on: chain reads, `encode_and_call`, `simulate_batch`, `evm_stage_tx`, `svm_stage_ix` and the commit tools. A Rust package adds its own tools, named `<package>_<tool>` (`-` in the package name becomes `_`), which reach the model only once the package is active.
 
-Activated Uniswap skill
-└── encode_and_simulate_multicall
-```
-
-This separation keeps the default tool surface small. The model receives a specialized tool definition only when the owning skill is relevant to the current request.
+This keeps the default tool surface small. The model receives a package's tool definitions only when the package is relevant to the current request.
 
 ## Instructions and execution procedures
 
-The `instruction_md` field gives the model the protocol-specific procedure it should follow. For example:
+The skill's Markdown (`instruction_md`) gives the model the protocol-specific procedure it should follow. For example:
 
 ```md
 ## Uniswap: Procedure
@@ -195,7 +145,7 @@ Each active skill can contribute three kinds of protection:
 
 | Layer | What it checks | What happens on failure |
 | --- | --- | --- |
-| Activation | The guard table is valid and belongs to the selected skill. | Aomi rejects the skill as `invalid_guard`. Its instructions and tools do not enter the request. |
+| Publish | The package's guard table (its `[onchain]` entries and builtin evaluators) is valid. | The release is refused at publish, so an invalid table never reaches a chat. |
 | Before a tool call | The proposed arguments, chain or cluster, slippage, and other declared limits. | The tool does not run. Aomi returns `hook_blocked` with the reason. |
 | After a tool call | The actual contract or program, selector or discriminator, recipient, spender, and every step in a staged or simulated batch. | Aomi replaces the result with a blocked response before signing. |
 
@@ -232,7 +182,7 @@ Hooks can pass, narrow or modify a call, annotate the result, or block it. A fai
 
 ### Guards fail closed
 
-Aomi resolves a skill's guard table when the skill activates. If an address, selector, program ID, discriminator, or other guard value is invalid, Aomi deactivates that skill. It does not continue with the instructions while dropping the protection.
+Aomi checks a package's guard table when the release is published: an invalid address, selector, program ID, discriminator or other guard value refuses the release. A live release's table always applies with its instructions; there is no way to keep the instructions while dropping the protection.
 
 The same rule applies at dispatch. A critical pre-call finding stops the tool before it runs. A critical post-call finding stops the staged or simulated result from moving to signing. The agent receives a structured block reason that it can explain to you or use to construct a safer alternative.
 
@@ -240,17 +190,14 @@ Skill instructions cannot weaken these checks. Updating the wording or procedure
 
 ## Agent and chain compatibility
 
-A skill must pass several gates before it can activate:
+Activation rejects an id with one of two reasons:
 
 | Result | Meaning |
 | --- | --- |
-| `invalid` | The requested skill ID is not in the catalog. |
-| `missing_tools:<tools>` | The agent does not provide every required base tool. |
-| `wrong_chain:<details>` | The connected wallet is on an unsupported chain. |
-| `token_budget_trim` | Activating the complete selection would add too much context. |
-| `invalid_guard` | The skill's guard data could not be resolved, so activation failed closed. |
+| `invalid` | The id is not a package or skill on in this thread. |
+| `wrong_chain:expected=[…],got=…` | The connected wallet is on another chain of the same family. On EVM, retry with `chain_id` set to the target chain; on Solana, the wallet must be on the expected cluster. |
 
-When the wallet chain is known, a chain-scoped skill activates only on one of its declared `chain_ids`. Chain-agnostic skills omit that restriction.
+A skill is scoped to its package's `chains`. A package without `chains` is chain-neutral and activates on any chain.
 
 ## Protocol catalog
 
