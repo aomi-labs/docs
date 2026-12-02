@@ -4,7 +4,6 @@ description: "Put a published agent on Telegram without running a server: create
 ---
 
 Any published agent can answer on Telegram. Aomi hosts the bot: you create it with BotFather, connect it to your agent in [Aomi Build](https://aomi.build), and people chat with your agent in a direct message or a group. Every transaction is still simulated and reviewed before the person signs. [Discord](/getting-started/discord), [Slack](/getting-started/slack) and [iOS](/getting-started/ios) are coming.
-{/* <!-- verify: Build Channels page flow and labels after lane N-fe (route /channels, "Add channel", "Change agent"). --> */}
 
 ## Before you start
 
@@ -17,19 +16,21 @@ Any published agent can answer on Telegram. Aomi hosts the bot: you create it wi
 2. Give it a name and a username ending in `bot`.
 3. Copy the token BotFather sends (`123456789:AAE…`). It is the full key to your bot; if it leaks, send `/revoke` to BotFather.
 
-## 2. Connect it to your agent
+## 2. Register it in Aomi Build
 
-1. In Aomi Build, open **Channels** and choose **Add channel** → **Telegram**.
-2. Paste the bot token and pick the agent the bot runs.
-3. Choose single or multiple threads per person.
+1. In Aomi Build, open **Channels**. Under **Telegram**, paste the BotFather token, add a label if you like, and pick the **Agent** (one agent per channel).
+2. Choose the **Thread mode**: **Single thread** keeps each person to one conversation with the bot; **Multiple threads** keeps several per person.
+3. Choose **Register channel**.
 
-Aomi checks the token with Telegram, stores it encrypted and starts the bot. Use **Change agent** later to point the bot at another agent without re-entering the token.
+Aomi verifies the token with Telegram, stores it encrypted and sets the bot's webhook: there is no server to run. The bot appears under **Telegram bots**. There you can pick another agent and **Save** (new conversations use it; the token stays), run **Check webhook**, and set the Mini App and custom commands (below).
+
+To make the commands autocomplete in Telegram, send `/setcommands` to BotFather with the list the Channels page shows (`start`, `help`, `wallet`, `transactions`, `sign`).
 
 ## 3. Talk to it
 
 Open `t.me/<your_bot>`, send `/start`, then just type. The bot runs your agent's **live release**: promote a new agent release and the bot uses it on the next message.
 
-Each person uses their own Aomi identity, wallets and threads. Commands include `/wallet`, `/model`, `/transactions`, `/sessions`, `/settings` and `/help`.
+Each person uses their own Aomi identity, wallets and threads. The bot's commands are `/start`, `/help`, `/ask`, `/new`, `/stop`, `/wallet`, `/transactions`, `/sign` and `/link`; see [Telegram Bot](/getting-started/telegram) for what each does and how approvals work.
 
 ## Tune it in aomi.toml
 
@@ -43,22 +44,25 @@ show_tool_calls = false          # hide tool steps in replies
 
 [agents.telegram.group]
 enabled = true                   # answer in group chats
-tools = ["savings-guide_*", "evm-reads"]   # and only with these tools there
+tools = ["evm_lend_position", "evm-reads"]   # and only with these tools there
 
 [[agents.shortcuts]]
 command = "position"             # /position in Telegram
-tool = "evm-lend_position"       # a direct tool of a listed package
+tool = "evm_lend_position"       # a direct tool of a listed package
 ```
 
-- `group.tools` takes tool names, `"*"`, and the groups `"web"`, `"evm-reads"` and `"svm-reads"`. Groups are off unless enabled.
-- A shortcut calls one **direct** tool (`ToolAudience::Direct`) of a package the agent lists. Publish the agent again after a change.
-{/* <!-- verify: whether group.tools accepts a `<package>_*` glob; full tool name format with a hyphenated package name. --> */}
+- A tool's full name is the package name with `-` as `_`, then `_` and the tool's `NAME`: package `evm-lend`, tool `position` → `evm_lend_position`.
+- `group.tools` takes full tool names (no wildcards), `"*"` for every tool of the agent, and the groups `"web"`, `"evm-reads"` and `"svm-reads"`. Groups are off unless enabled. In a group the bot answers when tagged, replied to, or asked with `/ask`.
+- A shortcut calls one **direct** tool (`ToolAudience::Direct`) of a package the agent lists, with no model turn; the rest of the message line is passed as the tool's `text` argument (`/position 0xabc…` → `{"text": "0xabc…"}`). A shortcut may not reuse a built-in command name. Publish the agent again after a change.
+
+## Mini App and custom commands
+
+On the bot's card under **Channels**:
+
+- **Mini App URL** and **Menu button label** (up to 32 characters): the page the bot's menu button opens. Leave the URL blank for none.
+- **Custom commands**: slash commands your own service answers, without an agent turn. The bot posts each one to your **Command endpoint** as `POST {endpoint}/{command}`, with headers `x-aomi-channel-id`, `x-aomi-timestamp` and `x-aomi-signature` (HMAC-SHA256 with the bot's **Command secret** over the timestamp and the body); reveal the secret on the card to verify requests. Your service answers `{"text": "…", "button": {"text": "…", "url": "…"}}` (text up to 4096 characters, button optional) within 64 KiB. Built-in command names are reserved.
 
 ## Private agents and packages
 
-An agent with `audience = "signed-in"` asks people to link their Aomi account first. A private package is activated with an activation code, in the bot with `/library activate` or in the web app.
-{/* <!-- verify: Telegram command for activation (CLI chat screen uses /library activate; the bot?). --> */}
-
-## Run your own bot
-
-Partners who need their own infrastructure can run the Telegram bot binary themselves; see [Telegram bot](/getting-started/telegram).
+An agent with `audience = "signed-in"` asks people to link their Aomi account first (`/link`). The bot has no activation command: a person activates a private package with an activation code in the web app or with `aomi library activate`, on the Aomi account their Telegram is linked to.
+{/* <!-- verify: (stack) a signed-in agent's bot asks for /link; a package activated on the linked account reaches the bot's agent. --> */}
