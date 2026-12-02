@@ -7,7 +7,7 @@ You will write a package that teaches the agent to supply to and withdraw from A
 
 **You need:** Node.js 20 or later, an account on [Aomi Build](https://aomi.build), and about ten minutes. No Rust.
 
-The finished package is the text-only part of the [`evm-lend` example](https://github.com/aomi-labs/docs/tree/main/package-examples/evm-lend).
+The finished package is the text-only part of the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
 
 <Steps>
   <Step title="Install the CLI">
@@ -15,7 +15,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     npm install -g @aomi-labs/cli@next
     aomi --version
     ```
-    {/* <!-- verify: CLI 2.x is published under the npm `next` dist-tag (lane D1); switch to @latest once 2.x is latest. --> */}
+    {/* <!-- verify: (release) CLI 2.x is published under the npm `next` dist-tag (lane D1); switch to @latest once 2.x is latest. --> */}
   </Step>
 
   <Step title="Start a project">
@@ -26,32 +26,40 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     cd lend-demo
     ```
 
-    This writes a root `aomi.toml`, a schema copy for your editor, and a first text-only package:
+    ```text
+    evm-lend  packages/evm-lend  /home/alice/lend-demo/aomi.toml
+    ```
+
+    This writes a root `aomi.toml`, a schema copy for your editor, and a first text-only package whose description and skill are `TODO` placeholders:
 
     ```text
     lend-demo/
       aomi.toml               [project] publisher = "alice", [[packages]] path = "packages/evm-lend"
       aomi.schema.json
       packages/evm-lend/
-        aomi.toml             [package] name = "evm-lend"
+        aomi.toml             [package] name = "evm-lend", world = 1, skills = [...]
         skills/evm-lend.md
     ```
-    {/* <!-- verify: exact init output (file list and printed JSON/text) on the final CLI. --> */}
   </Step>
 
   <Step title="Describe the contract">
-    Add Aave's pool on Base. The CLI looks the address up in Aomi's contract registry and writes its ABI to `abi/pool.json` with an `[onchain.pool]` stub:
+    Add Aave's pool on Base. The CLI looks the address up in Aomi's contract registry (through your `aomi login` session) and writes its ABI to `abi/pool.json`:
 
     ```sh
+    aomi login
     aomi build onchain add pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 --chain base --package evm-lend
     ```
 
-    If the registry does not know a contract, pass the ABI yourself with `--file abi.json --address base=0x…`.
-    {/* <!-- verify: `onchain add` with a positional address and --chain word does the registry lookup (needs sign-in or not?); output text. --> */}
+    ```text
+    0xA238Dd80C259a72e81d7e4664a9801593F98d1c5  abi  pool  supply  withdraw  abi/pool.json
+    ```
+
+    It adds `[onchain.pool]` with the address, and proposes the writes and money checks it found as comments: you uncomment the ones you confirm in the next step. If the registry does not know a contract, pass the ABI yourself with `--file abi.json --address base=0x…` (no sign-in needed).
+    {/* <!-- verify: (stack) the registry lookup on the final stack: whether it needs sign-in and which writes it proposes for the Aave pool. --> */}
   </Step>
 
   <Step title="Write the money checks">
-    Open `packages/evm-lend/aomi.toml` and finish it:
+    Open `packages/evm-lend/aomi.toml` and finish it (uncomment `write` and `check`, add a title):
 
     ```toml packages/evm-lend/aomi.toml
     [package]
@@ -111,29 +119,37 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     aomi build test
     ```
 
-    `doctor` runs publish's checks without building. `test` packs each package, checks it exactly as publish will, and runs its tests. A text-only package has nothing to compile, so this takes seconds.
+    `doctor` runs publish's checks without building and prints `ok`. `test` packs each package, checks it exactly as publish will, and runs its fixture cases in the sandbox. A text-only package has nothing to compile and no cases yet, so this takes seconds:
 
     ```text
-    ok
+    evm-lend  0 passed, 0 failed
+    legs  0 pass, 0 fail, 0 host
+    checked only at publish
+      evaluator deployments compared with Aomi's built-in rows
+      …
+    checked only when staged
+      Aomi's built-in rows and evaluators: verify writes, guards.json evaluators and tables, calls no [onchain] write declares
+      …
     ```
-    {/* <!-- verify: doctor and test output for a text-only package on the final CLI. --> */}
+
+    The two lists say what your machine cannot check: those checks need Aomi's built-in rows and run at publish or when the agent stages a call.
   </Step>
 
   <Step title="Get a builder key">
     In [Aomi Build](https://aomi.build), open **Keys** and create a builder key with the `package:publish` and `package:promote` capabilities. It is shown once. Keep it in your shell, never in a file you commit:
 
     ```sh
-    export AOMI_BUILDER_KEY="ab_…"
+    export AOMI_BUILDER_KEY="aomi_key_…"
     aomi build whoami
     ```
 
     ```text
     publisher  alice
     key        package:publish package:promote
-    packages   (none)
-    agents     (none)
+    packages   -
+    agents     -
     ```
-    {/* <!-- verify: key prefix and the `whoami` output with no packages yet (lane N spec §8). --> */}
+    {/* <!-- verify: (stack) whoami against the final manager: a key with no publisher yet (first publish claims it?). --> */}
   </Step>
 
   <Step title="Publish and promote">
@@ -142,11 +158,11 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     ```
 
     ```text
-    package alice/evm-lend  release 1  sha256:…  live 1
+    package alice/evm-lend  release 1  4047899a…  live 1
     ```
 
-    Release 1 is now live. Publish again after a change and you get release 2; `aomi build releases package evm-lend` lists them.
-    {/* <!-- verify: publish output line format. --> */}
+    The third column is the bundle's digest. Release 1 is now live. Publish again after a change and you get release 2; `aomi build releases package evm-lend` lists them.
+    {/* <!-- verify: (stack) publish --promote against the final manager. --> */}
   </Step>
 
   <Step title="Turn it on and chat">
@@ -159,7 +175,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     ```
 
     In the web app, open **Library**, find **Lend on Base** and turn it on. The agent stages an approval and a `supply`, simulates both, and shows a review card titled **Supply USDC**. Nothing moves until you sign.
-    {/* <!-- verify: a fresh package is off by default for non-default agents; `library on` output; review card title. --> */}
+    {/* <!-- verify: (stack) a fresh package is off by default; `library on` output; review card title. --> */}
   </Step>
 </Steps>
 

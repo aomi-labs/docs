@@ -5,6 +5,3 @@
 # Draft content
 drafts/
 *.draft.mdx
-
-# Example package sources (embedded by build/ pages; not pages themselves)
-package-examples/

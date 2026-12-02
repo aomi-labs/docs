@@ -32,4 +32,4 @@ Use the [Mintlify CLI](https://www.mintlify.com/docs/installation) to preview an
 
 Keep old page paths as redirects in `docs.json` when replacing retired API or SDK guidance.
 
-`package-examples/` holds the example projects the Build pages embed (ignored by Mintlify); they move to `aomi-sdk/examples/` once its workspace settles. Read [AGENTS.md](AGENTS.md) for terminology and content boundaries.
+The example projects the Build pages show (`evm-lend`, `solana-stake`, `agent-project`) live in [`aomi-sdk/examples/`](https://github.com/aomi-labs/aomi-sdk/tree/main/examples), where CI builds them and runs their fixtures. The pages copy their code inline (Mintlify cannot embed files from another repository); change a page and its example together. Read [AGENTS.md](AGENTS.md) for terminology and content boundaries.

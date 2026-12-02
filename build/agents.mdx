@@ -11,7 +11,7 @@ aomi build new agent saver          # adds an [[agents]] entry and agents/saver.
 
 ## An agent built on aomi/main
 
-This is the [`agent-project` example](https://github.com/aomi-labs/docs/tree/main/package-examples/agent-project):
+This is the [`agent-project` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/agent-project):
 
 ```toml aomi.toml
 [project]
@@ -50,7 +50,7 @@ You are Saver. You help people earn yield on stablecoins on Base.
 aomi build publish --promote
 aomi chat --agent example/saver "Where should I put 500 USDC?"
 ```
-{/* <!-- verify: publish of an agent extending aomi/main on the local stack (lane G); chat --agent output. --> */}
+{/* <!-- verify: (stack) publish of an agent extending aomi/main (lane G); chat --agent output. --> */}
 
 ## Choosing packages
 
@@ -68,7 +68,7 @@ A person can turn on any other package they may use from the Library; `packages`
 `extends = "aomi/main"` copies the base agent's `packages` and `defaults` at its **live release when you publish**, then applies your `packages`, `defaults` and `exclude`. The agent release stores the number it resolved, so a later change to `aomi/main` does not change your published agent until you publish again.
 
 Pin a release explicitly with `extends = "aomi/main@12"`. `aomi build releases agent main` does not work across publishers; see the base agent's page in the web app for its numbers.
-{/* <!-- verify: how a builder sees aomi/main's release numbers. --> */}
+{/* <!-- verify: (stack) how a builder sees aomi/main's release numbers. --> */}
 
 Only `packages` and `defaults` come from the base. Your agent's `voice`, `chains`, `wallet_rules` and the other fields are your own.
 

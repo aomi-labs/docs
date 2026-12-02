@@ -3,7 +3,7 @@ title: "EVM calls"
 description: "Typed contract calls from your [onchain] entries with onchain!(), chain reads, and staging EVM transactions."
 ---
 
-This page grows the quickstart's text-only `evm-lend` package into a Rust package with one tool, `position`, that reads a wallet's Aave V3 position on Base. The full source is the [`evm-lend` example](https://github.com/aomi-labs/docs/tree/main/package-examples/evm-lend).
+This page grows the quickstart's text-only `evm-lend` package into a Rust package with one tool, `position`, that reads a wallet's Aave V3 position on Base. The full source is the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
 
 ## 1. Start from the [onchain] entry
 
@@ -29,9 +29,9 @@ aomi build tool add position --package evm-lend
 aomi build gen --package evm-lend
 ```
 
-`gen` writes `generated/descriptor.json` (every `[onchain]` contract resolved against its interface) and `generated/onchain.ts`. Run it again whenever `[onchain]` or an ABI changes; `aomi build test` and `publish` refuse a build whose descriptor is not the release's.
+`tool add` makes this a Rust package: it writes `Cargo.toml` (with `aomi-sdk = "8"`) and a `position` stub in `src/lib.rs`. `gen` writes `generated/descriptor.json` (every `[onchain]` contract resolved against its interface) and `generated/onchain.ts`. Commit `descriptor.json`: the build reads it. `aomi build test`, `pack` and `publish` run `gen` again before they build, and publishing refuses a component built from another descriptor than the release's.
 
-Turn on the `evm` feature:
+Turn on the `evm` feature, and `testing` for `cargo test`:
 
 ```toml packages/evm-lend/Cargo.toml
 [dependencies]
@@ -177,11 +177,26 @@ mod tests {
 cargo test                  # native, fast, debuggable
 aomi build test             # the compiled component in the sandbox
 ```
-{/* <!-- verify: both commands pass on the evm-lend example against the final SDK and CLI. --> */}
+
+```text
+evm-lend  3 passed, 0 failed
+pass  position-no-debt
+pass  position-no-wallet
+pass  position-open
+legs  0 pass, 0 fail, 0 host
+…
+```
 
 ## Staging EVM transactions from code
 
-When the built-in staging is not enough (you build calldata from an API quote, or need to pin exact amounts), return a stage outcome. The `[onchain]` checks still apply to every transaction:
+When the built-in staging is not enough (you build calldata from an API quote, or need to pin exact amounts), return a stage outcome. Declare the family first; the host refuses a stage outcome whose family is not in `[capabilities] transactions` (`prepared_not_declared`):
+
+```toml aomi.toml
+[capabilities]
+transactions = ["evm"]
+```
+
+The `[onchain]` checks still apply to every transaction:
 
 ```rust
 let call = pool::supplyCall { asset: usdc, amount, onBehalfOf: user, referralCode: 0 };
@@ -189,7 +204,8 @@ Ok(Outcome::stage(json!({ "action": "supply", "amount": amount.to_string() }))
     .tx(StageTx::evm(json!({
         "chain_id": 8453,
         "to": pool,
-        "data": hex::encode_prefixed(call.abi_encode()),
+        "description": "Supply USDC to Aave",
+        "data": { "raw": hex::encode_prefixed(call.abi_encode()) },
         "value": "0",
     }))))
 ```

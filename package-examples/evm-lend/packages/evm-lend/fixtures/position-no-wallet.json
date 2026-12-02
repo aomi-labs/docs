@@ -1,7 +1,0 @@
-{
-  "tool": "position",
-  "args": {},
-  "expect": {
-    "error": "no_wallet"
-  }
-}
