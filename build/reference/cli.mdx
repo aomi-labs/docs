@@ -46,13 +46,13 @@ Add an `[onchain.<label>]` entry with its interface: `abi/<label>.json` (EVM) or
 
 | Flag | Meaning |
 | --- | --- |
-| `[address]` | An address or program id to look up in Aomi's contract registry. The lookup uses your `aomi login` session (or `--private-key` / `--solana-private-key`). |
-| `--chain <chain>` | Required for a `0x` address: its EVM chain, a word (`base`) or an id (`8453`). A Solana program id takes no `--chain`. |
-| `--file <path>` | Use this ABI or IDL JSON instead of a lookup (no sign-in). Pass an address or `--file`, not both. |
+| `[address]` | An address or program id to look up in Aomi's contract registry. The lookup needs no sign-in. |
+| `--chain <chain>` | Required for a `0x` address: its EVM chain, a word (`base`) or an id (`8453`). A Solana program id needs none (`--chain solana` is accepted). |
+| `--file <path>` | Use this ABI or IDL JSON instead of a lookup. Pass an address or `--file`, not both. |
 | `--address <chain>=<address>` | A deployment (repeatable): `base=0x…`, `solana=Prog…`. |
 | `--package <name>`, `--root <dir>` | Which package. |
 
-Prints `<address>  abi|idl  <label>  <writes found…>  <file>`. The new entry has the address; the writes and money checks the interface suggests are added as comments for you to confirm.
+Prints `<address>  abi|idl  <label>  <writes found…>  <file>`, with every writing function of the interface (an overloaded name by its full signature). The new entry has the address; every write, and a money check for each one it can infer, are added as comments for you to confirm. The list includes admin functions (for Aave's pool `rescueTokens`, `flashLoan`, `configureEModeCategory`, …): uncomment only the ones your package stages.
 
 ### `aomi build tool add <name>`
 
@@ -137,6 +137,6 @@ A refused command prints `error: code: message` and exits 1. Common codes: `insu
 | `aomi library activate` | Activate a private package with a code (stdin or prompt). |
 | `aomi library remove <publisher/name>` | Remove a package you activated. |
 | `aomi library connect\|disconnect <publisher/name> <slot>` | Add or remove your [person secret](/build/secrets#person-secrets) for a slot. |
-| `aomi secrets list\|add <NAME…>\|clear` | [Session secrets](/build/secrets#session-secrets). |
+| `aomi secrets list\|add <NAME…>\|clear` | Session values for model keys and payment settings; they never fill a package slot ([Secrets](/build/secrets#session-secrets-are-not-package-secrets)). |
 | `aomi model-keys list\|set <provider>\|remove <provider>` | Your own [model keys](/build/keys#model-keys). |
 | `aomi chat --agent <publisher/name>` | Chat with one agent. |

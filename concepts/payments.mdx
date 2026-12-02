@@ -7,7 +7,7 @@ Aomi separates revenue from service charges. A builder can earn revenue from
 priced tools and supported transaction outcomes. Aomi charges for managed
 model usage.
 
-{/* <!-- verify: (decision) whether SDK 8 packages can declare tool prices and outcome fees at all (the SDK 7 `<app>.pricing.toml` sidecar has no counterpart in aomi.toml at 2fefce469), and whether hosting is still charged per agent. Rewrite or drop the builder-revenue sections accordingly. --> */}
+{/* <!-- verify: (decision) whether SDK 8 packages can declare tool prices and outcome fees at all (the SDK 7 `<app>.pricing.toml` sidecar has no counterpart in aomi.toml at 2fefce469), and whether hosting is still charged per agent. Rewrite or drop the builder-revenue sections accordingly.  Also (L4, 2 Dec, from product-mono payment.rs): `model_cost = "builder"` runs only on a model key the builder assigns to the agent in Build (Model keys), else the turn is refused (`payment is required`); there is no Aomi-managed model access for builders, so the "Managed model usage" rows and the builder Usage example below have no code path. --> */}
 
 ## How the fee model works
 

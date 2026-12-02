@@ -71,7 +71,7 @@ Without signing in, the CLI uses a guest session. Signing in links your threads,
 ```bash
 aomi library list --search lending --chain base
 aomi library show aomi/aave
-aomi library on alice/evm-lend
+aomi library on aomi/morpho
 aomi library activate                         # a private package's code, from stdin or a prompt
 aomi library connect alice/exchange API_KEY   # your secret for a package slot
 ```
@@ -116,7 +116,7 @@ See the [Build quickstart](/build/quickstart) and the [aomi build reference](/bu
 | `aomi model current \| list \| set <name>` | The model. |
 | `aomi chain current \| list \| set <chain>` | The chain: a word (`base`) or an EVM id (`8453`). |
 | `aomi model-keys list \| set <provider> \| remove <provider>` | Your own model provider keys. |
-| `aomi secrets list \| add <NAME…> \| clear` | Session secrets your tools can use; values from stdin or a prompt. |
+| `aomi secrets list \| add <NAME…> \| clear` | Session values for model keys and payment settings (not package secrets); values from stdin or a prompt. |
 | `aomi config current \| set-backend <url>` | Where the CLI points. |
 | `aomi completion [bash \| zsh]` | Shell completion script. |
 

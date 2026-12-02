@@ -3,7 +3,7 @@ title: "Text-only packages"
 description: "Skills, [onchain] entries, money checks, builtin verifiers and review titles. No Rust."
 ---
 
-A text-only package is a folder with an `aomi.toml`, Markdown skills and, if it touches contracts, their ABIs or IDLs. It adds no tools: the agent uses its built-in ones to read chain state, stage transactions and simulate them. What you add is knowledge (the skills) and rules (the `[onchain]` checks), and the host enforces the rules on every transaction.
+A text-only package is a folder with an `aomi.toml`, Markdown skills and, if it touches contracts, their ABIs or IDLs. It adds no tools: the agent uses its built-in ones to read chain state, stage transactions and simulate them. What you add is knowledge (the skills) and rules (the `[onchain]` checks). Once Aomi verifies the package, the host holds every transaction to the rules.
 
 ```text
 packages/evm-lend/
@@ -52,7 +52,7 @@ Each `[onchain.<label>]` section is one contract (EVM) or program (Solana) the p
 `aomi build onchain add` writes both the file and the section:
 
 ```sh
-# Look an EVM address up in Aomi's contract registry (signed in; --chain is a word or an EVM id)
+# Look an EVM address up in Aomi's contract registry (no sign-in; --chain is a word or an EVM id)
 aomi build onchain add pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 --chain base
 # A Solana program id needs no --chain
 aomi build onchain add staking MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD
@@ -60,7 +60,7 @@ aomi build onchain add staking MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD
 aomi build onchain add pool --file pool.abi.json --address base=0xA238… --address ethereum=0x8787…
 ```
 
-Run it in the package's folder, or pass `--package <name>` (and `--root <dir>` outside the project). It writes the address and proposes, as comments, the writes and money checks it can infer from the interface: uncomment the ones you confirm.
+Run it in the package's folder, or pass `--package <name>` (and `--root <dir>` outside the project). It writes the address and proposes, as comments, every writing function of the interface and the money checks it can infer: uncomment only the ones you confirm. The proposal includes admin functions, and a name the interface overloads (Aave's `supply`, `withdraw`) appears by its full signature, which is also how you write it in `write`, `check` and `title`.
 
 | Field | Meaning |
 | --- | --- |
@@ -76,7 +76,7 @@ An entry that is only an address, such as a token another entry names in `approv
 
 ## Money checks
 
-`check` says, per write, what an argument (EVM) or account (Solana) must be. The host refuses any staged call that breaks one, whatever the model or a tool produced.
+`check` says, per write, what an argument (EVM) or account (Solana) must be. Once Aomi has verified the package's release, the host blocks any staged call that breaks one, whatever the model or a tool produced. An unverified release's checks do not count yet: its calls are covered only by verified packages that are on in the chat (see [Publishing](/build/publishing#who-gets-a-release)).
 
 ```toml
 [onchain.pool.check]

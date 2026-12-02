@@ -183,7 +183,7 @@ The hosted environment your agents and packages run in: it runs package componen
 
 ### secret
 
-A value a package's tools need, usually an API key, declared as a `[[secrets]]` slot. Builder secrets are set once by the builder; person secrets by each person; session secrets live in memory for one session. See [Secrets](/build/secrets).
+A value a package's tools need, usually an API key, declared as a `[[secrets]]` slot. Builder secrets are set once by the builder; person secrets by each person. Session secrets (`aomi secrets`) are a separate in-memory store for model keys and payment settings and never fill a slot. See [Secrets](/build/secrets).
 
 ### signing mode
 

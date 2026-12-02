@@ -129,7 +129,7 @@ Make, check and publish packages and agents. See [aomi build reference](/build/r
 | `model current \| list \| set <name>` | Pick the model. |
 | `chain current \| list \| set <chain>` | Pick the chain. |
 | `model-keys list \| set <provider> \| remove <provider>` | Your own model provider keys. |
-| `secrets list \| add <NAME…> \| clear` | Session secrets your tools can use. Values come from stdin (one line per name) or a hidden prompt. |
+| `secrets list \| add <NAME…> \| clear` | Session values for model keys and payment settings; they never fill a package's secret slot. Values come from stdin (one line per name) or a hidden prompt. |
 | `config current \| set-backend <url>` | Where the CLI points. |
 | `completion [bash\|zsh]` | Shell completion script. |
 

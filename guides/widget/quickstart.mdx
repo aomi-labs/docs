@@ -28,7 +28,7 @@ default when you omit the prop. To embed your own agent, pass its id, for exampl
 `agent="alice/saver"`, and list your site's origin in the agent's
 [`allowed_origins`](/build/agents#all-fields); the browser's requests are refused
 with `origin_not_allowed` otherwise. See [Agents](/build/agents) to build one.
-{/* <!-- verify: (stack) whether aomi/main admits every third-party origin, or embedders need their own agent (aomi/main's [[agents]] entry sets no allowed_origins; empty means none). --> */}
+{/* <!-- verify: (decision) release blocker B1 (STATUS-G, 2 Dec): on the integrate stack `agent="aomi/main"` from a third-party origin gets `403 origin_not_allowed` (allowed_origins is exact-match, aomi/main lists none) and the widget shows no error. Either aomi/main admits any origin, or this page and every snippet must embed your own agent. --> */}
 
 The widget uses `https://aomi.chat` by default. Guest chat starts without
 loading Para or Privy. Users can connect a browser wallet when they need to sign.

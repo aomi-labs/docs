@@ -17,7 +17,7 @@ aomi build publish --package evm-lend --agent saver
 For each package, `publish` builds it for `wasm32-wasip2` (unless it is text-only), packs it, checks it with the same rules as the server, uploads it, and prints:
 
 ```text
-package alice/evm-lend  release 3  4f1c…  live 2
+package alice/evm-lend  release 3  sha256:4f1c…  live 2
 agent alice/saver  release 1  sha256:9a0e…  live -
 ```
 
@@ -28,8 +28,7 @@ These pointers moved before the failure:
   package alice/evm-lend  live 3 (was 2)  undo: aomi build promote package evm-lend 2
 ```
 
-`aomi build promote` prints the same `live 3 (was 2)` line.
-{/* <!-- verify: (stack) publish and promote against the final manager. --> */}
+`aomi build promote` prints the same line: `package alice/evm-lend  live 3 (was 2)`, or `live 1 (was -)` for a first promote.
 
 Packages publish before agents, so an agent can list a package published in the same run. A package that fails is reported after the rest publish; `--json` prints `{failed: [{kind, name, phase, message}]}`.
 
@@ -55,8 +54,9 @@ In [Aomi Build](https://aomi.build), each package and agent page shows its relea
 
 - A live package release reaches every agent that lists the package, at once. An agent that lists `alice/evm-lend` gets release 3 the moment you promote it.
 - An agent release pins its `extends` base to the number it resolved at publish (see [Agents](/build/agents#extends)).
-- A package is **listed** in the public Library only after Aomi verifies it. Until then it is reachable by id and by [activation code](/build/keys#activation-codes).
-{/* <!-- verify: (stack) listing/verification flow wording (verified, listed flags in /api/publishers/me). --> */}
+- A new package is **unlisted** until Aomi reviews it. Unlisted, nobody can find or turn it on by id, you included (`aomi library on` says `No package alice/evm-lend`); people reach it only with an [activation code](/build/keys#activation-codes).
+- Aomi lists it in the public Library and marks the reviewed release **verified**. Only a verified release's `[onchain]` checks and builtin verifiers count in the safety review; before that, a call your package stages is covered only if a verified package on in the chat (Aomi's Aave package, for the quickstart's pool) vouches for it, else the review says "No verified package on in this chat vouches for this guard" and shows limited coverage.
+- `aomi build whoami --json` shows `listed` and `verified` for each of your packages; **Packages** in Aomi Build shows the same.
 
 ## Publish from CI
 

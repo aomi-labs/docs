@@ -50,7 +50,10 @@ You are Saver. You help people earn yield on stablecoins on Base.
 aomi build publish --promote
 aomi chat --agent example/saver "Where should I put 500 USDC?"
 ```
-{/* <!-- verify: (stack) publish of an agent extending aomi/main (lane G); chat --agent output. --> */}
+
+`publish` prints one line per release, packages first, then `agent example/saver  release 1  sha256:3c05…  live 1`; the stored release records `extends = "aomi/main@<n>"`, the number it resolved. `aomi chat --agent` prints the tool steps and the answer.
+
+`model_cost = "builder"` means your model key pays for every chat. Add a provider key in [Aomi Build](https://aomi.build) under **Model keys** and assign it to the agent's models first; without one, every chat with the agent is refused (the CLI prints `error: payment is required`). `aomi build new agent` writes `model_cost = "builder"`, so set it to `"person"` while you try an agent and have no model key assigned.
 
 ## Choosing packages
 
@@ -67,8 +70,7 @@ A person can turn on any other package they may use from the Library; `packages`
 
 `extends = "aomi/main"` copies the base agent's `packages` and `defaults` at its **live release when you publish**, then applies your `packages`, `defaults` and `exclude`. The agent release stores the number it resolved, so a later change to `aomi/main` does not change your published agent until you publish again.
 
-Pin a release explicitly with `extends = "aomi/main@12"`. `aomi build releases agent main` does not work across publishers; see the base agent's page in the web app for its numbers.
-{/* <!-- verify: (stack) how a builder sees aomi/main's release numbers. --> */}
+Pin a release explicitly with `extends = "aomi/main@12"`. Aomi does not publish a list of `aomi/main`'s release numbers yet (`aomi build releases` reads only your own agents), so the number you can rely on is the one your own release resolved: leave `extends = "aomi/main"` unpinned to follow the live release at each publish.
 
 Only `packages` and `defaults` come from the base. Your agent's `voice`, `chains`, `wallet_rules` and the other fields are your own.
 

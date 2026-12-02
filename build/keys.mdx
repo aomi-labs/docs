@@ -14,7 +14,7 @@ A **key** authenticates a caller to Aomi or to a model provider. A **secret** is
 
 ## Builder keys
 
-Create builder keys in [Aomi Build](https://aomi.build) under **Keys**. A key starts with `aomi_key_` and is shown once. Each key belongs to your publisher and holds a set of capabilities:
+Create builder keys in [Aomi Build](https://aomi.build) under **Keys**: name the key, pick what it **Allows** and click **New builder key**. A key starts with `aomi_key_` and is shown once. **Publish and promote** gives the first five capabilities below; **Observe agents** gives only `publisher:observe`. The **Can do** column lists each key's capabilities by these names. Each key belongs to your publisher:
 
 | Capability | Allows |
 | --- | --- |
@@ -25,7 +25,7 @@ Create builder keys in [Aomi Build](https://aomi.build) under **Keys**. A key st
 | `package:secrets` | Set and clear builder secrets |
 | `publisher:observe` | Read your publisher's health, logs, usage, transactions and statements (a key with it names its publisher) |
 
-Give each key only what it needs: a CI key for publishing usually holds the four publish and promote capabilities and nothing else.
+Aomi Build makes keys with one of the two sets above; you cannot pick single capabilities there. Use a separate key per machine or CI job so you can revoke one alone.
 
 The CLI reads the key from `AOMI_BUILDER_KEY`, or from a file with `--key-file`. Check what a key may do:
 
@@ -41,8 +41,7 @@ agents     alice/saver (live 2)
 ```
 
 `aomi build whoami` is your Build identity. `aomi whoami` is your Chat sign-in, a different thing.
-An empty list prints `-`.
-{/* <!-- verify: (stack) whoami against the final manager; capability labels on the Build Keys page. --> */}
+An empty list prints `-`. `--json` adds `listed` and `verified` per package. Your publisher is named after your GitHub login; Aomi creates it when you first sign in to Build or a key first calls.
 
 A command the key may not run fails with `insufficient_scope`.
 
@@ -88,5 +87,4 @@ audience = "partner"
 user_token_key = "<base64url of your 32-byte Ed25519 public key>"
 ```
 
-See [Authentication](/integrate/authentication) for the token format and how the widget and client pass it.
-{/* <!-- verify: (stack) user token claims and header; link target section. --> */}
+Your backend signs, per user, a JWT with `EdDSA` and the claims `iss` (your publisher), `aud` (the agent id, `alice/desk`), `sub` (your user's id), `exp` and `jti`, and the client sends it as the `Aomi-Agent-Token` header. See [Authentication](/integrate/authentication#partner-agents).

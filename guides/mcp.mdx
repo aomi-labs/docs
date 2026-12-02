@@ -147,8 +147,7 @@ Use a broad-to-narrow workflow:
 4. Describe the exact tool to obtain its live schema.
 5. Use `aomi_call_tool` for one operation or `aomi_run` for a dependent multi-step flow.
 
-Calls run as `aomi/main` unless you name an agent. To connect to one agent only, use its own endpoint, `https://aomi.chat/v1/agents/{agent}/mcp`, with the agent id as one encoded path segment (`alice%2Fsaver`). The authenticated resource's live `tools/list` response is the final authority if the inventory changes.
-{/* <!-- verify: (stack) whether a per-agent MCP host exists on mcp.aomi.dev (api-server serves /v1/agents/:agent/mcp; the edge mapping decides). --> */}
+Calls run as `aomi/main` unless you name an agent. To connect to one agent only, use its own endpoint, `https://aomi.chat/v1/agents/{agent}/mcp`, with the agent id as one encoded path segment (`alice%2Fsaver`). That endpoint is on the API host only: `mcp.aomi.dev` serves the gateway at `/` and Pipeline at `/pipeline`, and has no per-agent path. The authenticated resource's live `tools/list` response is the final authority if the inventory changes.
 
 ## OAuth and wallet authority
 

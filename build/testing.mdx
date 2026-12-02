@@ -36,7 +36,7 @@ checked only when staged
   Aomi's built-in rows and evaluators: verify writes, guards.json evaluators and tables, calls no [onchain] write declares
   approval token standards from the host catalogue and other verified packages; approvals of any catalogue ERC-20 (approval_spender = true)
   Solana token-account owners (token_owner checks)
-  signature requests (domains and primary types)
+  signature chain scope, signer and continuation
   the full assessment: approval exposure, nested calls, simulation
 ```
 
@@ -136,12 +136,11 @@ Write the first fixture of a tool by hand from a real reply: run the request wit
 
 ## Try it in a chat
 
-After `aomi build test` passes, publish **without** `--promote` and try the new release before anyone else gets it:
+Chat always uses a package's **live** release; there is no way yet to chat with a release you have not promoted. `aomi build publish` without `--promote` uploads release N and leaves `live` where it was, which is useful for checking that publish accepts it:
 
 ```sh
 aomi build publish                       # makes release N, live stays where it was
 aomi build releases package evm-lend
 ```
 
-Then promote it when you are happy. See [Publishing](/build/publishing).
-{/* <!-- verify: (stack) how a builder tries an unpromoted release in chat (pin by number? staging Build?). --> */}
+To try it in a chat, promote it, then roll back with `aomi build promote package evm-lend <previous>` if something is wrong. A new package is unlisted until Aomi reviews it, so while it is new only people with an activation code get it. See [Publishing](/build/publishing).

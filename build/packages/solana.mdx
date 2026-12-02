@@ -11,18 +11,17 @@ A Solana package works like an EVM one: an `[onchain]` entry per program, with i
 aomi build onchain add staking MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD --package solana-stake
 ```
 
-An address without `0x` is looked up as a Solana program, so it takes no `--chain`. This writes `idl/staking.json` and an `[onchain.staking]` entry with the address, and proposes the writes and account checks it found as comments. If the registry does not have the program, pass the IDL yourself (no sign-in needed):
+An address without `0x` is looked up as a Solana program, so it needs no `--chain` (`--chain solana` is accepted too) and no sign-in. This writes `idl/staking.json` and an `[onchain.staking]` entry with the address, and proposes the writes and account checks it found as comments. If the registry does not have the program, pass the IDL yourself:
 
 ```sh
 aomi build onchain add staking --file idl.json --address solana=MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD --package solana-stake
 ```
 
 ```text
-MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD  idl  staking  deposit  liquid_unstake  order_unstake  claim  idl/staking.json
+MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD  idl  staking  initialize  change_authority  add_validator  …  deposit  …  liquid_unstake  …  order_unstake  claim  …  idl/staking.json
 ```
 
-Review the proposal: it is a starting point, not a check you have confirmed. Below, `deposit`'s `mint_to` check is tightened from `"$wallet"` to `{ token_owner = "$wallet" }`, because `mint_to` is a token account.
-{/* <!-- verify: (stack) the registry lookup for a Solana program id on the final stack. --> */}
+Review the proposal: it is a starting point, not a check you have confirmed. It lists every instruction of the program, admin ones (`initialize`, `pause`, `config_marinade`, …) included; keep only the two the package stages. Below, `deposit`'s `mint_to` check is tightened from `"$wallet"` to `{ token_owner = "$wallet" }`, because `mint_to` is a token account.
 
 The IDL is what lets the agent stage instructions by name: it resolves fixed accounts and program-derived addresses, so the model passes only the accounts that vary.
 
