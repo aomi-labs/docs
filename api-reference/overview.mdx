@@ -12,16 +12,16 @@ Three versioned resources share this host and its bearer-token conventions:
 | --- | --- | --- |
 | [`/v1/agent`](/api-reference/agent) | Conversation state | Stateful turns, progress events, actions, and sessions |
 | [`/v1/pipeline`](/api-reference/pipeline) | Nothing — stateless | Catalog discovery and the build → simulate → commit lifecycle |
-| `/v1/account` | Account configuration | Credits, statements, App installation, and write-only App credentials |
+| `/v1/account` | Account configuration | Library packages (on/off, activation codes), write-only person secrets, wallets and transaction safety |
 
 The separate [Task API](/api-reference/task) lives at `https://api.aomi.dev`. It uses x402 payments and does not require a bearer token. The authentication and request conventions below apply to the `aomi.chat` resources only.
 
 The Agent, Account, and Pipeline endpoints in this tab have an interactive playground. The TypeScript [Client SDK](/integrate/client-sdk) wraps those resources with typed transports, automatic authentication, and schema validation — prefer it when your application is TypeScript.
 
 <Info>
-  This reference schema was generated from backend source revision `f217b970`
-  on 2026-09-22, then given the public production and staging server overlay.
-  Newly released routes, including Account App and credential management, can
+  This reference schema is the backend's committed OpenAPI document (product-mono
+  `aomi/bin/api-server/openapi.json`), given the public production and staging
+  server overlay. Newly released routes, including account package management, can
   appear here before every deployed environment serves the same OpenAPI
   revision.
 </Info>

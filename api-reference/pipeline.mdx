@@ -10,7 +10,7 @@ For a paid, asynchronous Arc intent that returns an unsigned bundle, use the sep
 
 ## Discover, don't hard-code
 
-Begin at a live catalog collection such as `/v1/pipeline/apps` or `/v1/pipeline/skills` and follow returned links instead of constructing an independent catalog. Operation descriptors include the current JSON Schema — validate arguments against the live schema before invoking or building any operation. Catalog contents vary by environment.
+Begin at a live catalog collection such as `/v1/pipeline/packages` or `/v1/pipeline/operations` and follow returned links instead of constructing an independent catalog. Every call runs as an agent (`aomi/main` unless you name one); the catalog lists what is on for it. Operation descriptors include the current JSON Schema — validate arguments against the live schema before invoking or building any operation. Catalog contents vary by environment.
 
 ## Read operations
 
@@ -48,7 +48,7 @@ Successful EVM and SVM commit responses use `status: "committed"`. EVM returns `
 Commit requires an idempotency key. Reuse the same key only when retrying the same Build.
 
 <Note>
-  Staging guest sessions can read the catalog, including operation descriptors and skill instructions, but Pipeline execution requires a grant with `pipeline:execute`.
+  Staging guest sessions can read the catalog, including operation descriptors and package skills, but Pipeline execution requires a grant with `pipeline:execute`.
 </Note>
 
 <Warning>

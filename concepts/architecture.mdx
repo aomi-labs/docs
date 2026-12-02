@@ -1,23 +1,23 @@
 ---
 title: "Architecture"
-description: "See how the hosted runtime loads Apps, restores threads, schedules tools and models, and simulates transactions on warm chain forks."
+description: "See how the hosted runtime runs agents and packages, restores threads, schedules tools and models, and simulates transactions on warm chain forks."
 ---
 
-Aomi runs Apps for users across the widget, headless library, Telegram, and CLI. You ship an App with your tools and a prompt. The hosted runtime supplies the model loop, thread state, simulation forks, signing flow, scheduling, and billing. This page explains which parts the runtime manages for you.
+Aomi runs agents for people across the web app, widget, headless library, Telegram, MCP and CLI. You publish packages (skills, `[onchain]` rules and tools) and agents (a voice and a package selection). The hosted runtime supplies the model loop, thread state, simulation forks, signing flow, scheduling, and billing. This page explains which parts the runtime manages for you.
 
 ## Runtime structure
 
 A traditional deployment gives each bot its own server. Aomi represents agents as data and executes them in a shared runtime.
 
-Each user and App conversation enters through the same chat endpoint. Aomi does not create a container, server instance, or dedicated bot process for each App or user.
+Each conversation, whatever its agent, enters through the same chat endpoint. Aomi does not create a container, server instance, or dedicated bot process for each agent or person.
 
 The runtime combines three pieces of data for each request:
 
-- **Your App.** The tools and preamble you shipped are shared by each thread that selects the App.
+- **Your agent and packages.** The live releases you published are shared by each thread that runs the agent or turns the package on.
 - **The thread.** The database stores the conversation history and working state.
 - **The user's context.** Each request carries wallet state, signing policy, and account identity.
 
-Because agents are data, adding your App adds no infrastructure. The runtime that already serves every other App starts serving yours the moment it loads.
+Because agents and packages are data, publishing adds no infrastructure. The runtime that already serves every other agent starts serving yours the moment you promote a release.
 
 ## Runtime diagram
 
@@ -38,9 +38,9 @@ The left side shows the transaction pipeline from intent through signature. The 
 
 Stateless dispatch means no request depends on which server it lands on. That matters because it is what lets a conversation survive a restart, a deploy, or a move between hosts without the user noticing.
 
-Each chat request carries a thread id in a header. The server uses that id to find the selected App, rebuild the user's authorization snapshot, and resolve payment before the turn runs. The request does not assume the server has seen the thread before.
+Each chat request carries a thread id in a header. The server uses that id to find the thread's agent, rebuild the user's authorization snapshot, and resolve payment before the turn runs. The request does not assume the server has seen the thread before.
 
-If the thread is already in memory, the turn starts immediately. Otherwise, the runtime reconstructs the thread from the database. It loads the stored messages, rebinds the App, and resumes the conversation. The state-polling path uses the same recovery process, so an open chat window can survive a host change.
+If the thread is already in memory, the turn starts immediately. Otherwise, the runtime reconstructs the thread from the database. It loads the stored messages, rebinds the agent and its packages, and resumes the conversation. The state-polling path uses the same recovery process, so an open chat window can survive a host change.
 
 This design does not require session affinity. A thread is not tied to a machine, so a machine failure does not delete the conversation. A response that is still generating when a process stops is not replayed. The thread remains available, but that response does not.
 
@@ -63,14 +63,14 @@ now and start a fresh thread with that context when its trigger is ready.
 
 ## Tool scheduler and LLM interface
 
-A tool is a function the model can call. With many Apps loaded in one process, the runtime needs to keep their tools from colliding and show each thread only the tools its App declared. That is the tool scheduler's job.
+A tool is a function the model can call. With many packages loaded in one process, the runtime needs to keep their tools from colliding and show each thread only the tools of the packages on in it. That is the tool scheduler's job.
 
-The scheduler is a process-wide registry. Each tool belongs to either an App namespace or a shared host namespace such as the EVM primitives. This prevents conflicts when two Apps define tools with the same name. When a thread starts, the scheduler exposes only the namespaces declared by its App. Per-tool pricing and hooks attach to the same registry entries.
+The scheduler is a process-wide registry. Each tool belongs to either a package (its name prefixed with the package's) or a shared host namespace such as the EVM primitives. This prevents conflicts when two packages define tools with the same name. When a thread starts, the scheduler exposes only the packages on for its agent and person. Per-tool pricing and hooks attach to the same registry entries.
 
-The LLM interface supports Anthropic, OpenAI, and OpenRouter through one interface. A thread can select a model without changing the App architecture.
+The LLM interface supports Anthropic, OpenAI, and OpenRouter through one interface. A thread can select a model without changing the agent.
 
 - **Per-thread model switching.** A thread can change its model between turns through the API; the selection persists with the thread and survives reconstruction.
-- **Bring your own key (BYOK).** A user can register an Anthropic, OpenAI, or OpenRouter API key. The key lives in a secret vault associated with that user. Model clients that contain keys are never shared between users. Turns that use a user's key bypass platform metering for model usage.
+- **Model keys.** A person or a builder can register their own Anthropic, OpenAI, or OpenRouter API key. The key lives in a secret vault associated with that user. Model clients that contain keys are never shared between users. Turns that use a user's key bypass platform metering for model usage.
 
 ## Forks infrastructure
 
@@ -82,19 +82,19 @@ Every transaction is simulated against recent chain state, and the user can revi
 
 ## What you don't build
 
-An App contains a plugin, which is a compiled Rust library built against the public SDK. The runtime loads the plugin dynamically, checks its SDK version, and registers its tools. It can replace a plugin without restarting the server. Existing threads keep the version they started with, while new threads receive the update. The runtime removes idle App instances from memory and reloads them when needed.
+A Rust package is a WebAssembly component built against the public SDK. The runtime runs it in a sandbox with limits on time, memory, requests and chain reads, checks its world version, and registers its tools. Promoting a new release takes effect without restarting the server. The runtime evicts idle components from memory and reloads them when needed.
 
 Everything else on this page is the part you inherit rather than build:
 
 - The HTTP surface, streaming, and thread dispatch
 - Thread persistence, reconstruction, and memory
-- The model loop, provider integrations, and BYOK handling
+- The model loop, provider integrations, and model keys
 - Tool registration, namespacing, and per-tool pricing
 - Warm chain forks and transaction simulation
 - The signing flow and per-wallet policy enforcement
 - Multi-threading, asynchronous tasks, and metering
 
-You ship tools and a prompt. The runtime does the rest.
+You publish packages and agents. The runtime does the rest.
 
 <CardGroup cols={3}>
   <Card title="Transaction pipeline" icon="route" href="/concepts/transaction-pipeline">

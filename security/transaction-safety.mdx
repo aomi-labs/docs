@@ -1,10 +1,10 @@
 ---
 title: "Transaction safety"
-description: "See how App policy, protocol skills, and simulation constrain a transaction before it reaches your wallet."
+description: "See how package rules, agent policy, and simulation constrain a transaction before it reaches your wallet."
 ---
 
 Transaction safety answers a narrow question: **does the transaction Aomi built
-stay inside the App's rules, and what happens when Aomi rehearses it?**
+stay inside the package's and agent's rules, and what happens when Aomi rehearses it?**
 
 The checks begin before a transaction is staged. They continue through
 simulation and commit. Signing remains a separate decision made by your wallet.
@@ -14,7 +14,7 @@ Read [Permission model](/security/permission-model) for that authority boundary.
 
 ```mermaid
 flowchart LR
-    A["Build a transaction"] --> B["Apply App and skill guards"]
+    A["Build a transaction"] --> B["Apply package guards"]
     B -->|"allowed"| C["Stage the exact payload"]
     B -->|"blocked"| X["Hard stop"]
     C --> D["Simulate staged IDs"]
@@ -36,17 +36,17 @@ This lifecycle contains two kinds of protection:
 
 ## 1. Constrain what can be staged
 
-An App can define the outer boundary for every transaction built in that App.
+A package defines the outer boundary for every transaction staged on its contracts: its `[onchain]` entries list the contracts, the writes the agent may stage, approval spenders and money checks.
 An active protocol skill can narrow that boundary further for the workflow it
 adds.
 
 | Safety layer | When it applies | What it does |
 | --- | --- | --- |
-| App guard | Throughout an App thread when configured | Defines the App's allowed chains, contracts, programs, and call shapes |
+| Package guard | Every transaction on a package's `[onchain]` contracts | Defines the allowed chains, contracts, programs, writes and money checks |
 | Protocol skill guard | While that runtime skill is active | Adds protocol-specific restrictions and result checks |
 | Wallet policy | At the signing handoff | Decides who, if anyone, may sign |
 
-App and skill guards compose restrictively. Every applicable guard must accept
+Package and builtin guards compose restrictively. Every applicable guard must accept
 the transaction. One guard cannot override another guard's rejection, and no
 guard can expand the wallet's signing authority.
 
@@ -65,11 +65,11 @@ On Solana, a guard can restrict:
 - every program invoked by an instruction; and
 - the instruction discriminator.
 
-If a Solana App requires program or discriminator checks, Aomi must be able to
+If a Solana package requires program or discriminator checks, Aomi must be able to
 inspect the instructions. An opaque venue transaction cannot bypass that rule;
 the guarded path rejects it and requires inspectable instructions instead.
 
-An App can also declare a per-call USD cap. The cap applies only when the tool
+A package can also declare a per-call USD cap. The cap applies only when the tool
 supplies the staged call's `usd_amount`. Builders must include that value for
 the guard to compare it. A per-call cap is not a daily or account-wide budget.
 
@@ -158,7 +158,7 @@ decides whether anyone may sign it.
 | Finding | Outcome |
 | --- | --- |
 | Contract, selector, spender, program, discriminator, chain, or cluster is outside an active guard | Hard block before staging |
-| An App's guard configuration cannot be resolved | The App does not load with an unknown safety boundary |
+| A package's `[onchain]` rules cannot be resolved | The release is refused at publish; nothing runs with an unknown safety boundary |
 | An activated protocol skill's guard configuration cannot be resolved | The skill does not activate |
 | A constrained Solana transaction cannot be inspected | Hard block on that staging path |
 | Simulation reverts or reports an execution error | Failed rehearsal; the agent stops or rebuilds |
@@ -177,7 +177,7 @@ does not prove that:
 - a user-controlled RPC reports honest state; or
 - the transaction is authorized to sign.
 
-That is why Aomi combines simulation with static App constraints,
+That is why Aomi combines simulation with static package constraints,
 protocol-aware skill checks, payload preservation, and a separate wallet
 permission boundary.
 

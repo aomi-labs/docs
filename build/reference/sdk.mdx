@@ -1,0 +1,75 @@
+---
+title: "SDK reference"
+description: "aomi-sdk 8 at a glance: the Tool trait, package!, Outcome, Ctx, http, secrets, chain, simulation, svm, testing and features."
+---
+
+`aomi-sdk` is the Rust guest SDK for packages: a package crate compiles to a WebAssembly component for the `aomi:package@1.0.0` world and the host calls its tools. Full API docs are on [docs.rs/aomi-sdk](https://docs.rs/aomi-sdk). This page is the map.
+{/* <!-- verify: (release) the docs.rs link shows 8.0.0 once it is published. --> */}
+
+```toml
+[dependencies]
+aomi-sdk = { version = "8", features = ["evm"] }   # or "svm", or none
+```
+
+## Items
+
+| Item | Kind | Purpose |
+| --- | --- | --- |
+| `Tool` | trait | One tool: `NAME`, `DESCRIPTION`, `AUDIENCE` (default `ToolAudience::Model`), `CONTINUATION` (default `false`), `type Args`, `async fn run(args, &Ctx) -> Result<Outcome>`. |
+| `package!(A, B, …)` | macro | Exports the listed tools as the package. Once per crate. With no tools, the package is text-only. |
+| `onchain!()` | macro (feature `evm`) | One module per `[onchain.<label>]`: `ADDRESS`, and on EVM a call type per write and read. Reads `generated/descriptor.json`. |
+| `Outcome` | struct | What a tool returns. See below. |
+| `Ctx` | struct | The call: `call_id`, `thread_id`, `account_id`, `agent_id`, `wallets`, `chains`, `public`. `ctx.wallet(Family)`, `ctx.continuation::<T>()`. |
+| `Continuation<T>` | struct | What a `then` tool receives: `commit_id`, `state: T`, `signature`, `tx_hash`, `commit_state`, `source_tx_id`. |
+| `StageTx` | struct | One staged transaction: `StageTx::evm(args)`, `svm_ix(args)`, `svm_tx(args)`, `.evidence(record)`. |
+| `SignRequest` | enum | `typed_data(value, description)`, `personal(message, description, Erc191Domain)`, `svm_message(bytes, description, SvmMessageDomain)`. |
+| `Image` | struct | `Image::png(bytes)`, `Image::jpeg(bytes)`, `.caption(text)`. |
+| `Family`, `Chain`, `Wallet`, `WalletKind` | types | Chain families (`Evm`, `Svm`), a wallet's address, active chain and kind. |
+| `ToolAudience` | enum | `Model` or `Direct`: who may call a tool. |
+| `Error`, `err(code, message)`, `Result<T>` | | A package error: `code` is `[a-z0-9_]`, at most 64 bytes. |
+| `WORLD` | const | The package world version this SDK implements (`1`); matches `world = 1` in `aomi.toml`. |
+
+## Outcome
+
+| Method | Does |
+| --- | --- |
+| `Outcome::data(value)` | JSON for the model (or, for a direct tool, the channel). |
+| `.image(Image)` | Attach an image to a data outcome; two at most. |
+| `Outcome::stage(summary)` | Transactions for the person to review; add each with `.tx(StageTx)`. |
+| `Outcome::sign(summary, SignRequest)` | One signature request. `.then(…)` is required. |
+| `.then(tool, note, &state)` | The `CONTINUATION` tool to call after the last staged transaction added (call it after that `.tx`) or after the signature; a sign outcome's state is at most 16 KiB. |
+| `.failure_rule(any_of, classification, advice)` | How the agent should explain a failure whose error contains one of `any_of`. |
+| `.expires_at(unix_secs)` | When a sign request lapses; the host caps it at 30 minutes after the outcome. |
+
+## Modules
+
+| Module | Contents |
+| --- | --- |
+| `http` | `get`, `post`, `put`, `patch`, `delete` → `RequestBuilder` (`query`, `header`, `json`, `body`, `send`) → `Response` (`status`, `headers`, `bytes`, `text`, `json`, `record`). Hosts must be in `[network] hosts`. |
+| `secrets` | `has(slot)`, `hmac_sha256(slot, message)`, `reveal(slot)` (only with `reveal = true`). |
+| `chain` | `evm(chain_id)` → `read`, `call`, `balance`, `code`, `nonce`, `block_number`, `receipt`, `transaction`, `at(View)`, `provider()` (feature `evm`). `svm(network)` → `read`, `account`, `balance`, `token_accounts`, `signatures`, `transaction`. `View::{Latest, Block(n), Staged(ids)}`. |
+| `simulation` | `run(&Request)` → `Report`: EVM calls on a fork with status, return data, gas and logs. `Request::new(chain_id, from)`, `Call::new(to, data).value(wei)`. |
+| `svm` (feature `svm`) | `Pubkey`, `Transaction::from_base64` / `decode` / `is_unsigned`, `Message` (`fee_payer`, `instructions`, `resolve`), `Table`, `Instruction`, `AccountMeta`. |
+| `log` | `emit(Level, message)`: operator logs, 64 lines of 1 KiB per call. |
+| `testing` | `ctx()`, `reply(status, headers, body)`, `ready(future)`, `chain::{evm, svm, done}` queued reads; with feature `testing`, `run_fixture!(path)`, `run_fixtures!(dir)` and `Case` (load a fixture, change it, run it). |
+| `fixture` (feature `fixture`) | The fixture format types: `Fixture`, `Expect`, `Exchange`, `EvmRead`, `SvmRead`, `Simulation`. |
+| `alloy` (feature `evm`) | Re-exports `primitives`, `provider`, `rpc`, `sol_types` at the SDK's pins. |
+
+`schemars` and `serde_json` are re-exported.
+
+## Features
+
+| Feature | Adds |
+| --- | --- |
+| `evm` | `onchain!()`, `chain::evm(…).provider()`, `aomi_sdk::alloy` |
+| `svm` | `aomi_sdk::svm` |
+| `fixture` | `aomi_sdk::fixture` |
+| `testing` | `fixture` plus the native mock host and `run_fixture!` / `run_fixtures!`. Use as a dev-dependency. |
+
+## Limits a tool runs under
+
+Set per package in `[limits]` within the host's caps: `timeout_s`, `memory_mib`, `http_requests`, `chain_reads`. Exceeding one ends the call with a host refusal.
+
+## aomi-openapi
+
+The OpenAPI code generator is its own crate and binary, `aomi-openapi`. See [OpenAPI-backed tools](/build/packages/openapi).

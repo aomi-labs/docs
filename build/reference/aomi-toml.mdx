@@ -1,0 +1,119 @@
+---
+title: "aomi.toml reference"
+description: "Every section and field of a package's aomi.toml and the project's root aomi.toml."
+---
+
+There are two kinds of `aomi.toml`:
+
+- The **root** file of a project: `[project]`, `[[packages]]` and `[[agents]]`.
+- A **package** file in each package folder: `[package]` and the sections below it.
+
+`aomi build init` writes `aomi.schema.json` at the project root; editors with Taplo use it through the `#:schema` line at the top of each package file. The package-file fields below are that schema's ([`aomi-spec/aomi.schema.json`](https://github.com/aomi-labs/aomi-sdk/blob/main/spec/aomi.schema.json)); the root-file fields are `aomi-spec`'s root manifest, which refuses unknown keys.
+
+## Root file
+
+```toml
+[project]
+publisher = "alice"
+
+[[packages]]
+path = "packages/evm-lend"
+
+[[agents]]
+name = "saver"
+display_name = "Saver"
+voice = "agents/saver.md"
+chains = ["base"]
+extends = "aomi/main"
+packages = ["alice/evm-lend"]
+model_cost = "builder"
+audience = "public"
+```
+
+| Section | Field | Meaning |
+| --- | --- | --- |
+| `[project]` | `publisher` | Your publisher slug, `[a-z0-9-]`. |
+| `[[packages]]` | `path` | A package folder, relative to the root, inside it. |
+| `[[agents]]` | | One agent. All fields are on the [Agents](/build/agents#all-fields) page. |
+
+### `[[agents]]` fields
+
+`name`, `display_name`, `voice` (Markdown path), `chains`, `packages`, `defaults`, `exclude`, `extends` (`publisher/name[@number]`), `model_cost` (`builder` \| `person`), `audience` (`public` \| `signed-in` \| `partner`), `user_token_key`, `allowed_origins`, `subagents`, `read_only`, and the tables below.
+
+| Table | Fields |
+| --- | --- |
+| `[agents.wallet_rules]` | `default` (`ask` \| `instant`), `families` (`evm`, `svm`), `agent`, `others`, `create`, `ask_only` |
+| `[agents.telegram]` | `show_tool_calls`; `[agents.telegram.group]` `enabled`, `tools` (tool names, `"*"`, `"web"`, `"evm-reads"`, `"svm-reads"`) |
+| `[[agents.shortcuts]]` | `command`, `tool` (a direct tool's full `<package>_<tool>` name) |
+
+## Package file
+
+```toml
+[package]
+name = "evm-lend"
+display_name = "Lend on Base"
+description = "Supply to or withdraw from Aave V3 on Base, and read a position."
+icon = "icon.svg"
+world = 1
+chains = ["base"]
+tags = ["lending"]
+skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "…" }]
+```
+
+### `[package]`
+
+| Field | Meaning |
+| --- | --- |
+| `name` | `[a-z0-9-]`. The package id is `<publisher>/<name>`. |
+| `display_name` | The Library card title. |
+| `description` | One line for the Library card: what it does, on which chains. |
+| `icon` | A square SVG in the folder, drawn in `currentColor` only (the Library draws it as a mask in the accent colour); no scripts, links or fetches. |
+| `world` | The `aomi:package` world version; `1`. A mismatch is refused: "world N; this host runs 1". The SDK 7 name `contract` is refused for a new release. |
+| `chains` | Chain words (`base`, `ethereum`, `solana`, …) or `evm` / `svm` for a family. |
+| `tags` | From `lending`, `dex`, `bridge`, `staking`, `perps`, `prediction`, `payments`, `yield`, `rwa`, `nft`, `data`, `social`, `wallet`. |
+| `skills` | `[{ id, path, description }]`: Markdown files the model loads when `description` matches. |
+| `guards` | Optional: a JSON file of extra guard tables (`guards.json`), for checks `[onchain]` cannot express. Most packages need none. |
+
+### `[onchain.<label>]`
+
+| Field | Meaning |
+| --- | --- |
+| `address` | Deployments by chain word: `{ base = "0x…" }`, `{ solana = "Prog…" }`. |
+| `write` | Functions or instructions the agent may stage. |
+| `approval_spender` | `true` (any ERC-20 in Aomi's catalogue), or by standard: `{ erc20 = ["<label>", …], erc721 = […], erc1155 = […] }`. |
+| `native_value` | Writes that may carry native value. |
+| `verify` | `builtin/evm/<protocol>` or `builtin/svm/<protocol>`. |
+| `[onchain.<label>.check]` | Per write: `{ <arg or account> = "$wallet" \| "$<label>" \| <exact string, integer or boolean> }`; Solana token accounts as `{ token_owner = "$wallet" }` (or `"$<label>"`); unnamed EVM arguments by position (`"0"`). |
+| `[onchain.<label>.title]` | Per write: the review card title; `{arg}` shows a token argument's symbol. |
+
+The interface file is `abi/<label>.json` on EVM and `idl/<label>.json` on Solana. An address-only entry needs none. See [Text-only packages](/build/packages/text-only#onchain-entries).
+
+### `[[secrets]]`
+
+`name`, `owner` (`builder` \| `person`), `description`, `required`, `hosts`, `header`, `format`, `query`, `hmac`, `encoding` (`utf8` \| `base64`), `reveal`. A slot has exactly one use: `header` (with an optional `format` such as `"Bearer {}"`), `query`, `hmac` or `reveal`. See [Secrets](/build/secrets).
+
+### `[network]`
+
+| Field | Meaning |
+| --- | --- |
+| `hosts` | The hosts the package's code may call. |
+| `pace` | `[{ host, rate = { count, per }, burst, weights, max_wait, skip_with }]`: per-host rate limits. |
+
+### `[capabilities]`
+
+| Field | Meaning |
+| --- | --- |
+| `transactions` | The families the package may stage for: `["evm"]`, `["svm"]`. |
+| `signatures` | `[{ kind, domains = [{ chain_id, verifying_contract, name, version }], primary_types }]`: the signature requests it may make; `kind` is `evm-typed-data`, `evm-message` or `svm-message`. |
+
+A stage outcome of an undeclared family is refused (`prepared_not_declared`), and so is an undeclared signature request (`sign_not_declared`). `[package] chains` must include a chain of each declared family.
+
+### `[limits]`
+
+`timeout_s`, `memory_mib`, `http_requests`, `chain_reads`: per call, within the host's caps.
+
+### `[tools.<name>]`
+
+| Field | Meaning |
+| --- | --- |
+| `writes` | The tool changes state outside Aomi (places an order, posts). A tool with `[network] hosts` and no `writes` key counts as writing. A `read_only` agent may not list a package with a writing tool. |

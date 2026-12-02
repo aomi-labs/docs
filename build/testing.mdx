@@ -1,0 +1,146 @@
+---
+title: "Testing"
+description: "doctor, test, and fixtures that run natively under cargo test and compiled in the real sandbox."
+---
+
+You check a package in three steps, from fastest to most faithful. All run locally, need no key, and use the same rules the server uses at publish.
+
+| Step | Command | What it checks |
+| --- | --- | --- |
+| 1 | `aomi build doctor` | Publish's checks on the project without building: manifests, skills, `[onchain]` entries against their ABIs and IDLs, agents. |
+| 2 | `cargo test` | Your crate's unit tests, and every fixture run natively against a mock host. Fast and debuggable. |
+| 3 | `aomi build test` | Builds each package for `wasm32-wasip2`, packs and checks it exactly as publish will, then runs every fixture against the compiled component in the real sandbox and checks each staged transaction against your `[onchain]` rows. It does not run `cargo test`. |
+
+```sh
+aomi build doctor
+aomi build test                                  # every package of the root aomi.toml
+aomi build test --package evm-lend               # one package (repeatable)
+aomi build test --package evm-lend --case position-open   # one fixture, by file stem (repeatable)
+aomi build test --no-build --wasm evm-lend=path/to/evm_lend.wasm   # a component you built
+```
+
+`test` prints each case, then a line per staged transaction ("leg"), then what only Aomi's servers can check:
+
+```text
+solana-stake  3 passed, 0 failed
+pass  stake-no-wallet
+pass  stake-ready
+  tx 0  svm-stage-ix  host  the fixture has no active svm_cluster: the host selects instruction rows when staged
+pass  stake-wrong-fee-payer
+legs  0 pass, 0 fail, 1 host
+checked only at publish
+  evaluator deployments compared with Aomi's built-in rows
+  [onchain] checks on tokens in Aomi's catalogue (a transfer or approve check there is refused)
+  verify coverage: whether builtin/evm|svm/<protocol> covers each verify write
+checked only when staged
+  Aomi's built-in rows and evaluators: verify writes, guards.json evaluators and tables, calls no [onchain] write declares
+  approval token standards from the host catalogue and other verified packages; approvals of any catalogue ERC-20 (approval_spender = true)
+  Solana token-account owners (token_owner checks)
+  signature chain scope, signer and continuation
+  the full assessment: approval exposure, nested calls, simulation
+```
+
+A leg is `pass` when your `[onchain]` rows allow it, `fail` when they refuse it (the case fails), and `host` when the decision needs Aomi's built-in rows or chain state; its note says why. With `--json`, `test` prints the whole report per package. It exits 1 if any case fails.
+
+## Fixtures
+
+A fixture is one tool call in a JSON file under `packages/<name>/fixtures/`: the arguments, everything the call must ask of the host with the recorded reply, and the exact outcome.
+
+The **same file** runs two ways:
+
+- **Natively** in `cargo test`, through `aomi_sdk::testing`. Host calls go to a mock host that serves the recorded replies.
+- **Compiled** in `aomi build test`. The real sandbox runs your WebAssembly component with the same recorded replies.
+
+Both read the file with the same SDK types and judge it the same way, so they agree on what a case means.
+
+```json fixtures/quote.json
+{
+  "tool": "quote",
+  "args": { "amount": "1.5" },
+  "secrets": { "API_KEY": "test-key" },
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "host": "api.example.com",
+        "path": "/v1/quote",
+        "query": { "amount": "1.5" },
+        "headers": { "authorization": "Bearer test-key" }
+      },
+      "reply": { "status": 200, "body": { "price": "3000" } }
+    }
+  ],
+  "expect": { "data": { "price": "3000" } }
+}
+```
+
+Matching is strict. Each recorded reply answers exactly one call and is used up by it. A call that no unused reply matches fails the case, and so does a reply left unused. Replies are matched by content, not order.
+
+### Run them natively
+
+Add the `testing` feature as a dev-dependency and one test:
+
+```toml Cargo.toml
+[dev-dependencies]
+aomi-sdk = { version = "8", features = ["testing"] }
+```
+
+```rust src/lib.rs
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn fixtures() {
+        aomi_sdk::testing::run_fixtures!("fixtures");
+    }
+
+    // Or one case per test:
+    #[test]
+    fn quote() {
+        aomi_sdk::testing::run_fixture!("fixtures/quote.json");
+    }
+}
+```
+
+The native mock enforces what the sandbox enforces per call: the `[network]` host allowlist, secret injection into headers and queries, refused redirects, the agent's chain scope and allowed read methods, simulation senders, and the request, read and simulation limits. It does not emulate pacing, the timeout or the memory cap; `aomi build test` does.
+
+Without a fixture, `aomi_sdk::testing::chain` queues expected chain reads for a unit test, `testing::ctx()` builds a call context, and `testing::Case` loads a fixture for a test that changes it first.
+
+## The fixture format
+
+Format version 1. A file without `version` is version 1. Unknown fields are refused.
+
+| Field | Meaning |
+| --- | --- |
+| `$schema` | Optional, for your editor: `https://raw.githubusercontent.com/aomi-labs/aomi-sdk/main/sdk/schema/fixture-v1.schema.json`. Not read. |
+| `version` | The format version; absent means 1. |
+| `tool` | The short tool name. |
+| `args` | The arguments, as the model would pass them. |
+| `secrets` | Dummy values for `[[secrets]]` slots, by name. Never real keys. |
+| `evm_wallet`, `svm_wallet` | The wallet address in the call's scope, when the tool needs one. |
+| `svm_cluster` | The Solana wallet's active cluster, also in the agent's chains. Without it, staged-instruction checks that depend on the cluster are left to the host (`host` legs). |
+| `exchanges` | Expected HTTP requests with recorded replies. `request`: `method`, `host`, `path`, `query`, `headers` (a `null` value asserts a header is absent), `body`, `any` (JSON pointers in the body to ignore), `signed_by` (an HMAC slot). `reply`: `status`, `headers`, `body`. |
+| `evm_reads` | Recorded EVM reads: `chain_id`, `view` (`"latest"`, `{"block": n}` or `{"staged": [ids]}`), `method`, `params`, then `result` or `error`, and optionally `at` (the block it was served at). |
+| `svm_reads` | Recorded Solana reads: `cluster`, `method`, `params`, then `result` or `error`, and optionally `at` (the slot). |
+| `simulations` | Recorded `simulation.run` results: the whole `request` and its `result`. |
+| `continuation` | What the host passes a `then` tool: `commit_id`, `state`, `commit_state`, and optionally `tx_hash`, `signature`, `source_tx_id`. |
+| `unlisted` | Hosts taken off the allowlist for this case, to test a refusal. |
+| `expect` | Exactly one of `data` (the exact JSON), `prepared` (a stage outcome: `summary` and `txs`, each `{stage, args, evidence, follow_up}`), `sign` (`summary`, `request`, `then`), `error` (your error code) or `refused` (a host refusal code such as `http_host_not_allowed`). |
+
+Every chain a fixture names in `evm_reads`, `svm_reads` or `simulations` is in the agent's scope for that case.
+
+The expectation keys use the names of the WIT interface: a stage outcome (`Outcome::stage`) is `prepared`, its `stage` is `evm-stage-tx`, `svm-stage-ix` or `svm-stage-tx`, and a `.then(…)` on a staged transaction is its `follow_up`.
+
+### Recording replies
+
+Write the first fixture of a tool by hand from a real reply: run the request with `curl`, paste the body into `reply.body`, then trim it to what the tool reads. Keep one fixture per behaviour: the normal answer, an upstream error, an empty result, a refusal.
+
+## Try it in a chat
+
+Chat always uses a package's **live** release; there is no way yet to chat with a release you have not promoted. `aomi build publish` without `--promote` uploads release N and leaves `live` where it was, which is useful for checking that publish accepts it:
+
+```sh
+aomi build publish                       # makes release N, live stays where it was
+aomi build releases package evm-lend
+```
+
+To try it in a chat, promote it, then roll back with `aomi build promote package evm-lend <previous>` if something is wrong. A new package is unlisted until Aomi reviews it, so while it is new only people with an activation code get it. See [Publishing](/build/publishing).

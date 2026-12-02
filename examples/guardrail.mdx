@@ -38,7 +38,7 @@ The verification step binds the wallet prompt to the app's stated intent. A pass
 
 ## Why it is a useful example
 
-- **Aomi did not need a custom App.** The registry is a plain contract. Pipeline stages raw calls, so the team wrote calldata with Viem and used Aomi for simulation and the signing handoff.
+- **Aomi did not need a custom package.** The registry is a plain contract. Pipeline stages raw calls, so the team wrote calldata with Viem and used Aomi for simulation and the signing handoff.
 - **The app keeps the decision.** The app chooses what to anchor and enforces its own rules. Aomi supplies the build, the evidence, and a safe path to the user's wallet.
 - **The same shape fits other records.** Audit logs, AI model outputs, dataset snapshots, credentials, and supply-chain events can all be anchored the same way.
 

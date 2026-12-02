@@ -1,0 +1,215 @@
+---
+title: "EVM calls"
+description: "Typed contract calls from your [onchain] entries with onchain!(), chain reads, and staging EVM transactions."
+---
+
+This page grows the quickstart's text-only `evm-lend` package into a Rust package with one tool, `position`, that reads a wallet's Aave V3 position on Base. The full source is the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
+
+## 1. Start from the [onchain] entry
+
+The package already describes Aave's pool, with its ABI in `abi/pool.json`:
+
+```toml packages/evm-lend/aomi.toml
+[onchain.pool]
+address = { base = "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5" }
+write = ["supply", "withdraw"]
+approval_spender = true
+
+[onchain.pool.check]
+supply = { onBehalfOf = "$wallet" }
+withdraw = { to = "$wallet" }
+```
+
+The skill stages `supply` and `withdraw` with the agent's built-in tools, so those need no code. The tool you add only reads.
+
+The example's `abi/pool.json` is trimmed to the three functions it uses, so plain names are unique. The registry's full ABI from the quickstart overloads `supply` and `withdraw`: either keep the full signatures from the quickstart, or trim `abi/pool.json` to the functions you use, as the example does.
+
+## 2. Generate the descriptor
+
+```sh
+aomi build tool add position --package evm-lend
+aomi build gen --package evm-lend
+```
+
+`tool add` makes this a Rust package: it writes `Cargo.toml` (with `aomi-sdk = "8"`) and a `position` stub in `src/lib.rs`. `gen` writes `generated/descriptor.json` (every `[onchain]` contract resolved against its interface) and `generated/onchain.ts`. Commit `descriptor.json`: the build reads it. `aomi build test`, `pack` and `publish` run `gen` again before they build, and publishing refuses a component built from another descriptor than the release's.
+
+Turn on the `evm` feature, and `testing` for `cargo test`:
+
+```toml packages/evm-lend/Cargo.toml
+[dependencies]
+aomi-sdk = { version = "8", features = ["evm"] }
+
+[dev-dependencies]
+aomi-sdk = { version = "8", features = ["evm", "testing"] }
+```
+
+## 3. Use onchain!()
+
+`aomi_sdk::onchain!()` reads the descriptor and makes one module per `[onchain.<label>]`: `ADDRESS` (the deployments by chain word) and, on EVM, a call type for every write and read in the ABI.
+
+```rust packages/evm-lend/src/lib.rs
+use aomi_sdk::alloy::primitives::{Address, U256, hex};
+use aomi_sdk::alloy::sol_types::SolCall;
+use aomi_sdk::{Ctx, Family, Outcome, Result, Tool, chain, err};
+use serde_json::json;
+
+aomi_sdk::onchain!();
+
+/// Base's EVM chain id: `chain::evm` takes the number.
+const BASE: u64 = 8453;
+
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+pub struct PositionArgs {
+    /// The wallet to read. The connected EVM wallet when omitted.
+    wallet: Option<String>,
+}
+
+pub struct Position;
+
+impl Tool for Position {
+    const NAME: &'static str = "position";
+    const DESCRIPTION: &'static str =
+        "A wallet's Aave V3 position on Base: collateral, debt, borrowing room and health factor.";
+    type Args = PositionArgs;
+
+    async fn run(args: PositionArgs, ctx: &Ctx) -> Result<Outcome> {
+        let wallet = match args.wallet {
+            Some(wallet) => wallet,
+            None => ctx
+                .wallet(Family::Evm)
+                .map(|w| w.address.clone())
+                .ok_or_else(|| err("no_wallet", "connect an EVM wallet or name one"))?,
+        };
+        let user: Address = wallet
+            .parse()
+            .map_err(|_| err("invalid_args", format!("{wallet} is not an EVM address")))?;
+        let pool = pool::ADDRESS
+            .iter()
+            .find(|(chain, _)| *chain == "base")
+            .map(|(_, address)| *address)
+            .ok_or_else(|| err("not_deployed", "aomi.toml has no base address for pool"))?;
+
+        let data = pool::getUserAccountDataCall { user }.abi_encode();
+        let reply = chain::evm(BASE)
+            .call(json!({ "to": pool, "data": hex::encode_prefixed(&data) }))
+            .await?;
+        let bytes = hex::decode(reply.as_str().unwrap_or_default())
+            .map_err(|e| err("bad_reply", e.to_string()))?;
+        let account = pool::getUserAccountDataCall::abi_decode_returns(&bytes)
+            .map_err(|e| err("bad_reply", e.to_string()))?;
+
+        Ok(Outcome::data(json!({
+            "wallet": format!("{user:#x}"),
+            "collateral_usd": usd(account.totalCollateralBase),
+            "debt_usd": usd(account.totalDebtBase),
+            "available_borrows_usd": usd(account.availableBorrowsBase),
+            "ltv_bps": account.ltv.saturating_to::<u64>(),
+            "liquidation_threshold_bps": account.currentLiquidationThreshold.saturating_to::<u64>(),
+            "health_factor": health(account.healthFactor, account.totalDebtBase),
+        })))
+    }
+}
+
+aomi_sdk::package!(Position);
+```
+
+The helpers `usd` and `health` format Aave's 8-decimal dollar amounts and 18-decimal health factor; see the example source.
+
+`chain::evm(BASE).call(…)` is an `eth_call` through Aomi's nodes. The agent must have Base in scope (its `chains` and the person's wallet), or the read is refused. You can also use an alloy provider over the same reads: `chain::evm(BASE).provider()`.
+
+## 4. Tell the model
+
+Add a line to the skill so the model knows when to call the tool:
+
+```markdown
+## Show a position
+
+Call the `position` tool. It returns collateral, debt and borrowing room in US dollars, and the health factor. A health factor of `none` means there is no debt.
+```
+
+## 5. Test it
+
+A fixture is one tool call with its recorded chain reads and its exact result. The same file runs natively in `cargo test` and in the real sandbox in `aomi build test`. See [Testing](/build/testing).
+
+```json packages/evm-lend/fixtures/position-open.json
+{
+  "tool": "position",
+  "args": {},
+  "evm_wallet": "0x00000000219ab540356cBB839Cbe05303d7705Fa",
+  "evm_reads": [
+    {
+      "chain_id": 8453,
+      "view": "latest",
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+          "data": "0xbf92857c00000000000000000000000000000000219ab540356cbb839cbe05303d7705fa"
+        },
+        "latest"
+      ],
+      "result": "0x000000000000000000000000000000000000000000000000000000174876e80000000000000000000000000000000000000000000000000000000005d21dba000000000000000000000000000000000000000000000000000000000ba43b7400000000000000000000000000000000000000000000000000000000000000206c0000000000000000000000000000000000000000000000000000000000001f400000000000000000000000000000000000000000000000002e130268ee4c0000"
+    }
+  ],
+  "expect": {
+    "data": {
+      "wallet": "0x00000000219ab540356cbb839cbe05303d7705fa",
+      "collateral_usd": "1000.00",
+      "debt_usd": "250.00",
+      "available_borrows_usd": "500.00",
+      "ltv_bps": 8000,
+      "liquidation_threshold_bps": 8300,
+      "health_factor": "3.32"
+    }
+  }
+}
+```
+
+```rust
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn fixtures() {
+        aomi_sdk::testing::run_fixtures!("fixtures");
+    }
+}
+```
+
+```sh
+cargo test                  # native, fast, debuggable
+aomi build test             # the compiled component in the sandbox
+```
+
+```text
+evm-lend  3 passed, 0 failed
+pass  position-no-debt
+pass  position-no-wallet
+pass  position-open
+legs  0 pass, 0 fail, 0 host
+…
+```
+
+## Staging EVM transactions from code
+
+When the built-in staging is not enough (you build calldata from an API quote, or need to pin exact amounts), return a stage outcome. Declare the family first; the host refuses a stage outcome whose family is not in `[capabilities] transactions` (`prepared_not_declared`):
+
+```toml aomi.toml
+[capabilities]
+transactions = ["evm"]
+```
+
+The `[onchain]` checks still apply to every transaction (once the release is verified):
+
+```rust
+let call = pool::supplyCall { asset: usdc, amount, onBehalfOf: user, referralCode: 0 };
+Ok(Outcome::stage(json!({ "action": "supply", "amount": amount.to_string() }))
+    .tx(StageTx::evm(json!({
+        "chain_id": 8453,
+        "to": pool,
+        "description": "Supply USDC to Aave",
+        "data": { "raw": hex::encode_prefixed(call.abi_encode()) },
+        "value": "0",
+    }))))
+```
+
+A staged call to a contract or function not in `[onchain] write` is refused. Approvals are allowed only to an `approval_spender`.

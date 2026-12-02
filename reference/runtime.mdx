@@ -1,36 +1,38 @@
 ---
 title: Runtime
-description: "Trace a versioned Agent turn through App selection, tool execution, durable events, and reviewed actions."
+description: "Trace a versioned Agent turn through agent selection, package tool execution, durable events, and reviewed actions."
 ---
 
-The Aomi runtime is the hosted execution environment for Apps. You ship a Rust
-plugin. The runtime loads its manifest, gives the model its tools and preamble,
-and records each turn as an ordered event log.
+The Aomi runtime is the hosted execution environment for agents and packages.
+It resolves the session's agent and the packages on for the caller, gives the
+model their skills and tools, runs package code in a sandbox, and records each
+turn as an ordered event log.
 
 Use the [Agent REST API](/api-reference/agent) or a supported client to drive
 this runtime. Use the stateless [Pipeline REST API](/api-reference/pipeline)
 when your application needs deterministic operation discovery and
 build → simulate → commit without a model turn.
 
-## What an App contributes
+## What agents and packages contribute
 
-A plugin contributes:
+An agent contributes its voice, chains, and which packages are on. Each package
+release contributes:
 
-- a stable App name and version;
-- a preamble that defines its role and workflow;
-- typed `DynAomiTool` implementations;
-- optional secret declarations and host namespaces; and
-- optional routed follow-up hints in a `ToolReturn`.
+- skills the model loads when they match;
+- `[onchain]` contracts with the writes the agent may stage and their money checks;
+- for a Rust package, typed `Tool` implementations in a WebAssembly component;
+- `[[secrets]]` slots the host injects into allowed requests; and
+- `then` continuations on stage and sign outcomes.
 
 The host owns model orchestration, session history, authorization, action
-review, signing policy, and event delivery. Plugin tools receive
-`DynToolCallCtx`; they do not receive private keys and must never log or
-return injected credential values.
+review, signing policy, and event delivery. Package tools receive a `Ctx`;
+they never receive private keys, and secret values reach them only as the host
+injects them. See [Rust packages](/build/packages/rust).
 
 ## Turn lifecycle
 
 A turn starts with `POST /v1/agent/chat`. The body contains a message and may
-select an App, application ID, mode, model, user state, or an existing cursor.
+name the session's agent (`publisher/name`), the model, user state, or an existing cursor.
 The mutation requires an `Idempotency-Key`.
 
 ```mermaid
@@ -85,17 +87,17 @@ revision and a typed result. The route requires the
 `agent:actions:resolve` scope and an idempotency key. Do not replace the
 reviewed request with caller-authored transaction fields.
 
-## Routed plugin returns
+## Continuations
 
-A plugin can return a `ToolReturn` with route steps. An immediate step fires
-after the tool returns. A deferred step can wait for a named artifact bound by
-an earlier step.
+A package tool that stages transactions or requests a signature can name a
+follow-up with `.then(tool, note, &state)`. Once the person signs, rejects, or
+the transaction confirms, the host calls that tool with the result in
+`ctx.continuation()`: the commit state, transaction hash or signature, and the
+state the tool saved.
 
-Route metadata is a host-managed continuation hint. It does not bypass policy
-or approval. Preserve the arguments and callback artifacts emitted by the
-tool. The host binds wallet and execution results into the declared alias, so
-plugin code should not reconstruct signatures, transaction hashes, quote IDs,
-or route IDs.
+A continuation does not bypass policy or approval. The host binds wallet and
+execution results, so package code should not reconstruct signatures,
+transaction hashes or quote IDs.
 
 ## User state
 
@@ -132,6 +134,6 @@ a disconnect or `resync`.
 ## Related references
 
 - [Agent REST API](/api-reference/agent)
-- [Rust SDK](/build/plugins/rust-sdk)
+- [SDK reference](/build/reference/sdk)
 - [Simulation reference](/reference/simulation-reference)
 - [Transaction pipeline](/concepts/transaction-pipeline)

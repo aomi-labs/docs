@@ -1,0 +1,199 @@
+---
+title: "Rust packages"
+description: "Write tools in Rust with aomi-sdk 8: the Tool trait, package!, outcomes, HTTP, secrets, chain reads and simulation."
+---
+
+A Rust package is a text-only package plus a crate that compiles to a WebAssembly component (`wasm32-wasip2`). The host loads it in a sandbox and calls its tools. Everything a tool does outside its own memory (HTTP, chain reads, simulation, secrets, logs) goes through the host, which enforces the package's `aomi.toml`.
+
+## Add a tool
+
+```sh
+aomi build tool add position --package evm-lend
+```
+
+A text-only package gets a `Cargo.toml` and `src/lib.rs` with a stub; a Rust package gets the stub added and listed in `package!`.
+
+```toml Cargo.toml
+[package]
+name = "evm-lend"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+aomi-sdk = "8"
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+```
+
+Add `aomi-sdk = { version = "8", features = ["testing"] }` under `[dev-dependencies]` to run [fixtures](/build/testing) under `cargo test`. Install the target once: `rustup target add wasm32-wasip2`. `aomi build test` and `aomi build publish` build it for you.
+{/* <!-- verify: (release) `aomi-sdk = "8"` resolves only once SDK 8 is on crates.io. --> */}
+
+## A tool
+
+```rust src/lib.rs
+use aomi_sdk::{Ctx, Outcome, Result, Tool, err, http};
+use serde_json::Value;
+
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+pub struct PriceArgs {
+    /// DefiLlama coin ids, e.g. `coingecko:ethereum`.
+    coins: Vec<String>,
+}
+
+pub struct Price;
+
+impl Tool for Price {
+    const NAME: &'static str = "price";
+    const DESCRIPTION: &'static str = "Current USD price of one or more coins from DefiLlama.";
+    type Args = PriceArgs;
+
+    async fn run(args: PriceArgs, _ctx: &Ctx) -> Result<Outcome> {
+        if args.coins.is_empty() {
+            return Err(err("invalid_args", "name at least one coin"));
+        }
+        let url = format!("https://coins.llama.fi/prices/current/{}", args.coins.join(","));
+        let reply = http::get(url).send().await?;
+        if reply.status() != 200 {
+            return Err(err("upstream_status", format!("DefiLlama answered {}", reply.status())));
+        }
+        let body: Value = reply.json()?;
+        Ok(Outcome::data(body))
+    }
+}
+
+aomi_sdk::package!(Price);
+```
+
+```toml aomi.toml
+[network]
+hosts = ["coins.llama.fi"]
+```
+
+- `NAME` is the short tool name. The model sees it prefixed with the package name.
+- `DESCRIPTION` and the doc comments on `Args` become the tool's JSON Schema. Write them for the model.
+- `package!(A, B, …)` exports the listed tools. Use it once per crate.
+- An error is `err(code, message)`: `code` is `[a-z0-9_]`, the model sees `[code] message`.
+
+### Tool audience
+
+`Tool::AUDIENCE` says who may call a tool: `ToolAudience::Model` (the default) or `ToolAudience::Direct`, for tools only a channel shortcut or a direct API call may run. This is a different idea from an agent's audience.
+
+```rust
+impl Tool for Refresh {
+    const AUDIENCE: aomi_sdk::ToolAudience = aomi_sdk::ToolAudience::Direct;
+    // …
+}
+```
+
+## Outcomes
+
+A tool returns one `Outcome`. A package that returns stage outcomes declares their families, and one that asks for signatures declares each kind; the host refuses an undeclared one (`prepared_not_declared`, `sign_not_declared`):
+
+```toml aomi.toml
+[capabilities]
+transactions = ["evm"]          # "evm", "svm" or both; [package] chains must include a chain of each
+
+[[capabilities.signatures]]
+kind = "evm-typed-data"         # or "evm-message", "svm-message"
+domains = [{ chain_id = 8453, verifying_contract = "0x…" }]
+primary_types = ["Order"]
+```
+
+| Outcome | Use | Builder |
+| --- | --- | --- |
+| Data | JSON for the model | `Outcome::data(value)`, optionally `.image(Image::png(bytes).caption("…"))` (two at most) |
+| Stage | Transactions for the person to review, simulate and sign | `Outcome::stage(summary).tx(StageTx::evm(args))`, `StageTx::svm_ix(args)` or `StageTx::svm_tx(args)`; repeat `.tx(…)` for a batch |
+| Sign | One signature request (EIP-712, EIP-191 or a Solana message) | `Outcome::sign(summary, SignRequest::typed_data(…))` |
+
+After a stage or a sign, `.then(tool, note, &state)` names the tool to call once the person has acted, with up to 16 KiB of state. That tool receives the result as `ctx.continuation::<T>()`:
+
+```rust
+Ok(Outcome::stage(json!({ "action": "approve" }))
+    .tx(StageTx::evm(json!({
+        "chain_id": 8453,
+        "to": token,
+        "description": "Approve USDC",
+        "data": { "raw": calldata },
+        "value": "0",
+    })))
+    .then("status", "check the approval", &json!({ "token": "usdc" })))
+```
+
+```rust
+// in the `status` tool, which sets `const CONTINUATION: bool = true;`
+let done = ctx.continuation::<Value>()?;
+// done.commit_state: "awaiting", "signed", "broadcast", "confirmed", "rejected", "expired" or "failed"
+// done.tx_hash, done.signature, done.source_tx_id (the staged tx of a batch), done.state
+```
+
+On a stage outcome, `.then` applies to the last `.tx(…)` added, so call it after the transaction it follows.
+
+Every staged transaction still passes the `[onchain]` checks and a simulation before anyone signs. Code cannot skip them.
+
+## HTTP
+
+`aomi_sdk::http` has `get`, `post`, `put`, `patch` and `delete`, each returning a request builder with `.query()`, `.header()`, `.json()`, `.body()` and `.send().await`. A response has `.status()`, `.headers()`, `.bytes()`, `.text()`, `.json()` and `.record()`.
+
+- Only hosts in `[network] hosts` are reachable; others fail with `http_host_not_allowed`. Redirects are refused.
+- `[network] pace` sets per-host rate limits.
+- `.record()` is the host's number for this exchange. Pass it to `StageTx::….evidence(record)` so the review shows which reply a transaction rests on.
+
+## Secrets
+
+Declare each secret as a `[[secrets]]` slot. The host injects it into requests to the hosts you name; your code never sees the value unless the slot allows it:
+
+```toml
+[[secrets]]
+name = "JUPITER_API_KEY"
+owner = "builder"                 # you set it once; "person" makes each person add their own
+description = "Jupiter API key from portal.jup.ag"
+hosts = ["api.jup.ag"]
+header = "x-api-key"
+```
+
+`aomi_sdk::secrets` has `has(name)`, `hmac_sha256(name, message)` for signing schemes, and `reveal(name)` for slots with `reveal = true`. See [Secrets](/build/secrets).
+
+## Chain reads
+
+```rust
+use aomi_sdk::chain::{self, View};
+
+let block = chain::evm(8453).block_number().await?;
+let balance = chain::evm(8453).at(View::Latest).balance("0x…").await?;
+let ret = chain::evm(8453).call(json!({ "to": pool, "data": calldata })).await?;
+let acct = chain::svm("mainnet").account("Prog…").await?;
+```
+
+`chain::evm` takes the numeric EVM chain id; `chain::svm` takes the Solana network (`mainnet`, `devnet`, `testnet`). Reads go through Aomi's nodes; only allowlisted read methods work, and a call may only read chains the agent has in scope. `View::Staged(ids)` reads the state after this thread's staged transactions.
+
+With feature `evm`, `chain::evm(id).provider()` is an alloy provider over the same reads, and [`onchain!()`](/build/packages/evm) gives typed calls for your `[onchain]` contracts.
+
+## Simulation
+
+`aomi_sdk::simulation::run(&Request)` simulates EVM calls on a fork and returns each call's status, return data, gas and logs. Use it to check a quote before you stage it. The host simulates every staged batch again before review either way.
+
+## Logs and limits
+
+`aomi_sdk::log::emit(Level::Info, "…")` writes a line for you, not for the model: at most 64 lines of 1 KiB per call.
+
+`[limits]` in `aomi.toml` sets `timeout_s`, `memory_mib`, `http_requests` and `chain_reads` per call, within the host's caps.
+
+## Features
+
+| Feature | Adds |
+| --- | --- |
+| `evm` | `onchain!()`, `chain::evm(…).provider()`, `aomi_sdk::alloy` re-exports |
+| `svm` | `aomi_sdk::svm`: decode unsigned Solana transactions, resolve lookup tables |
+| `testing` | `testing::run_fixture!` and `run_fixtures!` for native tests (dev-dependency) |
+
+## Next steps
+
+- [EVM calls](/build/packages/evm) with `onchain!()`
+- [Solana](/build/packages/solana) with IDLs and `svm::Transaction`
+- [Testing](/build/testing) with fixtures
+- The full API: [SDK reference](/build/reference/sdk)

@@ -1,123 +1,68 @@
 ---
-title: Telegram
-description: "Connect a deployed Aomi App to Telegram without running your own server. Create the bot, register it with Aomi, and start chatting."
+title: "Channels: Telegram"
+description: "Put a published agent on Telegram without running a server: create a bot, connect it in Aomi Build, and tune it in [agents.telegram]."
 ---
 
-Your App already runs on Aomi. This page gives it a Telegram bot: a chat people open in Telegram and talk to, in a direct message or a group. The bot runs your deployed App, so it can answer questions, read live data, and walk a user through a transaction with simulate before sign.
-
-Aomi hosts the bot for you. You create a bot in Telegram, hand Aomi the token, and Aomi wires it up. You do not run a server. One bot can serve one App or several, so a single bot can front your whole catalog. Telegram is live today. [Discord](/getting-started/discord), [Slack](/getting-started/slack), and [iOS](/getting-started/ios) are coming soon.
-
-<Info>
-**Verified 2026-07-30** against the live Integrations page on `build.aomi.dev` and the shipped `aomi-telegram` bot. We use Goal Digger as the running example; swap in your own App name anywhere you see `goal-digger-live`.
-</Info>
+Any published agent can answer on Telegram. Aomi hosts the bot: you create it with BotFather, connect it to your agent in [Aomi Build](https://aomi.build), and people chat with your agent in a direct message or a group. Every transaction is still simulated and reviewed before the person signs. [Discord](/getting-started/discord), [Slack](/getting-started/slack) and [iOS](/getting-started/ios) are coming.
 
 ## Before you start
 
-- A deployed App that is **active and loaded**. If you have not deployed yet, do [Deploy and activate on aomi CLI](/build/toolchain/aomi-build) first. You can confirm it with `aomi-build deploy status`.
+- A published agent with a live release (see [Agents](/build/agents)).
 - A Telegram account.
 
-That is all. No hosting, no bot code, no keys for a public App.
+## 1. Create a bot
 
-## Step 1: create a bot in Telegram
+1. Open [@BotFather](https://t.me/BotFather) and send `/newbot`.
+2. Give it a name and a username ending in `bot`.
+3. Copy the token BotFather sends (`123456789:AAE…`). It is the full key to your bot; if it leaks, send `/revoke` to BotFather.
 
-Telegram hands out bot tokens through its own bot, BotFather.
+## 2. Register it in Aomi Build
 
-1. Open [@BotFather](https://t.me/BotFather) in Telegram.
-2. Send `/newbot`.
-3. Give it a **name** (the display name people see, e.g. "Goal Digger").
-4. Give it a **username** (must end in `bot`, e.g. `goal_digger_live_bot`).
-5. BotFather replies with a **token**. It looks like `123456789:AAE...`. Copy it.
+1. In Aomi Build, open **Channels**. Under **Telegram**, paste the BotFather token, add a label if you like, and pick the **Agent** (one agent per channel).
+2. Choose the **Thread mode**: **Single thread** keeps each person to one conversation with the bot; **Multiple threads** keeps several per person.
+3. Choose **Register channel**.
 
-Keep that token private. It is the full key to your bot. If it ever leaks, send `/revoke` to BotFather and get a new one.
+Aomi verifies the token with Telegram, stores it encrypted and sets the bot's webhook: there is no server to run. The bot appears under **Telegram bots**. There you can pick another agent and **Save** (new conversations use it; the token stays), run **Check webhook**, and set the Mini App and custom commands (below).
 
-## Step 2: register the bot on Aomi
+To make the commands autocomplete in Telegram, send `/setcommands` to BotFather with the list the Channels page shows (`start`, `help`, `wallet`, `transactions`, `sign`).
 
-This is where you point the bot at your App or Apps.
+## 3. Talk to it
 
-1. Go to `https://build.aomi.dev/integrations` and sign in with GitHub. This is the same account your Apps are deployed under.
-2. In the **Telegram** section, register a bot. Fill in:
-   - **Label** (optional): a name for your own reference, like "Goal Digger".
-   - **Bot token**: paste the token from BotFather.
-   - **Attached apps**: tick every App this bot should serve. Pick just `goal-digger-live` for a single App bot, or check several to let one bot front many Apps.
-   - **Primary app**: choose which attached App the bot opens with. It has to be one of the Apps you ticked. For a single App bot, that is the same App.
-   - **Thread mode**: choose **single** (one running conversation per user) or **multi** (users can keep separate conversations). Single is the simplest to start with.
-3. Register the bot.
+Open `t.me/<your_bot>`, send `/start`, then just type. The bot runs your agent's **live release**: promote a new agent release and the bot uses it on the next message.
 
-Aomi verifies the token with Telegram, stores it encrypted, and turns on the webhook for you. When it says the bot is registered, you are done. There is nothing to deploy and no server to keep running.
+Each person uses their own Aomi identity, wallets and threads. The bot's commands are `/start`, `/help`, `/ask`, `/new`, `/stop`, `/wallet`, `/transactions`, `/sign` and `/link`; see [Telegram Bot](/getting-started/telegram) for what each does and how approvals work.
 
-<Note>
-Your App must appear in the **Attached apps** list, which means it has to be active first. If you do not see it, deploy or redeploy it (see [Deploy and activate on aomi CLI](/build/toolchain/aomi-build)), then reload the page. You can come back later and **edit the attached apps** for a bot without re-entering the token.
-</Note>
+## Tune it in aomi.toml
 
-## Step 3: talk to your bot
+```toml
+[[agents]]
+name = "saver"
+# …
 
-1. Open your bot in Telegram (the `t.me/<your_bot_username>` link, or search its username).
-2. Send `/start`. The bot greets you and shows a menu of buttons (Wallet, App, Model, Transactions, Threads, Network, Settings).
-3. Just type. The bot is your App. For Goal Digger, try:
-   - `where's the value today?`
-   - `simulate Spain vs Germany`
-   - `who wins the World Cup?`
-   - `best World Cup bet on Polymarket right now?`
+[agents.telegram]
+show_tool_calls = false          # hide tool steps in replies
 
-That is the whole loop. Your deployed App is now a Telegram bot anyone can message.
+[agents.telegram.group]
+enabled = true                   # answer in group chats
+tools = ["evm_lend_position", "evm-reads"]   # and only with these tools there
 
-## Commands
+[[agents.shortcuts]]
+command = "position"             # /position in Telegram
+tool = "evm_lend_position"       # a direct tool of a listed package
+```
 
-You mostly just chat, but the bot also takes slash commands. Send them in a direct message, or in a group where the bot is a member.
+- A tool's full name is the package name with `-` as `_`, then `_` and the tool's `NAME`: package `evm-lend`, tool `position` → `evm_lend_position`.
+- `group.tools` takes full tool names (no wildcards), `"*"` for every tool of the agent, and the groups `"web"`, `"evm-reads"` and `"svm-reads"`. Groups are off unless enabled. In a group the bot answers when tagged, replied to, or asked with `/ask`.
+- A shortcut calls one **direct** tool (`ToolAudience::Direct`) of a package the agent lists, with no model turn; the rest of the message line is passed as the tool's `text` argument (`/position 0xabc…` → `{"text": "0xabc…"}`). A shortcut may not reuse a built-in command name. Publish the agent again after a change.
 
-| Command | What it does |
-|---|---|
-| `/start` | Show the welcome menu and quick action buttons. |
-| `/wallet` | Connect or manage a wallet. |
-| `/model` | Choose the language model. |
-| `/network` | Switch the blockchain network. |
-| `/settings` | Bot preferences, such as streaming replies. |
-| `/sessions` | Manage conversation threads. |
-| `/apikey` | Set an app key, only needed for a **private** App. See [Keys](#keys). |
-| `/app` | Switch between the Apps attached to this bot. |
-| `/help` | List the available commands. |
+## Mini App and custom commands
 
-<Note>
-If you attached more than one App in Step 2, `/app` lets a user switch between them mid conversation. The bot opens with the **primary** App and each App is listed by name. A bot with a single attached App simply stays on that App.
-</Note>
+On the bot's card under **Channels**:
 
-## Groups
+- **Mini App URL** and **Menu button label** (up to 32 characters): the page the bot's menu button opens. Leave the URL blank for none.
+- **Custom commands**: slash commands your own service answers, without an agent turn. The bot posts each one to your **Command endpoint** as `POST {endpoint}/{command}`, with headers `x-aomi-channel-id`, `x-aomi-timestamp` and `x-aomi-signature` (HMAC-SHA256 with the bot's **Command secret** over the timestamp and the body); reveal the secret on the card to verify requests. Your service answers `{"text": "…", "button": {"text": "…", "url": "…"}}` (text up to 4096 characters, button optional) within 64 KiB. Built-in command names are reserved.
 
-You can add your bot to a Telegram group so a whole channel can use it. Add the bot as a member, then people talk to it by mentioning it. Group behavior (respond to mentions only, or to every message) is a bot setting.
+## Private agents and packages
 
-## Keys
-
-A **public** App like Goal Digger needs no key. People can message the bot and use it right away.
-
-A **private** App needs an app key so the bot is allowed to open it. The user sets it in a direct message with `/apikey <key>`, and it is stored for their conversations. As the App's owner, you get the first key from the Aomi team and can then rotate keys from your signed-in Aomi account. See [App keys for private Apps](/integrate/authentication#app-keys-for-private-apps).
-
-Language model credentials stay on Aomi's side. A Telegram user never pastes an OpenAI or Anthropic key.
-
-## Wallets and transactions
-
-Each person who messages the bot uses their **own** Aomi identity, wallet, and threads. When your App proposes a transaction, the bot walks the user through connecting a wallet and approving it, and the transaction is simulated before it is signed, the same guardrail as everywhere else on Aomi.
-
-## Keeping it live
-
-Your bot is only as live as the App behind it. If the platform bumps the required SDK version, your App can stop loading and the bot will have nothing to answer with. If your bot goes quiet, check the App with `aomi-build deploy status` and redeploy if needed. See [When the platform bumps the SDK](/build/toolchain/aomi-build).
-
-## Advanced: run your own bot
-
-The steps above use Aomi's hosted bots, which is the right path for most Apps. If you are a partner who needs full control (your own infrastructure, custom access policies, group rules), you can run the Telegram bot binary yourself from a `bot.toml` config. That path, its configuration options, and the full command and panel reference live on the [Telegram Bot](/getting-started/telegram) page.
-
-## Next
-
-<CardGroup cols={2}>
-<Card title="Deploy and activate on aomi CLI" href="/build/toolchain/aomi-build">
-Get your App live on Aomi first, or bring it back after an SDK bump.
-</Card>
-<Card title="Deploy a frontend on Vercel" href="/guides/widget/deploy/ship-on-vercel">
-Give the same App a branded web page as well as a bot.
-</Card>
-<Card title="Telegram Bot reference" href="/getting-started/telegram">
-Every command, panel, and the self hosted `bot.toml` configuration.
-</Card>
-<Card title="Common errors" href="/build/common-errors">
-The errors you are most likely to hit, each with its fix.
-</Card>
-</CardGroup>
+An agent with `audience = "signed-in"` asks people to link their Aomi account first (`/link`). The bot has no activation command: a person activates a private package with an activation code in the web app or with `aomi library activate`, on the Aomi account their Telegram is linked to.
+{/* <!-- verify: (manual, needs a real Telegram account) a signed-in agent's bot asks for /link; a package activated on the linked account reaches the bot's agent. --> */}

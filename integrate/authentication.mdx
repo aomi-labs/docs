@@ -3,7 +3,7 @@ title: "Authentication"
 description: "Choose guest, OAuth, widget, or host-managed access for an Aomi integration."
 ---
 
-Aomi keeps caller identity, Agent sessions, App access, and wallet authority separate:
+Aomi keeps caller identity, Agent sessions, agent access, and wallet authority separate:
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,7 @@ flowchart LR
     end
     subgraph aomi["Aomi"]
         GATE["<b>Resource gate</b><br/>exact audience + scopes<br/><code>/v1/agent</code> · <code>/v1/pipeline</code>"]
-        APPACC["<b>App access</b><br/>which deployed App"]
+        APPACC["<b>Agent access</b><br/>which agent, its audience"]
         WORK["<b>Sessions and Builds</b><br/>owned by the caller"]
     end
     CRED -->|"Authorization: Bearer"| GATE
@@ -26,7 +26,7 @@ flowchart LR
 | Boundary | What it controls |
 | --- | --- |
 | Guest session or OAuth grant | Who is calling the Agent or Pipeline API and what the caller may access. |
-| App access | Which deployed App the caller may use. This is separate from account authentication. |
+| Agent access | Which agent the caller may chat with: its audience (`public`, `signed-in`, `partner`) and, in a browser, its `allowed_origins`. This is separate from account authentication. |
 | Wallet adapter | Which exact action the user can review, sign, and submit. Connecting a wallet does not grant unattended signing. |
 
 ## Which credential do I need?
@@ -35,20 +35,20 @@ Most integrations need no key at all. Start from the top row and move down only 
 
 | Credential | You need it when | How to get it | How it is sent |
 | --- | --- | --- | --- |
-| **Guest session** (default) | You evaluate Aomi, run scripts, or call the default Agent and public Apps | Nothing to obtain. `new Aomi({ baseUrl })` creates an anonymous session on the first protected call | `Authorization: Bearer`, managed by the SDK |
-| **OAuth client ID** | A CLI, bot, or service needs a signed-in account: Pipeline execution, account credits, or App credentials | Self-register a public client with one request ([below](#get-an-oauth-client-id)), or let `aomi account login` register one for you | Not a secret. The SDK exchanges it for resource-bound tokens |
-| **App key** | You call a **private** App. Default and public Apps never need one | The Aomi team issues the first key for a private App to its owner's account; that account can then rotate it ([below](#app-keys-for-private-apps)) | `Aomi-App-Key` header: the `apiKey` client option, CLI `--api-key`, or `AOMI_API_KEY` |
+| **Guest session** (default) | You evaluate Aomi, run scripts, or call `aomi/main` and other public agents | Nothing to obtain. `new Aomi({ baseUrl })` creates an anonymous session on the first protected call | `Authorization: Bearer`, managed by the SDK |
+| **OAuth client ID** | A CLI, bot, or service needs a signed-in account: Pipeline execution, account credits, or package secrets | Self-register a public client with one request ([below](#get-an-oauth-client-id)), or let `aomi account login` register one for you | Not a secret. The SDK exchanges it for resource-bound tokens |
+| **Partner user token or agent key** | You call a `partner` agent. Public agents never need one | Your backend signs a user token with the agent's `user_token_key`, or the agent's builder issues an access key ([below](#partner-agents)) | User token as described below; an agent key in the `Aomi-Agent-Key` header (the `apiKey` client option, CLI `--api-key`, or `AOMI_API_KEY`) |
 | **Account bearer** | Your host already holds a signed-in Aomi account session, such as the widget or a same-origin app | Minted by the host session. The widget does this for you | `Authorization: Bearer`, supplied through `getAccountBearer` |
 
 <Tip>
-  An example that reads `AOMI_API_KEY` only needs it for a private App. If you use the default Agent or a public App, leave it unset.
+  An example that reads `AOMI_API_KEY` only needs it for a `partner` agent. For `aomi/main` and other public agents, leave it unset.
 </Tip>
 
 <Note>
   If a guest request returns `403` with `insufficient_scope`, the environment does not allow that operation for guests. Sign in with [OAuth](#oauth-for-a-service-or-cli) and retry.
 </Note>
 
-To choose between the hosted portal, the widget, the SDK, and building your own App, see [Choose a surface](/integrate/choose-surface).
+To choose between the hosted portal, the widget, the SDK, and building your own package or agent, see [Choose a surface](/integrate/choose-surface).
 
 Choose the caller authentication path that matches where your code runs.
 
@@ -152,7 +152,7 @@ The response contains your `client_id`. Registration enforces these rules:
 | --- | --- |
 | `https://aomi.chat/v1/agent` | `agent:read agent:write agent:actions:resolve offline_access` |
 | `https://aomi.chat/v1/pipeline` | `pipeline:catalog pipeline:execute offline_access` |
-| `https://aomi.chat/v1/account` | Only the `account:*` scopes you need, such as `account:apps:read account:credentials:read` |
+| `https://aomi.chat/v1/account` | Only the `account:*` scopes you need, such as `account:packages:read account:credentials:write` |
 
 <Warning>
   A self-registered client is bound to the one resource it was registered for. Using it for another resource fails with `invalid_target` ("OAuth client is bound to another Aomi resource"). Register one client per resource, and request only that resource from the SDK, for example `aomi.auth.login({ for: "agent" })`. For one SDK client that covers both Agent and Pipeline, ask the Aomi team for a provisioned client ID.
@@ -215,11 +215,18 @@ const grantStore: AomiOAuthGrantStore = {
   Treat the stored value like a password. It can contain rotating refresh grants. Use an encrypted database, secret manager, OS keychain, or an owner-only local file. Never print or commit it.
 </Warning>
 
-Use the store interface exported by your installed client version. See the runnable device example in the [`aomi` repository](https://github.com/aomi-labs/aomi/tree/main/apps/examples/headless-client/src/oauth).
+Use the store interface exported by your installed client version. See the runnable device example in the [`aomi` repository](https://github.com/aomi-labs/aomi/tree/main/examples/headless/src/oauth).
 
 ## Browser and widget access
 
 For a separate-origin web application, use [widget authentication](/integrate/ui/widget). Its wallet or provider proof creates an origin-bound session for that host application.
+
+The widget handles sign-in, explicit wallet/provider linking, and account merge
+offers. Linking another sign-in method does not grant automatic signing. Guest
+chat recovery on the first-party portal does not apply to a separate-origin
+widget, and hosted widgets do not offer the portal's **Switch to that account
+instead** action. See [Sign in and manage wallets](/guides/accounts-and-wallets)
+for the user flow.
 
 Standalone browser OAuth is available only to provisioned integrations. It uses a redirect URI, PKCE, and memory-only browser credentials. Do not copy the device-flow grant store into browser code.
 
@@ -227,104 +234,65 @@ Standalone browser OAuth is available only to provisioned integrations. It uses 
 
 Supplying your own OAuth tokens? The exact resource audiences, required scopes, and failure statuses are documented in the [Authentication reference](/api-reference/authentication).
 
-## Select an App
+## Select an agent
 
-Agent calls use Auto routing by default, which needs no Application ID and no App key. Pin one deployed App with Direct routing:
+Agent calls go to `aomi/main` unless you name another agent, as `publisher/name`:
 
 ```ts
-await aomi.agent.run("Quote this swap.", {
-  target: { mode: "direct", applicationId: 123 },
+await aomi.agent.run("Where should I put 500 USDC?", {
+  target: { agent: "alice/saver" },
 });
 ```
 
-```bash
-aomi chat "quote this swap" --application-id 123 --new-session
-```
+Over HTTP, pass `agent` in the body of the first turn of a session. A session keeps its agent; naming another is refused with `thread_agent_mismatch`. An unknown agent is `404 agent_not_found`, and a browser origin the agent's `allowed_origins` does not list is `403 origin_not_allowed`. See [Agents](/build/agents).
 
-An Application ID is the canonical identity of a hosted App. App names can be ambiguous across hosted deployments, so use the ID when identity matters. `aomi app list` prints the name and `applicationId` of each App available to your account. See [Choose a surface](/integrate/choose-surface#find-your-application-id-and-activate-your-app) for activation.
+## Partner agents
 
-## App keys for private Apps
+An agent with `audience = "partner"` admits only callers its builder vouches for:
 
-An App key is an access boundary for one or more **private** Apps. It is checked in addition to caller authentication. Default Apps and public, active Apps never require one.
-
-| Situation | Result |
-| --- | --- |
-| Public App, no key | Allowed |
-| Private App, no `Aomi-App-Key` header | `401` |
-| Private App, key not scoped to that App | `403` |
-
-Pass the key once on the client. The SDK sends it as the `Aomi-App-Key` header:
+- **User tokens.** The builder puts an Ed25519 public key in the agent's `user_token_key`. Your backend signs a short-lived token per user with the private key, and the client sends it with each request as the `Aomi-Agent-Token` header. The token is a JWT signed with `EdDSA` whose claims are `iss` = your publisher, `aud` = the agent id (`alice/desk`), `sub` = your user's id, `exp`, and `jti` (an id you can revoke). Aomi refuses an expired token, one for another agent, or a revoked `jti`, and binds a `sub` to the Aomi account that first uses it. The TypeScript client has no option for this header yet; add it to your requests yourself.
+- **Agent keys.** A server-side key for the agent, sent as the `Aomi-Agent-Key` header (the client's `apiKey` option).
 
 ```ts
 const aomi = new Aomi({
-  baseUrl: process.env.AOMI_BASE_URL!,
-  apiKey: process.env.AOMI_API_KEY, // only for a private App
+  baseUrl: "https://aomi.chat",
+  apiKey: process.env.AOMI_API_KEY, // only for a partner agent
 });
 ```
 
-```bash
-aomi chat "run the selected App" \
-  --application-id 123 \
-  --api-key "$AOMI_API_KEY"
-```
+Keep either credential on a server. Never put it in browser code, prompts, URLs or logs. Neither replaces an OAuth account grant or authorizes a wallet signature.
+{/* <!-- verify: (decision) how a builder issues an agent key: neither the CLI nor Aomi Build has a command or page for it yet (checked 2 Dec on the integrate stack). --> */}
 
-### Create an App key
+## Package activation and person secrets
 
-App keys look like `aomi-` followed by 64 hex characters, and Aomi always generates them. The first key for a private App is issued by the Aomi team to the owner's account. After that, an account that holds an active key for the App can mint additional or replacement keys and revoke old ones. There is no portal screen for App keys today; call the account endpoint from a signed-in `aomi.chat` session:
-
-| Method | Path | Body | Returns |
-| --- | --- | --- | --- |
-| `GET` | `/api/account/app-keys` | None | Your keys' metadata: prefix, label, Apps, and status. Never the full key |
-| `POST` | `/api/account/app-keys` | `{ "apps": ["my-app"], "label": "server" }` | `app_key` (the full key, shown once) and its metadata |
-| `DELETE` | `/api/account/app-keys/{key_hash}` | None | The revoked key's metadata |
-
-`apps` lists App names that are loaded on the runtime. An unknown name returns `400`; a private App your account holds no key for returns `403`. Store the returned `app_key` in a secret manager immediately; later reads return only its prefix.
-
-An App key does not replace an OAuth account grant, own an Agent session, or authorize a wallet signature. Keep it on a server. Never put it in browser code, prompts, URLs, or logs. The [widget](/integrate/ui/widget) has no App-key input, so private Apps are not available through the widget.
-
-<Warning>
-  Do not copy older examples that use `X-API-Key`, `/api/chat`, or a message in the query string. Current Agent calls use the versioned `/v1/agent` resource and the `Aomi-App-Key` header when an App key is required.
-</Warning>
-
-## Account-owned App credentials
-
-App credentials are user-supplied keys for one deployed App, such as an exchange API key declared by a CEX App. They are separate from App keys, OAuth grants, model-provider BYOK keys, and temporary `aomi secret` values. The helpers ship in client 0.9.4 and newer and require a deployment that supports them.
-
-Use a signed-in OAuth client and the canonical Application ID returned by `aomi.raw.listAccountApps(sessionId)`. The session ID supplies request context; it is not an authentication credential.
+A person turns packages on and off, activates private packages and stores their own secrets for a package's `person` slots. From TypeScript, with a signed-in account:
 
 ```ts
-const apps = await aomi.raw.listAccountApps(sessionId);
-console.log(apps);
-
-const status = await aomi.raw.getAppCredentialsStatus(sessionId, applicationId);
-console.log(status); // Slot names and configuration state, never saved values
-
-await aomi.raw.setAppCredential(sessionId, applicationId, slotName, secretValue);
-await aomi.raw.replaceAppCredential(sessionId, applicationId, slotName, rotatedValue);
-await aomi.raw.removeAppCredential(sessionId, applicationId, slotName);
+const catalog = await aomi.account.packages.list({ threadId });
+await aomi.account.packages.activate(code);                       // a private package's activation code
+await aomi.account.packages.setChoice(packageId, true, { threadId });
+await aomi.account.packages.setSecret(packageId, "EXCHANGE_API_KEY", value);
+await aomi.account.packages.clearSecret(packageId, "EXCHANGE_API_KEY");
 ```
 
-Acquire values in a private input or secret store. Do not put them in Agent prompts, URLs, logs, screenshots, or committed example files. Only use slots declared by the App. Saving one slot leaves other slots untouched; removing a required slot makes that App require setup again.
+`packageId` is the numeric id from `list`. Signed in with a session, the SDK calls `/api/account/packages` on its `baseUrl`; with an OAuth grant (as the CLI after `aomi login`) it calls the public API's `/v1/account/packages`. An OAuth client calls the public API's `/v1/account/packages` (`/activate`, `/{packageId}`, `/{packageId}/choice`, `/{packageId}/secrets/{slot}`) with an exact Account resource grant (`account:packages:read`, `account:packages:write`, `account:credentials:write`). Agent and Pipeline grants do not authorize them, and guests cannot keep package secrets.
 
-With OAuth, the SDK uses `/v1/account/apps/{applicationId}/secrets` and an exact Account resource grant. Agent and Pipeline grants do not authorize credential management. The SDK acquires the needed grant lazily when using `auth: oauth(...)`. Guests cannot manage persistent App credentials.
-
-The CLI exposes the same operations:
+From the CLI:
 
 ```bash
-aomi app list
-aomi app credentials status <application-id>
-aomi app credentials set <application-id> EXCHANGE_API_KEY
-aomi app add <application-id>
+aomi library activate                              # code from stdin or a prompt
+aomi library connect alice/exchange EXCHANGE_API_KEY
+aomi library disconnect alice/exchange EXCHANGE_API_KEY
 ```
 
-`set` reads the value from a hidden terminal prompt, or from stdin in a non-interactive process. The value is never a positional argument.
+`connect` reads the value from a hidden terminal prompt, or from stdin in a non-interactive process. The value is never a positional argument. See [Secrets](/build/secrets).
 
-### Temporary session secrets and model keys
+### Session secrets and model keys
 
-Two other stores are separate from App keys and App credentials:
+Two other stores are separate from agent access and package secrets:
 
-- `aomi secret add NAME=value` sends a value to Aomi for the current Agent session only. `aomi secret list` and `aomi secret clear` manage it.
-- Model-provider BYOK keys (`anthropic`, `openai`, `openrouter`) fund inference. Set them with the REPL `/key` command or `--provider-key`, and select them with `--inference-funding user_byok`.
+- `aomi secrets add NAME` sends a value (from stdin or a prompt) to Aomi's in-memory store for your client. Aomi reads it for model keys and payment settings only; it never fills a package's `[[secrets]]` slot. `aomi secrets list` and `aomi secrets clear` manage it.
+- Model keys (your own `anthropic`, `openai` or `openrouter` key) fund inference directly. Manage them with `aomi model-keys`. See [Auth and keys](/build/keys#model-keys).
 
 ## Account credits
 
@@ -336,4 +304,4 @@ console.log(position.included.remaining_microusd);
 console.log(position.bank.balance_microusd);
 ```
 
-This read requires an account credential accepted by the selected environment. The [runnable account example](https://github.com/aomi-labs/aomi/blob/main/apps/examples/headless-client/src/account/credits.ts) also covers explicit, idempotent top-up and recovery; it does not make purchases unless you opt in.
+This read requires an account credential accepted by the selected environment. The [runnable account example](https://github.com/aomi-labs/aomi/blob/main/examples/headless/src/account/credits.ts) also covers explicit, idempotent top-up and recovery; it does not make purchases unless you opt in.

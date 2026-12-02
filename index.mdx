@@ -1,6 +1,6 @@
 ---
 title: "Introduction"
-description: "Use Aomi to turn plain-language intent into simulated, wallet-signed transactions across EVM and Solana, or deploy your own onchain Apps."
+description: "Use Aomi to turn plain-language intent into simulated, wallet-signed transactions across EVM and Solana, or publish your own packages and agents."
 ---
 
 Aomi is the execution harness for onchain AI. It turns plain-language
@@ -15,10 +15,10 @@ user's own key signs it. Aomi supports EIP-7702/4337 account abstraction and
 Solana broadcast. A transaction that fails simulation never reaches a
 signature.
 
-Aomi also hosts custom Apps. You provide the APIs, skills, and system prompt
-as a plugin. The runtime loads the plugin without a restart. Users can access
-your App through a widget in your UI, Telegram, or Discord. You own the App,
-and Aomi hosts it.
+Aomi also hosts what you build. A **package** teaches the agent a protocol or
+an API: skills, contract rules the host enforces, and optional tools in Rust.
+An **agent** bundles packages into a persona people chat with in the web app, a
+widget on your site, Telegram, MCP or the CLI. You publish both; Aomi hosts them.
 
 {/* Each clip uses the same 16:10 box (one capture is 16:9) so the tiles match. */}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "1rem" }}>
@@ -87,28 +87,27 @@ your terminal.
     or add user-approved transactions to any app.
   </Card>
   <Card title="Choose a surface" icon="signs-post" href="/integrate/choose-surface">
-    Portal, widget, SDK, or your own App, and the credentials each one needs.
+    Web app, widget, SDK, or your own agent, and the credentials each one needs.
   </Card>
 </CardGroup>
 
 ## How to build
 
-You can build **Aomi Apps** as plugins similar to [ChatGPT
-plugins](https://chatgpt.com/plugins) and [Claude
+You build **packages** and **agents**, much like [Claude
 connectors](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities),
-but for onchain execution. Wrap your API as a small set of tools, add a
-system prompt, and deploy it. The runtime loads your plugin, and your agent
-inherits simulation, non-custodial signing, and every supported channel.
+but for onchain execution. Write a package's skills and contract rules (no code
+needed), add Rust tools when you need them, and publish with `aomi build`. Your
+agent inherits simulation, non-custodial signing, and every supported channel.
 
 <CardGroup cols={3}>
-  <Card title="Overview" icon="hammer" href="/build">
-    What an Aomi App is and the four steps from idea to live.
+  <Card title="Concepts" icon="hammer" href="/build">
+    Packages, agents, publishers and releases.
   </Card>
-  <Card title="Quickstart" icon="rocket" href="/build/first-app">
-    From an empty folder to a deployed App in about ten minutes.
+  <Card title="Quickstart" icon="rocket" href="/build/quickstart">
+    Publish a text-only package in about ten minutes, no Rust.
   </Card>
-  <Card title="Developer Platform" icon="layer-group" href="/build/developer-platform">
-    Create, deploy, and operate Apps from the browser at build.aomi.dev.
+  <Card title="Aomi Build" icon="layer-group" href="/build/developer-platform">
+    Manage packages, agents, releases and keys at aomi.build.
   </Card>
 </CardGroup>
 

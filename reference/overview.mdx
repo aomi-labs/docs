@@ -9,12 +9,16 @@ Technical reference for everything you can call, configure, or extend.
 ## Build
 
 <CardGroup cols={2}>
-  <Card title="Rust SDK" icon="cube" href="/build/plugins/rust-sdk">
-    Rust SDK for building agentic applications. ChatApp, builder pattern, custom tools.
+  <Card title="SDK reference" icon="cube" href="/build/reference/sdk">
+    `aomi-sdk` 8: tools, outcomes, HTTP, secrets, chain reads, testing.
   </Card>
 
-  <Card title="Aomi App" icon="hammer" href="/build/plugins/aomi-app">
-    Construct and deploy Aomi Apps with the Rust SDK.
+  <Card title="aomi.toml reference" icon="hammer" href="/build/reference/aomi-toml">
+    Every field of a package's and a project's `aomi.toml`.
+  </Card>
+
+  <Card title="aomi build" icon="wrench" href="/build/reference/cli">
+    Make, check and publish packages and agents.
   </Card>
 
   <Card title="Client CLI" icon="terminal" href="/reference/client-cli">
@@ -29,8 +33,8 @@ Technical reference for everything you can call, configure, or extend.
     HTTP endpoints, SSE streams, and request/response payloads.
   </Card>
 
-  <Card title="Apps & Authentication" icon="key" href="/reference/apps-and-authentication">
-    How API keys, Aomi Apps, and sessions work together.
+  <Card title="Authentication" icon="key" href="/integrate/authentication">
+    How credentials, agents, and sessions work together.
   </Card>
 
   <Card title="Sessions" icon="clock-rotate-left" href="/reference/sessions">
@@ -42,7 +46,7 @@ Technical reference for everything you can call, configure, or extend.
 
 <CardGroup cols={2}>
   <Card title="Runtime" icon="server" href="/reference/runtime">
-    How the runtime executes an App turn. Model loop, transaction harness, streaming.
+    How the runtime executes an agent turn. Model loop, transaction harness, streaming.
   </Card>
 
   <Card title="Simulation Reference" icon="flask" href="/reference/simulation-reference">

@@ -33,7 +33,7 @@ catalog operation, stage it, and simulate it in one request. Use separate
 `stage` and `simulate` calls when your application already has explicit
 chain actions.
 
-A Build records its origin: the App, active skills, and catalog operations that
+A Build records its origin: the agent, packages, and catalog operations that
 assembled it. This makes the result inspectable without treating rendered model
 text as execution evidence.
 
@@ -67,7 +67,7 @@ revision and typed result.
 
 ## Signing authority
 
-The active wallet policy decides who may sign. The App and model do not receive
+The active wallet policy decides who may sign. The agent, packages and model do not receive
 private keys and do not choose a broader signing mode at commit time.
 
 A request can lead to:
@@ -80,48 +80,16 @@ A request can lead to:
 The broadcaster recorded in the staged action constrains where submission may
 occur. It does not grant signing authority.
 
-## Plugin routes
+## Continuations
 
-A Rust plugin can return a `ToolReturn` that suggests the next host step.
-Use route bindings for workflows in which a wallet signature or transaction
-result must feed a later plugin tool.
+A package tool that stages transactions or requests a signature can name the tool to call afterwards with `.then(tool, note, &state)`. When the person signs, rejects, or the transaction confirms, the host calls that tool with the result in `ctx.continuation()`:
 
 ```rust
-use aomi_sdk::{ToolReturn, host};
-use serde_json::json;
-
-let routed = ToolReturn::route(json!({ "quote_id": quote.id }))
-    .next(|next| {
-        next.add::<host::EvmCommitMessage>(json!({
-            "typed_data": quote.typed_data
-        }))
-        .bind_as("signature");
-    })
-    .after::<SubmitQuote>(json!({ "quote_id": quote.id }))
-    .awaits("signature")
-    .build();
+Ok(Outcome::sign(json!({ "quote": quote.id }), SignRequest::typed_data(quote.typed_data, "Sign the order"))
+    .then("submit_quote", "submit the signed order", &json!({ "quote_id": quote.id })))
 ```
 
-Preserve the tool-produced arguments and bound artifacts exactly. The host
-injects the bound value into the awaiting tool arguments. Do not ask the model
-to reconstruct a signature, transaction hash, quote ID, or route ID.
-
-## Host namespaces
-
-Plugins request only the host tool sets they use:
-
-| Namespace | Capability |
-| --- | --- |
-| `evm-core` | Full EVM read, stage, simulate, message-signing, and commit surface |
-| `evm-reads` | EVM account, contract, context, and read calls |
-| `evm-sim` | EVM staging and simulation without commit tools |
-| `svm-core` | Full SVM catalog |
-| `svm-reads` | SVM account, program, token, and context reads |
-| `svm-write-ix` | Instruction-list stage, simulate, and commit lane |
-| `svm-write-tx` | Complete-transaction stage, simulate, and commit lane |
-
-Use `namespaces = []` for an App that only calls an external API. Namespace
-selection controls tool visibility; it does not authorize a signature.
+The host injects the signature, transaction hash and commit state; your tool reads them from `ctx.continuation()`. Do not ask the model to reconstruct a signature, transaction hash or quote ID. See [Rust packages](/build/packages/rust#outcomes).
 
 ## The invariant
 

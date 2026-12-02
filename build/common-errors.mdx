@@ -1,58 +1,71 @@
 ---
 title: "Common errors"
-description: "Diagnose common failures when building and shipping an Aomi App. Each issue includes its likely cause and a practical fix."
+description: "What aomi build, the publish checks and the sandbox refuse, and how to fix it."
 ---
 
-These are the failures contributors hit most often. Each accordion title is the literal error or symptom, so you can search this page for what you see in your terminal.
+A refused CLI command prints `error: code: message` and exits 1. A tool call the host refuses shows the code to the model, and a fixture expects it as `"refused"`; a package's own error (from `err(…)` or the SDK) is `"error"`.
 
-<AccordionGroup>
-  <Accordion title="SDK version mismatch: plugin=X, host=Y">
-    <Warning>
-    `aomi-run` refuses to load a plugin whose pinned `aomi-sdk` does not match `aomi-run`'s own version. The loader gates on an exact match, so a plugin built against a different SDK never runs.
-    </Warning>
+## Making a project
 
-    For a local run, pin the plugin's `aomi-sdk` to the version your installed `aomi-run` reports in its boot banner (the `(aomi-sdk X.Y.Z)` on the first line at startup):
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `project_exists` | `aomi build init` found an `aomi.toml` in the folder. | Use another folder, or add packages with `aomi build new package`. |
+| `name_invalid` | A publisher, package or agent name is not `[a-z0-9-]`, or a tool name is not `[a-z][a-z0-9_]*`. | Rename it; for `init`, pass `--name`. |
+| `package_exists`, `agent_exists`, `tool_exists` | The name is taken in this project or crate. | Pick another name. |
+| `not_a_package` | The folder has no `aomi.toml`. | Pass `--package <name>` or run inside the package folder. |
+| `package_macro_missing` | `tool add` found no `aomi_sdk::package!(…)` in `src/lib.rs`. | List the tool in `package!` yourself. |
 
-    ```toml Cargo.toml
-    [dependencies]
-    aomi-sdk = "=X.Y.Z"   # match the version aomi-run prints at startup
-    ```
+## Checking and publishing
 
-    When you go to ship, pin instead to the platform's `required_sdk_version` so CI and the backend accept the build. Run `aomi-build sdk check` for the current requirement (it moves often), which can differ from whatever `aomi-run` you have installed.
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `manifest_invalid` | `aomi.toml` breaks a rule: unknown field, unknown chain word or tag, a `check` naming an argument the ABI or IDL does not have, a `write` not in the interface. The message names the field. | Fix the field; `aomi build doctor` shows every finding at once. |
+| `contract_mismatch` | `world` (or a component's reported world) is not the one this host runs: "world N; this host runs 1". | Set `world = 1` and build with `aomi-sdk` 8. |
+| `manifest_invalid`: "[package] contract is the name before SDK 8; write world = 1" | An SDK 7 manifest key. | Rename `contract` to `world`. |
+| `bundle_invalid` | The packed bundle is malformed, or a path points outside the package. | Keep every file the manifest names inside the package folder. |
+| `not_a_component` | The `.wasm` is not a component for the `aomi:package` world. | Build with `aomi build test` / `publish`, or `cargo build --target wasm32-wasip2 --release`. |
+| `tools_invalid` | A tool's name, description or argument schema breaks the rules, or two tools share a name. | Check `NAME` and the `Args` type. |
+| `too_large`, `compile_too_slow` | The component is over the size limit or takes too long to compile. | Drop heavy dependencies; build in release mode. |
+| `descriptor.json … run aomi build gen` | `onchain!()` found no descriptor (a compile error). | Run `aomi build gen` and commit `generated/descriptor.json`. |
+| `manifest_invalid`: "the component was not compiled from this descriptor.json with aomi_sdk::onchain!()" | The component was built from an old descriptor, or a package with `[onchain]` entries and tools does not call `onchain!()`. | Call `aomi_sdk::onchain!();` (feature `evm`), run `aomi build gen`, build again. |
+| `onchain_missing` | `aomi build gen` on a package with no `[onchain]` section. | Add an entry with `aomi build onchain add`. |
+| `fixtures_failed` | `aomi build test`: some cases failed; the report lists each case's message. | See [Fixtures](#fixtures). |
+| `fixture_invalid` | A `--case` names no file in `fixtures/`, or a text-only package has fixture cases. | Check the file stem; text-only packages have no tools to call. |
 
-    <Warning>
-    For a ship build, pin exactly to the platform's required version. Run `aomi-build sdk check` to read it, or `aomi-build sdk fix` to set it, then pin with a leading `=`. Do not hardcode a number from this page; it moves.
-    </Warning>
-  </Accordion>
+## Builder keys and releases
 
-  <Accordion title="aomi-run: command not found (after installing the toolchain)">
-    <Warning>
-    Installing with `--features cli` alone builds only `aomi-build`. The `cli` feature does not include `aomi-run`.
-    </Warning>
+| Code | Cause | Fix |
+| --- | --- | --- |
+| usage: "Set AOMI_BUILDER_KEY or pass --key-file" | No builder key. | Create one in Aomi Build → **Keys**. |
+| `insufficient_scope` | The key lacks the capability, for example `package:promote` or `package:secrets`. | Create a key with it; `aomi build whoami` lists what a key holds. |
+| `not_found` | No such package, agent or release under your publisher. | Check the name; `aomi build whoami` lists yours. |
+| `release_unknown` | `promote` named a release number that does not exist. | `aomi build releases <kind> <name>`. |
+| `secret_invalid` | `secret set` named a slot that is not a builder slot of the release, or the value is over 64 KiB. | Check `aomi build secret list <package>`. |
+| `secrets_unavailable` | The server cannot store secrets right now. | Retry later. |
 
-    There are two binaries: `aomi-build` (the `cli` feature) and `aomi-run` (the `dev-runtime` feature). Install with both features so the `dev-runtime` feature builds `aomi-run`:
+## In the sandbox
 
-    ```bash
-    cargo install aomi-sdk --locked --features cli,dev-runtime
-    ```
-  </Accordion>
+Host refusals (a fixture's `"refused"`):
 
-  <Accordion title="No --version flag on the binaries">
-    <Warning>
-    Neither binary (`aomi-build` and `aomi-run`) accepts `--version`. Running it errors instead of printing a version.
-    </Warning>
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `http_host_not_allowed` | The tool called a host not in `[network] hosts`. | Add the host. |
+| `http_redirect_refused` | The reply was a redirect; the host does not follow them. | Call the final URL. |
+| `http_limit`, `chain_read_limit` | More requests or chain reads in one call than `[limits]` allows. | Batch, or raise the limit within the host's caps. |
+| `http_paced` | A `[network] pace` limit held the request too long. | Lower the rate or raise `max_wait`. |
+| `chain_not_allowed`, `chain_method_not_allowed` | A read of a chain the agent does not have in scope, or a JSON-RPC method that is not allowed. | Read only the call's chains; use the `chain` helpers. |
+| `secret_missing` | A required secret slot has no value. | Set it (`aomi build secret set`) or ask the person to add theirs. |
+| `prepared_not_declared`, `sign_not_declared` | A stage outcome of a family, or a signature request of a kind, that `[capabilities]` does not declare. | Add it to `[capabilities] transactions` or `[[capabilities.signatures]]`. |
+| `package_timeout`, `package_memory` | The call ran past `timeout_s` or `memory_mib`. | Do less per call, or raise the limit within the host's caps. |
 
-    Use `--help` to confirm an install and see the available commands:
+Package errors from the SDK (a fixture's `"error"`):
 
-    ```bash
-    aomi-build --help
-    aomi-run --help
-    ```
-  </Accordion>
-</AccordionGroup>
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `unknown_tool` | The call named a tool the package does not export. | List it in `package!`. |
+| `invalid_args` | The arguments do not fit the tool's `Args` type. | Check the `Args` type and its doc comments. |
+| `invalid_json` | A reply body did not parse as the type you asked for. | Check the API's reply. |
 
-## Next
+## Fixtures
 
-<Card title="The CLI toolchain" href="/build/toolchain/aomi-build">
-The full reference for the two Rust binaries: `aomi-build` and `aomi-run`.
-</Card>
+A failing fixture names what differed: `expected data {…}, got data {…}`, a request no recorded exchange matched (with the request), or a recorded reply the call never used. Fix the tool or re-record the fixture; matching is strict on purpose.

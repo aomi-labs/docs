@@ -81,25 +81,25 @@ flowchart LR
 
 Start with the [widget](/guides/widget/quickstart) for a web app, or a [channel](/build/telegram) for chat platforms.
 
-## Build your own App and tools
+## Build your own package and agent
 
-When the Agent needs your own off-chain APIs, data, or domain rules, package them as an Aomi App. The runtime loads your tools next to its own, so the Agent can call your API and then build and simulate the resulting transaction in one turn.
+When the agent needs your own off-chain APIs, data, or domain rules, publish them as a package: skills, `[onchain]` rules and, if needed, Rust tools. The runtime loads your package next to its own, so the Agent can call your API and then build and simulate the resulting transaction in one turn.
 
 ```mermaid
 flowchart LR
-    Y["Your API or data"] --> T["Your App<br/>tools + system prompt"]
-    T --> R["Aomi runtime<br/>loads your tools"]
+    Y["Your API or data"] --> T["Your package<br/>skills + tools + onchain rules"]
+    T --> R["Aomi runtime<br/>runs your package"]
     R --> A["Agent turn<br/>your tools + simulation + signing"]
     A --> U["Users on any surface"]
 ```
 
-See [Build on Aomi](/build) and [Choose a surface](/integrate/choose-surface) to decide how users reach it.
+See [Build](/build) and [Choose a surface](/integrate/choose-surface) to decide how users reach it.
 
 ## Next steps
 
 <CardGroup cols={3}>
   <Card title="Choose a surface" icon="signs-post" href="/integrate/choose-surface">
-    Portal, widget, SDK, or your own App.
+    Web app, widget, SDK, or your own agent.
   </Card>
   <Card title="Provenance anchoring" icon="fingerprint" href="/examples/guardrail">
     A worked case study of the anchoring pattern.

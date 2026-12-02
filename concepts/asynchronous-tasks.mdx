@@ -21,7 +21,7 @@ Aomi claims one occurrence and runs it through the normal transaction pipeline.
 
 All three tools save an intent first. They do not execute or sign the underlying
 action during the scheduling turn. The task records its instruction, target
-App, source thread, owner, and a snapshot of the current user state.
+agent, source thread, owner, and a snapshot of the current user state.
 
 ## From saved intent to completed run
 
@@ -49,7 +49,7 @@ sequenceDiagram
 
 Saving a task captures its intent and execution context. A future run gets the
 wallet and chain context that existed when the task was created. The selected
-App must still be available when the task fires.
+agent must still be available when the task fires.
 
 Recurring schedules use the timezone from your settings. Whole-day schedules
 stay anchored to local wall-clock time across daylight-saving changes. The
@@ -75,7 +75,7 @@ tasks may run concurrently, so you should not depend on their relative order.
 The claim is not an exactly-once guarantee. If execution stops before clean
 completion, the lease expires and the occurrence can run again. A task is tried
 at most three times. After that, it is retained as a dead letter for inspection.
-App tools should therefore make retried side effects safe to recognize or
+Package tools should therefore make retried side effects safe to recognize or
 repeat.
 
 ### 4. Execute in a fresh thread

@@ -1,29 +1,30 @@
 ---
-title: "Agent Skills"
+title: "Coding-assistant skills"
 sidebarTitle: "Skills"
-description: "Install Aomi's build and transaction skills in an Agent Skills client or Codex."
+description: "Install Aomi's transaction and package-building skills in Claude Code, Codex or another coding assistant."
 ---
 
-Aomi publishes two operating procedures in the [`aomi-labs/skills`](https://github.com/aomi-labs/skills) repository:
+Aomi publishes two operating procedures for coding assistants in the [`aomi-labs/skills`](https://github.com/aomi-labs/skills) repository. These are **coding-assistant skills**, not the skills inside a [package](/build/packages/text-only#skills):
+{/* <!-- verify: (release) aomi-labs/skills `aomi-build` still teaches the SDK 7 `aomi-build` CLI (checked 2 Dec); rewrite it from aomi-sdk's `.agents/skills/package-builder` and settle its name before this page goes live. --> */}
 
 | Skill                                                                          | What it teaches                                                                                                  |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| [`aomi-transact`](https://github.com/aomi-labs/skills/tree/main/aomi-transact) | Drive the npm client CLI through Agent chat, Commit review and simulation, and explicit wallet execution. |
-| [`aomi-build`](https://github.com/aomi-labs/skills/tree/main/aomi-build)       | Turn an API, SDK, or product requirement into a Rust Aomi plugin that you ship as an App.                        |
+| [`aomi-transact`](https://github.com/aomi-labs/skills/tree/main/aomi-transact) | Drive the npm client CLI through Agent chat, Action review, EVM batch simulation, and explicit wallet execution. |
+| [`package-builder`](https://github.com/aomi-labs/aomi-sdk/tree/main/.agents/skills/package-builder) | Turn an API, protocol or product requirement into an Aomi package (and an agent), test it and publish it with `aomi build`. It lives in the `aomi-sdk` repository next to the SDK it teaches. |
 
 Skills are markdown instructions and supporting references. Your coding agent reads them and uses the local tools declared by the skill.
 
 ## Install
 
 <Tabs>
-  <Tab title="Agent Skills clients">
+  <Tab title="Skills-compatible clients">
     Install both skills from the canonical repository:
 
     ```bash
     npx skills add aomi-labs/skills
     ```
 
-    This path is intended for Agent Skills-compatible clients such as Claude Code, Cursor, Gemini CLI, and VS Code Copilot.
+    This path is intended for skills-compatible clients such as Claude Code, Cursor, Gemini CLI, and VS Code Copilot.
 
   </Tab>
 
@@ -42,14 +43,21 @@ Skills are markdown instructions and supporting references. Your coding agent re
 
 The skills and client CLI update independently. Installing or refreshing a skill does not upgrade a globally installed `aomi` binary.
 
-For transaction work, install or update the npm client separately:
+For transaction work, install or update the CLI separately after the matching
+release described in the [CLI reference](/reference/client-cli) is published:
 
 ```bash
-npm install -g @aomi-labs/cli@latest
+npm install -g @aomi-labs/cli@next
 aomi --version
 ```
 
-`aomi-transact` requires standalone CLI `0.2.0` or newer. Its first step checks the detected version and can use `npx @aomi-labs/cli@latest` when no global binary is available.
+The older `aomi-transact` procedure targets the client-packaged CLI: it requires
+client `0.6.0` or newer and can use `npx @aomi-labs/client@latest` when no global
+binary is available. Those version numbers do not describe the new
+`@aomi-labs/cli` package, now at 2.x. Check your
+installed skill's `SKILL.md` before using its fallback command or interpreting
+its version check. Client 0.10.0 contains only a deprecated CLI shim and needs
+the separate CLI package installed.
 
 ## Transaction workflow
 
@@ -60,31 +68,35 @@ aomi chat "swap 1 ETH for USDC" \
   --new-session \
   --public-key 0xYourAddress \
   --chain 1
-aomi tx list --json
-aomi tx export <commit-id> --format commit
-# Review the exported Commit and its simulation evidence before signing.
-aomi tx sign <commit-id>
+aomi tx list
+aomi tx simulate <action-id>
+aomi tx sign <action-id>
 ```
 
-The skill exports the exact durable Commit and reviews its intent and simulation
-before signing. `tx simulate` applies to legacy EVM Actions; it does not replace
-Commit review. Retain the original session, full Commit ID, and transaction hash
-when reconciling a payment. A bridge also needs destination settlement evidence.
+The skill treats a quote or chat answer as different from a pending Action. It lists the current Action before signing and simulates dependent EVM execution Actions together.
+
+Local CLI execution uses the configured wallet key. Account abstraction is prepared in the backend lane. The `--aa` and `--eoa` flags only assert the kind of the pending Action; the skill does not select an AA provider or implementation from the signing command.
 
 ## Security boundary
 
-The canonical `aomi-transact` manifest declares `risk_tier: L2` because it can sign and broadcast onchain transactions. Its default permissions are narrow:
+The older client-packaged `aomi-transact` manifest declares `risk_tier: L2`
+because it can sign and broadcast onchain transactions. Its documented default
+permissions are narrow:
 
-- shell commands are limited to `aomi` and `npx @aomi-labs/cli@latest`;
+- shell commands are limited to `aomi` and `npx @aomi-labs/client@latest`;
 - file reads and writes are limited to `~/.aomi/`, with identity files denied;
 - network access is limited to `aomi.chat` in the manifest;
 - no MCP tools are granted by the skill;
 - credential setup and transaction signing require an explicit user request;
-- the procedure reviews the exact Commit and its simulation evidence before signing.
+- the procedure lists a pending Action and simulates dependent EVM steps before signing.
 
-The CLI can also contact a user-supplied `--rpc-url` during wallet execution. Review that endpoint and the prepared Commit before authorizing a signing run.
+The CLI package move does not change an installed skill's allowlist. Use its
+current manifest as the authority; do not assume its old `npx` permission also
+permits `npx @aomi-labs/cli@latest`.
 
-The skill never invents or echoes a credential value. `aomi secret add` sends a temporary secret value to the Aomi backend and stores only its handle locally, so the backend becomes part of the credential's trust boundary. Persistent per-user App credentials use a separate Account API and never return saved values.
+The CLI can also contact a user-supplied `--rpc-url` during wallet execution. Review that endpoint and the prepared Action before authorizing a signing run.
+
+The skill never invents or echoes a credential value. `aomi secrets add` sends a temporary secret value to the Aomi backend and stores only its handle locally, so the backend becomes part of the credential's trust boundary. Persistent person secrets for a package use a separate Account API and never return saved values.
 
 ## Skills or MCP
 
@@ -92,9 +104,9 @@ The skill never invents or echoes a credential value. `aomi secret add` sends a 
 | ------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Control plane      | Instructions drive local CLI or build tools.                                 | A Streamable HTTP client calls the hosted Agent or Pipeline resource. |
 | Installation       | Install the repository or Codex plugin bundle.                               | Add one MCP URL and complete OAuth.                                   |
-| Transaction review | `aomi-transact` reviews and executes a durable Commit with a local signer. | Agent MCP hands a pending Action to a human wallet surface.           |
+| Transaction review | `aomi-transact` reviews and executes a local CLI Action with a local signer. | Agent MCP hands a pending Action to a human wallet surface.           |
 | State              | Local CLI records plus backend Agent sessions.                               | Account-owned Agent sessions or stateless Pipeline calls.             |
-| Best fit           | Guided transaction procedures and App authoring.                             | Hosted Agent turns or direct Pipeline discovery from any MCP client.  |
+| Best fit           | Guided transaction procedures and package authoring.                         | Hosted Agent turns or direct Pipeline discovery from any MCP client.  |
 
 You can install both. Their credentials and execution boundaries remain separate.
 
@@ -109,7 +121,7 @@ npx skills add aomi-labs/skills
 Then update the CLI independently if you use `aomi-transact`:
 
 ```bash
-npm install -g @aomi-labs/cli@latest
+npm install -g @aomi-labs/cli@next
 aomi --help
 ```
 

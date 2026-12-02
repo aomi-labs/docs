@@ -1,0 +1,141 @@
+---
+title: "Text-only packages"
+description: "Skills, [onchain] entries, money checks, builtin verifiers and review titles. No Rust."
+---
+
+A text-only package is a folder with an `aomi.toml`, Markdown skills and, if it touches contracts, their ABIs or IDLs. It adds no tools: the agent uses its built-in ones to read chain state, stage transactions and simulate them. What you add is knowledge (the skills) and rules (the `[onchain]` checks). Once Aomi verifies the package, the host holds every transaction to the rules.
+
+```text
+packages/evm-lend/
+  aomi.toml
+  skills/evm-lend.md
+  abi/pool.json          one per [onchain.<label>] on EVM
+  idl/staking.json       one per [onchain.<label>] on Solana
+  icon.svg               optional
+```
+
+Create one with `aomi build new package <name>` inside a project, or the first one with `aomi build init`.
+
+## The [package] section
+
+```toml
+[package]
+name = "evm-lend"                 # [a-z0-9-]; the id is <publisher>/evm-lend
+display_name = "Lend on Base"     # the Library card title
+description = "Supply to or withdraw from Aave V3 on Base, and read a position."
+icon = "icon.svg"                 # optional
+world = 1                         # the package world version this host runs
+chains = ["base"]                 # chain words, or "evm" / "svm" for a whole family
+tags = ["lending"]                # from a fixed list; used by tag: selectors and the Library filter
+skills = [
+  { id = "evm-lend", path = "skills/evm-lend.md", description = "Supply to or withdraw from Aave V3 on Base, and read a position." },
+]
+```
+
+Tags come from a fixed list: `lending`, `dex`, `bridge`, `staking`, `perps`, `prediction`, `payments`, `yield`, `rwa`, `nft`, `data`, `social`, `wallet`. The full field list is in the [aomi.toml reference](/build/reference/aomi-toml).
+
+## Skills
+
+A skill is a Markdown file the model loads when its `description` matches the conversation. Write it as instructions to a careful colleague:
+
+- Say **when** to use the package and **which steps** to take, in order.
+- Name the `[onchain]` labels and functions exactly (`stage supply on pool`).
+- Say what to check before staging (balances, allowances, caps, health factor) and to simulate everything together before asking for a signature.
+- Keep facts that change (rates, prices) out: tell the model how to read them.
+
+A package can have several skills, for example one per protocol feature. Keep each under a few hundred lines.
+
+## [onchain] entries
+
+Each `[onchain.<label>]` section is one contract (EVM) or program (Solana) the package uses. The label names it in skills, in code (`onchain!()` makes a module per label) and in its interface file: `abi/<label>.json` or `idl/<label>.json`.
+
+`aomi build onchain add` writes both the file and the section:
+
+```sh
+# Look an EVM address up in Aomi's contract registry (no sign-in; --chain is a word or an EVM id)
+aomi build onchain add pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 --chain base
+# A Solana program id needs no --chain
+aomi build onchain add staking MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD
+# Or bring the interface yourself, with one deployment per chain
+aomi build onchain add pool --file pool.abi.json --address base=0xA238… --address ethereum=0x8787…
+```
+
+Run it in the package's folder, or pass `--package <name>` (and `--root <dir>` outside the project). It writes the address and proposes, as comments, every writing function of the interface and the money checks it can infer: uncomment only the ones you confirm. The proposal includes admin functions, and a name the interface overloads (Aave's `supply`, `withdraw`) appears by its full signature, which is also how you write it in `write`, `check` and `title`.
+
+| Field | Meaning |
+| --- | --- |
+| `address` | The deployment on each chain, by chain word: `{ base = "0x…", ethereum = "0x…" }` or `{ solana = "Prog…" }`. All keys share one family. |
+| `write` | The functions (EVM) or instructions (Solana) the agent may stage. An overloaded EVM function is written with its full signature. |
+| `approval_spender` | The tokens this contract may be approved to spend: `true` for any ERC-20 in Aomi's catalogue on the chain, or the tokens by standard, naming other `[onchain]` labels: `{ erc20 = ["usdc", "weth"] }` (also `erc721`, `erc1155`). |
+| `native_value` | The writes that may carry native value (ETH sent with the call). |
+| `check` | Money checks, per write. See below. |
+| `verify` | A builtin verifier for calls `check` cannot express: `builtin/evm/<protocol>` or `builtin/svm/<protocol>`. |
+| `title` | What the person sees on the review card for each write. |
+
+An entry that is only an address, such as a token another entry names in `approval_spender`, needs no interface file.
+
+## Money checks
+
+`check` says, per write, what an argument (EVM) or account (Solana) must be. Once Aomi has verified the package's release, the host blocks any staged call that breaks one, whatever the model or a tool produced. An unverified release's checks do not count yet: its calls are covered only by verified packages that are on in the chat (see [Publishing](/build/publishing#who-gets-a-release)).
+
+```toml
+[onchain.pool.check]
+supply = { onBehalfOf = "$wallet" }          # credit only the person's wallet
+withdraw = { to = "$wallet" }                # pay only the person's wallet
+
+[onchain.gateway.check]
+depositETH = { "0" = "$pool", onBehalfOf = "$wallet" }   # an unnamed argument, by position
+```
+
+A value is one of:
+
+- `"$wallet"`: the wallet that signs.
+- `"$<label>"`: another `[onchain]` entry's address on the same chain, such as `"$pool"`.
+- an exact value, such as `"0x0000000000000000000000000000000000000000"` or `0`.
+
+On Solana, checks name accounts from the IDL, and `{ token_owner = "$wallet" }` checks that a token account belongs to the wallet:
+
+```toml
+[onchain.staking.check]
+deposit = { transfer_from = "$wallet", mint_to = { token_owner = "$wallet" } }
+```
+
+Write a check for every argument that decides **whose** money moves or **where** it goes: recipients, `onBehalfOf`, owners, receivers. `aomi build doctor` fails on a check that names an argument the interface does not have.
+
+## Builtin verifiers
+
+Some calls carry their meaning in encoded bytes (a router's path, a batched multicall) that a field check cannot see. For these, point `verify` at one of Aomi's builtin verifiers:
+
+```toml
+[onchain.router]
+address = { base = "0x…" }
+write = ["execute"]
+verify = "builtin/evm/uniswap"
+```
+
+The builtin checks the calls it knows. A write it does not check on a chain is refused at publish, with the gap listed. (Your machine does not have Aomi's built-in rows, so `aomi build test` lists this check under "checked only at publish".)
+
+The builtin ids, from [`evaluators.json`](https://github.com/aomi-labs/aomi-sdk/blob/main/spec/src/guards/evaluators.json) in `aomi-spec`:
+
+- `builtin/evm/…`: `aave`, `aave_v4`, `across`, `aerodrome`, `arbitrum_bridge`, `avantis`, `cctp`, `circle_gateway`, `common_erc20`, `compound`, `convex`, `curve`, `eigenlayer`, `etherfi`, `kelp`, `krexa`, `lido`, `lifi`, `mantle_staked_eth`, `morpho`, `oneinch`, `permit2`, `renzo`, `rocket_pool`, `stargate`, `sushiswap`, `tycho`, `uniswap`, `zksync_era_native`, `zora`
+- `builtin/svm/…`: `jupiter`, `jupiter_lend`, `kamino`, `lifi_solana`, `marinade`, `meteora`, `orca`, `raydium`, `sanctum`, `setup`, `spl_token`
+
+## Titles
+
+```toml
+[onchain.pool.title]
+supply = "Supply {asset}"
+withdraw = "Withdraw {asset}"
+```
+
+`{arg}` names a token-address argument and shows as that token's symbol. When the symbol is unknown, the title is the words before the first `{`. Without a title, the card shows the package and the function.
+
+## Check and publish
+
+```sh
+aomi build doctor          # publish's checks, no build
+aomi build test            # pack and check exactly as publish will, run the fixtures
+aomi build publish --promote
+```
+
+See [Testing](/build/testing) and [Publishing](/build/publishing). When the built-in tools are not enough, add code: [Rust packages](/build/packages/rust).

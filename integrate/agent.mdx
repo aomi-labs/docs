@@ -107,17 +107,17 @@ Use UserState for wallet context only. Read wallet requests from typed Actions a
   Account abstraction and sponsorship are deliberately not part of `UserState`. They are backend authority, resolved per execution — the client never sends or stores them.
 </Note>
 
-## Choose Auto or Direct routing
+## Choose the agent
 
-Omit `target` to use Auto routing. Select one deployed App explicitly for Direct routing:
+Omit `target` to talk to `aomi/main`. Name another agent as `publisher/name`:
 
 ```ts
-await aomi.agent.run("Explain the tools available in this App.", {
-  target: { mode: "direct", applicationId: selectedApplicationId },
+await aomi.agent.run("Explain the tools you have.", {
+  target: { agent: "alice/saver" },
 });
 ```
 
-The SDK converts `target` to the wire `mode` and App selector fields. An App's canonical Application ID is distinct from a Pipeline catalog slug, session ID, or OAuth identity. Use an ID returned by your environment's App catalog.
+The SDK sends it as the `agent` of the session's first turn. A session keeps its agent; naming another for the same session is refused with `thread_agent_mismatch`. See [Agents](/build/agents).
 
 ## Interrupt work
 

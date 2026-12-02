@@ -1,11 +1,11 @@
 ---
 title: "Ship on Vercel"
-description: "Deploy an App-bound Aomi widget to Vercel and verify that the public frontend reaches the configured App."
+description: "Deploy an Aomi widget to Vercel and verify that the public frontend reaches its agent."
 ---
 
 ## Before you start
 
-You need an activated Aomi App, a working local widget, Node.js 20 or newer, and a Vercel account.
+You need a published agent (or `aomi/main`), a working local widget, Node.js 20 or newer, and a Vercel account.
 
 ## Build locally
 
@@ -30,8 +30,8 @@ NEXT_PUBLIC_AOMI_API_URL=https://aomi.chat
 NEXT_PUBLIC_AOMI_APPLICATION_ID=123
 ```
 
-Pass these values to `AomiWidget` through `apiUrl` and `applicationId`, replacing `123` with your activated App ID. Pass public provider identifiers through the selected `auth` object as shown in [Installation](/guides/widget/installation). Serve the embed over HTTPS and allow the production Vercel origin in your wallet provider settings when that provider requires it.
+Pass these values to `AomiWidget` through `baseUrl` and `agent`, using your agent id such as `alice/saver`, and add the production Vercel origin to the agent's `allowed_origins`. Pass public provider identifiers through the selected `auth` object as shown in [Installation](/guides/widget/installation). Serve the embed over HTTPS and allow the production Vercel origin in your wallet provider settings when that provider requires it.
 
 <Warning>
-  Never add App keys, provider secrets, paymaster credentials, or gas-policy credentials to frontend environment variables.
+  Never add builder keys, package secrets, provider secrets, paymaster credentials, or gas-policy credentials to frontend environment variables.
 </Warning>

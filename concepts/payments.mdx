@@ -1,27 +1,28 @@
 ---
 title: "Fees"
-description: "Understand what your App can charge, what Aomi charges you, and how each amount appears in Usage."
+description: "Understand what a package can earn, what Aomi charges builders and people, and how each amount appears in Usage."
 ---
 
-Aomi separates revenue from service charges. Your App can earn revenue from
+Aomi separates revenue from service charges. A builder can earn revenue from
 priced tools and supported transaction outcomes. Aomi charges for managed
-model usage and App hosting.
+model usage.
+
+{/* <!-- verify: (decision) whether SDK 8 packages can declare tool prices and outcome fees at all (the SDK 7 `<app>.pricing.toml` sidecar has no counterpart in aomi.toml at 2fefce469), and whether hosting is still charged per agent. Rewrite or drop the builder-revenue sections accordingly.  Also (L4, 2 Dec, from product-mono payment.rs): `model_cost = "builder"` runs only on a model key the builder assigns to the agent in Build (Model keys), else the turn is refused (`payment is required`); there is no Aomi-managed model access for builders, so the "Managed model usage" rows and the builder Usage example below have no code path. --> */}
 
 ## How the fee model works
 
 | Flow | What it covers | Who pays | How it settles |
 | --- | --- | --- | --- |
-| Tool fee | A successful call to a priced App tool | User | USDC through x402 |
+| Tool fee | A successful call to a priced package tool | User | USDC through x402 |
 | Outcome fee | A percentage of value moved by a supported transaction | User | In the signed transaction |
-| Managed model usage | Model inference funded by Aomi | App builder | Added to your Usage statement |
-| App hosting | Monthly hosting for an active App | App builder | Added to your Usage statement |
+| Managed model usage | Model inference funded by Aomi for an agent with `model_cost = "builder"` | Builder | Added to your Usage statement |
 
-Tool fees and outcome fees produce revenue for your App. Managed model usage
-and hosting are service charges.
+Tool fees and outcome fees produce revenue for the builder. Managed model usage
+is a service charge.
 
 ## Credits
 
-Aomi uses credits to price App tools and measure model usage.
+Aomi uses credits to price tools and measure model usage.
 
 **1 Aomi credit = $0.01 USD.**
 
@@ -30,8 +31,8 @@ Failed and blocked calls do not create a tool fee.
 
 ## Tool fees
 
-You set a flat price for each billable tool in `<app>.pricing.toml`. You also
-name the wallet that should receive the revenue.
+A priced tool has a flat price per successful call and names the wallet that
+receives the revenue.
 
 When a priced tool succeeds, Aomi records the fee for that user and
 beneficiary. Aomi can combine small balances before requesting payment. The
@@ -39,10 +40,6 @@ user then pays the beneficiary directly in USDC through x402.
 
 Aomi applies a **10% platform fee** to gross tool revenue. Your net revenue is
 the remaining 90%.
-
-<Card title="Configure tool prices" icon="code" href="/reference/app-pricing">
-  See the complete pricing file schema and examples.
-</Card>
 
 ## Outcome fees
 
@@ -64,26 +61,21 @@ revenue is the remaining 70%.
 
 ## Funding model usage
 
-Aomi checks who provides the model key for each App request.
+Aomi checks who provides the model key for each agent turn. An agent's `model_cost` says who pays: `builder` or `person`.
 
 | Funding source | Who pays the model provider | Charge from Aomi |
 | --- | --- | --- |
-| App-provided key | App builder | None |
-| User-provided key | User | None |
-| Aomi-managed key | Aomi, then the App builder | Provider cost plus 10% |
+| Builder's [model key](/build/keys#model-keys) | Builder | None |
+| Person's model key | Person | None |
+| Aomi-managed key | Aomi, then the builder (or the person's credits for `model_cost = "person"`) | Provider cost plus 10% |
 
 The selected model does not change when the funding source changes. If you use
 your own provider key, the provider bills that account directly and Aomi does
 not add a model charge.
 
-## App hosting
-
-Aomi charges **$10 per active App each calendar month**. Hosting appears as a
-service charge in Usage.
-
 ## Read your Usage statement
 
-Open **Operate > Usage** in the Developer Platform to review your statement.
+Open **Usage** in [Aomi Build](/build/developer-platform) to review your statement.
 
 <img
   src="/images/payments/usage-statement.jpg"
@@ -93,12 +85,12 @@ Open **Operate > Usage** in the Developer Platform to review your statement.
 
 | Summary | Meaning |
 | --- | --- |
-| Gross revenue | Amount collected from users for your Apps |
-| Platform fees | Aomi's share of App revenue |
-| Service charges | Managed model usage and App hosting |
+| Gross revenue | Amount collected from people for your packages |
+| Platform fees | Aomi's share of revenue |
+| Service charges | Managed model usage |
 | Net | Gross revenue minus platform fees and service charges |
 
-Use the App filter to review one App. The entries table shows when each charge
+Filter by package or agent to review one. The entries table shows when each charge
 or earning occurred.
 
 ## Worked examples
@@ -122,21 +114,18 @@ by the transaction.
 
 ### Builder Usage view
 
-Assume a builder operates eight active Apps and uses `$0.65` of
-Aomi-managed model access during the statement period. The Apps generate no
-user revenue during that period.
+Assume a builder's agents use `$0.65` of Aomi-managed model access during the
+statement period, and their packages generate no revenue.
 
 | Statement item | Calculation | Amount |
 | --- | --- | --- |
 | Gross revenue | No user payments collected | `$0.00` |
 | Platform fees | No revenue share without revenue | `$0.00` |
-| App hosting | `8 Apps x $10.00` | `-$80.00` |
 | Managed model usage | Provider cost plus markup | `-$0.65` |
-| Net | `$0.00 - $0.00 - $80.65` | `-$80.65` |
+| Net | `$0.00 - $0.00 - $0.65` | `-$0.65` |
 
-The negative net means the builder owes `$80.65` for service charges. If an
-App uses its own model key, its provider usage does not add an Aomi model
-charge.
+The negative net means the builder owes `$0.65` for service charges. With the
+builder's own model key, provider usage adds no Aomi model charge.
 
 ## Next
 
@@ -144,8 +133,8 @@ charge.
   <Card title="x402 payments" icon="money-check-dollar" href="/payments/x402">
     Learn how Aomi requests, verifies, and settles USDC payments.
   </Card>
-  <Card title="App pricing reference" icon="brackets-curly" href="/reference/app-pricing">
-    Configure tool prices, beneficiaries, and outcome fees.
+  <Card title="Auth and keys" icon="key" href="/build/keys">
+    Builder keys and model keys.
   </Card>
 </CardGroup>
 

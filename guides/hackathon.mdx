@@ -12,12 +12,12 @@ This page gets a hackathon team from zero to a working Aomi call fast, then sugg
     No UI needed, or a backend, bot, or agent: use the **SDK**. A React app that
     needs chat and wallet approval: use the **widget**. Just exploring: open
     [aomi.chat](https://aomi.chat). You do not need to build your own
-    App to call your own contract. See [Choose a surface](/integrate/choose-surface).
+    package to call your own contract. See [Choose a surface](/integrate/choose-surface).
   </Step>
   <Step title="Get the right credential (1 minute)">
     For most projects, you need **nothing**: the SDK and CLI start in guest mode.
     Sign in with OAuth only when a call returns `403` with `insufficient_scope`,
-    and use an App key only for a private App. See
+    and use an agent key or user token only for a `partner` agent. See
     [Which credential do I need?](/integrate/authentication#which-credential-do-i-need).
   </Step>
   <Step title="Make the first call (3 minutes)">
@@ -40,8 +40,9 @@ This page gets a hackathon team from zero to a working Aomi call fast, then sugg
     npx tsx first-call.ts
     ```
 
-    Prefer the terminal? Run `npx @aomi-labs/cli@latest chat "what can you do on Base?"`.
-    See [CLI](/reference/client-cli).
+    Prefer the terminal? After the CLI release described in the
+    [CLI reference](/reference/client-cli) is published, run
+    `npx @aomi-labs/cli@latest chat "what can you do on Base?"`.
   </Step>
 </Steps>
 
@@ -56,23 +57,23 @@ Aomi is the execution layer: it builds transactions, simulates them on a fork of
 | Off-chain provenance | Anchor logs, model outputs, or documents on chain so anyone can verify them later | Hash into a Merkle root, encode `registerRoot(bytes32)`, simulate, [verify before signing](/integrate/actions-and-signing#verify-before-you-sign). See [Provenance anchoring](/examples/guardrail) |
 | Payments and trading | Natural-language swaps, transfers, bridges, or a trading bot | Use the [Agent](/integrate/agent) with a [wallet adapter](/integrate/actions-and-signing), or the hosted portal for a demo |
 | Agents and tooling | Give an AI agent safe on-chain hands | Connect through [MCP](/guides/mcp) or the SDK; simulation and user approval stay in the loop |
-| Your own API | Make your service callable by the Agent | [Build an App](/build) that loads your tools into the runtime |
+| Your own API | Make your service callable by the agent | [Build a package](/build/quickstart) with your tools, and an agent if you want your own persona |
 
 ## Common hackathon snags
 
 | You see | Do this |
 | --- | --- |
-| An example reads `AOMI_API_KEY` and you have none | Leave it unset. Keys are only for private Apps |
+| An example reads `AOMI_API_KEY` and you have none | Leave it unset. Keys are only for `partner` agents |
 | `403` `insufficient_scope` | The operation needs a signed-in account. Run `aomi account login`, or [register an OAuth client](/integrate/authentication#get-an-oauth-client-id) |
-| Your App does not answer in the widget | Add [Direct routing](/guides/widget/quickstart#route-turns-to-your-app) with your Application ID |
-| "Conversation unavailable" or "the session is busy" with your App | Check the [App conditions](/integrate/choose-surface#worked-example-route-a-widget-to-your-app). The App may be unknown in this environment or not active yet |
-| Your App was deployed but never goes live | New Apps start inactive. Activation needs a token from the Aomi team; ask in Discord |
+| Your agent does not answer in the widget | Pass `agent="publisher/name"` and list your site in the agent's `allowed_origins` |
+| `agent_not_found` or `origin_not_allowed` | Check the [agent conditions](/integrate/choose-surface#worked-example-your-agent-in-a-widget). The agent may have no live release in this environment |
+| Your package was published but nobody gets it | Promote a release (`aomi build promote`), then turn the package on in the Library or list it in your agent |
 
 ## Learn more
 
 <CardGroup cols={3}>
   <Card title="Choose a surface" icon="signs-post" href="/integrate/choose-surface">
-    Portal, widget, SDK, or your own App.
+    Web app, widget, SDK, or your own agent.
   </Card>
   <Card title="Where Aomi fits" icon="diagram-project" href="/concepts/patterns">
     Patterns beyond trading.

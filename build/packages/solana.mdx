@@ -1,0 +1,223 @@
+---
+title: "Solana"
+description: "Solana packages: [onchain] programs with an Anchor IDL, account checks, and decoding unsigned transactions with svm::Transaction."
+---
+
+A Solana package works like an EVM one: an `[onchain]` entry per program, with its Anchor IDL in `idl/<label>.json`, checks on the accounts that decide whose money moves, and skills that tell the model what to stage. This page builds the [`solana-stake` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/solana-stake): Marinade liquid staking, first text-only, then with one tool.
+
+## 1. The program and its IDL
+
+```sh
+aomi build onchain add staking MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD --package solana-stake
+```
+
+An address without `0x` is looked up as a Solana program, so it needs no `--chain` (`--chain solana` is accepted too) and no sign-in. This writes `idl/staking.json` and an `[onchain.staking]` entry with the address, and proposes the writes and account checks it found as comments. If the registry does not have the program, pass the IDL yourself:
+
+```sh
+aomi build onchain add staking --file idl.json --address solana=MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD --package solana-stake
+```
+
+```text
+MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD  idl  staking  initialize  change_authority  add_validator  …  deposit  …  liquid_unstake  …  order_unstake  claim  …  idl/staking.json
+```
+
+Review the proposal: it is a starting point, not a check you have confirmed. It lists every instruction of the program, admin ones (`initialize`, `pause`, `config_marinade`, …) included; keep only the two the package stages. Below, `deposit`'s `mint_to` check is tightened from `"$wallet"` to `{ token_owner = "$wallet" }`, because `mint_to` is a token account.
+
+The IDL is what lets the agent stage instructions by name: it resolves fixed accounts and program-derived addresses, so the model passes only the accounts that vary.
+
+## 2. Writes, checks and titles
+
+```toml packages/solana-stake/aomi.toml
+[package]
+name = "solana-stake"
+display_name = "Stake SOL"
+description = "Liquid staking on Solana with Marinade: SOL to mSOL and back."
+world = 1
+chains = ["solana"]
+tags = ["staking"]
+skills = [{ id = "solana-stake", path = "skills/solana-stake.md", description = "Stake SOL for mSOL with Marinade, or unstake at once." }]
+
+[onchain.staking]
+address = { solana = "MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD" }
+write = ["deposit", "liquid_unstake"]
+
+[onchain.staking.check]
+deposit = { transfer_from = "$wallet", mint_to = { token_owner = "$wallet" } }
+liquid_unstake = { get_msol_from = { token_owner = "$wallet" }, get_msol_from_authority = "$wallet", transfer_sol_to = "$wallet" }
+
+[onchain.staking.title]
+deposit = "Stake SOL"
+liquid_unstake = "Unstake mSOL"
+```
+
+Checks on Solana name **accounts** from the IDL:
+
+- `"$wallet"`: the account is the signing wallet.
+- `{ token_owner = "$wallet" }`: the account is a token account the wallet owns.
+- `"$<label>"`: another `[onchain]` entry's address.
+
+The chain word is `solana`; the network is `mainnet`, `devnet` or `testnet`.
+
+## 3. The skill
+
+```markdown packages/solana-stake/skills/solana-stake.md
+# Stake SOL
+
+Stake SOL for mSOL with Marinade on Solana mainnet, or swap mSOL back to SOL at once. Both use nine decimals. Stage instructions on `staking` with `svm_stage_ix`. Its IDL resolves the fixed accounts and program-derived addresses: pass the remaining accounts by name in `encode.account_pubkeys`.
+
+## Stake
+
+1. Check the wallet's SOL. Leave enough for fees and the rent of a new token account.
+2. Derive the wallet's associated token account for the mSOL mint in the IDL. Read it with `svm_get_account_info`. If it does not exist, stage the Associated Token Program's `create_idempotent` first.
+3. Stage `deposit` with the amount in lamports, the wallet as `transfer_from` and that token account as `mint_to`.
+4. Simulate both instructions together and show the mSOL the wallet receives.
+```
+
+That is a complete text-only package. `aomi build test` and `aomi build publish --promote` work as in the [quickstart](/build/quickstart).
+
+## 4. A tool that checks a venue's transaction
+
+Many Solana venues return a ready, unsigned transaction. Before staging one, a tool should check it: no signatures yet, one signer who is the person's wallet, and only the programs you expect. `aomi_sdk::svm` (feature `svm`) decodes it.
+
+```toml packages/solana-stake/Cargo.toml
+[dependencies]
+# `svm` decodes the transaction; `evm` brings `onchain!()`, which every
+# package with `[onchain]` entries and tools compiles.
+aomi-sdk = { version = "8", features = ["svm", "evm"] }
+
+[dev-dependencies]
+aomi-sdk = { version = "8", features = ["svm", "evm", "testing"] }
+```
+
+Run `aomi build gen --package solana-stake` once, and commit `generated/descriptor.json`: `onchain!()` compiles it.
+
+```rust packages/solana-stake/src/lib.rs
+use aomi_sdk::svm::{Pubkey, Transaction, Version};
+use aomi_sdk::{Ctx, Family, Outcome, Result, StageTx, Tool, chain, err};
+use serde_json::json;
+
+// One module per `[onchain.<label>]`, from `generated/descriptor.json`:
+// `staking::ADDRESS` is Marinade's program. A package with `[onchain]`
+// entries and tools must compile this, or publishing refuses it.
+aomi_sdk::onchain!();
+
+/// Programs a staking transaction may call besides Marinade: compute budget
+/// and the associated token account program (to create the mSOL account).
+const HELPERS: &[&str] = &[
+    "ComputeBudget111111111111111111111111111111",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+];
+
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+pub struct StageStakeArgs {
+    /// The unsigned transaction, base64, exactly as the venue returned it.
+    transaction: String,
+}
+
+pub struct StageStake;
+
+impl Tool for StageStake {
+    const NAME: &'static str = "stage_stake";
+    const DESCRIPTION: &'static str =
+        "Check an unsigned Marinade staking transaction from a venue and stage it for review.";
+    type Args = StageStakeArgs;
+
+    async fn run(args: StageStakeArgs, ctx: &Ctx) -> Result<Outcome> {
+        let wallet = ctx
+            .wallet(Family::Svm)
+            .ok_or_else(|| err("no_wallet", "connect a Solana wallet"))?;
+        let tx = Transaction::from_base64(&args.transaction)?;
+        if !tx.is_unsigned() {
+            return Err(err(
+                "partly_signed",
+                "the transaction already carries a signature",
+            ));
+        }
+        if tx.message.header.required_signatures != 1 {
+            return Err(err("extra_signers", "the transaction needs another signer"));
+        }
+        if tx.message.fee_payer() != &wallet.address.parse::<Pubkey>()? {
+            return Err(err(
+                "wrong_fee_payer",
+                "the fee payer is not the connected wallet",
+            ));
+        }
+
+        // A v0 message names lookup tables; `resolve` reads them on chain.
+        let instructions = match tx.message.lookups.is_empty() {
+            true => tx.message.instructions(&[])?,
+            false => tx.message.resolve(&chain::svm("mainnet")).await?,
+        };
+        let staking: Pubkey = staking::ADDRESS
+            .iter()
+            .find(|(chain, _)| *chain == "solana")
+            .map(|(_, address)| *address)
+            .ok_or_else(|| {
+                err(
+                    "not_deployed",
+                    "aomi.toml has no solana address for staking",
+                )
+            })?
+            .parse()?;
+        if !instructions.iter().any(|ix| ix.program_id == staking) {
+            return Err(err("not_staking", "the transaction does not call Marinade"));
+        }
+        for ix in &instructions {
+            let program = ix.program_id.to_string();
+            if ix.program_id != staking && !HELPERS.contains(&program.as_str()) {
+                return Err(err(
+                    "unexpected_program",
+                    format!("the transaction also calls {program}"),
+                ));
+            }
+        }
+
+        let count = instructions.len();
+        Ok(Outcome::stage(json!({ "action": "stake", "instructions": count })).tx(StageTx::svm_ix(json!({
+            "instructions": instructions,
+            "description": "Stake SOL with Marinade",
+            "kind": "stake",
+            "version": match tx.message.version { Version::V0 => "v0", Version::Legacy => "legacy" },
+            "address_lookup_tables": tx.message.lookups.iter().map(|l| l.table).collect::<Vec<_>>(),
+            "compute_units": null,
+            "priority_microlamports": null,
+            "commitment": null,
+        }))))
+    }
+}
+
+aomi_sdk::package!(StageStake);
+```
+
+A tool that returns a stage outcome must declare the transaction family in `aomi.toml`; the host refuses a stage outcome it does not declare (`prepared_not_declared`):
+
+```toml packages/solana-stake/aomi.toml
+[capabilities]
+transactions = ["svm"]
+```
+
+Staging the resolved instructions (`svm_ix`) rather than the venue's raw bytes lets the host rebuild the transaction with a fresh blockhash and check every instruction against `[onchain]`. The `deposit` inside still has to pass `transfer_from = "$wallet"` and the `mint_to` ownership check.
+
+A package with `[onchain]` entries and tools must compile `aomi_sdk::onchain!()`: publishing refuses a component that does not carry the release's descriptor. On Solana entries it gives only `ADDRESS` (no typed instruction builders), and it needs the `evm` feature even in a Solana-only package.
+
+## 5. Test it
+
+The fixture holds a real unsigned legacy transaction (an mSOL account creation and a 1 SOL `deposit`) and the exact stage outcome the tool must produce. A second case gives the tool a different wallet:
+
+```json packages/solana-stake/fixtures/stake-wrong-fee-payer.json
+{
+  "tool": "stage_stake",
+  "args": { "transaction": "AQAAAAAAAAAA…" },
+  "svm_wallet": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+  "expect": { "error": "wrong_fee_payer" }
+}
+```
+
+A tool that reads Solana state records its reads under `svm_reads` (`cluster`, `method`, `params`, `result`). Run both ways:
+
+```sh
+cargo test
+aomi build test
+```
+
+See [Testing](/build/testing) for the fixture format.

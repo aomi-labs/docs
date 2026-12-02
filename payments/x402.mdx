@@ -1,13 +1,14 @@
 ---
 title: "x402 and MPP"
-description: "Learn how Aomi batches App tool fees and settles them through x402 or MPP."
+description: "Learn how Aomi batches package tool fees and settles them through x402 or MPP."
 ---
 
 Aomi turns successful priced tool calls into a running balance. It can settle
 that balance through x402 or MPP. The accounting is the same in both flows;
 the difference is when the payment gate runs relative to the API call.
 
-Your App declares a tool price and beneficiary in `<app>.pricing.toml`. The
+{/* <!-- verify: (decision) how an SDK 8 package declares a tool price and beneficiary (no pricing sidecar in aomi.toml at 2fefce469). --> */}
+A priced tool has a price and a beneficiary. The
 price determines how many credits a successful call adds to the balance. The
 beneficiary identifies the wallet that receives the payment. Blocked and
 failed calls remain free.
@@ -20,7 +21,7 @@ with `402 Payment Required` until the user authorizes payment and retries it.
 
 MPP is a post-check settlement flow. The API call runs first, then Aomi
 reconciles the resulting balance on the trailing edge. Both variants preserve
-the same App, tool, user, and beneficiary attribution.
+the same package, tool, user, and beneficiary attribution.
 
 <img
   src="/images/payments/x402/x402-mpp-gate-position.png"
@@ -104,7 +105,7 @@ sequenceDiagram
     participant Wallet
     participant Facilitator as x402 facilitator
     participant Chain as Blockchain
-    participant Beneficiary as App beneficiary
+    participant Beneficiary as Package beneficiary
 
     User->>Client: Send request
     Client->>Aomi: Submit request at checkpoint
@@ -147,19 +148,19 @@ not route the funds through an Aomi-owned wallet. The beneficiary controls the
 revenue as soon as the transfer settles.
 
 The wallet displays the network, asset, recipient, and exact amount before the
-user signs. After settlement, Aomi keeps the App and tool attribution so the
+user signs. After settlement, Aomi keeps the package and tool attribution so the
 builder can match the receipt to its source in Usage.
 
-## Payments across Apps
+## Payments across packages
 
-Aomi attributes every fee to the App and tool that produced it. This
+Aomi attributes every fee to the package and tool that produced it. This
 attribution remains attached to the Usage record even when payment occurs
 later. For settlement, Aomi groups outstanding fees by user and beneficiary
 wallet.
 
-If several Apps use the same beneficiary, one settlement can cover fees from
-more than one App. Each fee still appears under its original App in Usage.
-Apps with different beneficiaries remain in separate balances and settle
+If several packages use the same beneficiary, one settlement can cover fees from
+more than one package. Each fee still appears under its original package in Usage.
+packages with different beneficiaries remain in separate balances and settle
 through separate payment requests.
 
 ## Tool fees and outcome fees
@@ -191,10 +192,10 @@ the facilitator's error.
 
 <CardGroup cols={2}>
   <Card title="Fees" icon="coins" href="/concepts/payments">
-    Review tool revenue, outcome fees, model costs, and hosting.
+    Review tool revenue, outcome fees and model costs.
   </Card>
-  <Card title="App pricing reference" icon="brackets-curly" href="/reference/app-pricing">
-    Add prices and beneficiaries to your App.
+  <Card title="Rust packages" icon="brackets-curly" href="/build/packages/rust">
+    Write the tools a package exposes.
   </Card>
 </CardGroup>
 

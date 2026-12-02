@@ -25,6 +25,7 @@
                 "icon": "user",
                 "pages": [
                   "trade/portal",
+                  "guides/accounts-and-wallets",
                   "build/developer-platform"
                 ]
               },
@@ -58,7 +59,20 @@
               "integrate/task-api",
               "integrate/authentication",
               "integrate/actions-and-signing",
-              "integrate/recipes"
+              "integrate/recipes",
+              {
+                "group": "UI integrations",
+                "icon": "window",
+                "pages": [
+                  "integrate/ui/widget",
+                  "integrate/ui/headless-library",
+                  "guides/widget/quickstart",
+                  "guides/widget/installation",
+                  "guides/widget/customization",
+                  "guides/widget/deploy/ship-on-vercel",
+                  "guides/widget/troubleshooting"
+                ]
+              }
             ]
           },
           {
@@ -92,8 +106,7 @@
             "icon": "coins",
             "pages": [
               "concepts/payments",
-              "payments/x402",
-              "reference/app-pricing"
+              "payments/x402"
             ]
           },
           {
@@ -127,54 +140,63 @@
         ]
       },
       {
-        "tab": "Build with SDK",
+        "tab": "Build",
         "icon": "hammer",
         "pages": [
           {
-            "group": "Build with SDK",
+            "group": "Start",
             "pages": [
               "build",
-              "build/first-app",
-              {
-                "group": "UI Integrations",
-                "icon": "window",
-                "pages": [
-                  "integrate/ui/headless-library",
-                  "integrate/ui/widget",
-                  "guides/widget/quickstart",
-                  "guides/widget/installation",
-                  "guides/widget/customization",
-                  "guides/widget/deploy/ship-on-vercel",
-                  "guides/widget/troubleshooting"
-                ]
-              },
-              {
-                "group": "Plugins",
-                "icon": "puzzle",
-                "pages": [
-                  "build/plugins/aomi-app",
-                  "build/plugins/rust-sdk"
-                ]
-              },
-              {
-                "group": "Builder Toolchain",
-                "icon": "wrench",
-                "pages": [
-                  "build/toolchain/aomi-build",
-                  "build/toolchain/aomi-run"
-                ]
-              },
-              {
-                "group": "Channels",
-                "icon": "paper-plane",
-                "pages": [
-                  "build/telegram",
-                  "getting-started/discord",
-                  "getting-started/slack",
-                  "getting-started/ios"
-                ]
-              },
+              "build/quickstart"
+            ]
+          },
+          {
+            "group": "Building a package",
+            "icon": "cube",
+            "pages": [
+              "build/packages/text-only",
+              "build/packages/rust",
+              "build/packages/evm",
+              "build/packages/solana",
+              "build/packages/openapi"
+            ]
+          },
+          {
+            "group": "Ship",
+            "icon": "rocket",
+            "pages": [
+              "build/testing",
+              "build/publishing",
+              "build/agents",
+              "build/secrets",
+              "build/keys"
+            ]
+          },
+          {
+            "group": "Channels",
+            "icon": "paper-plane",
+            "pages": [
+              "build/telegram",
+              "getting-started/discord",
+              "getting-started/slack",
+              "getting-started/ios"
+            ]
+          },
+          {
+            "group": "Reference",
+            "icon": "book",
+            "pages": [
+              "build/reference/cli",
+              "build/reference/sdk",
+              "build/reference/aomi-toml",
               "build/common-errors"
+            ]
+          },
+          {
+            "group": "Migrate",
+            "icon": "arrow-right-arrow-left",
+            "pages": [
+              "build/migration-7-to-8"
             ]
           }
         ]
@@ -199,7 +221,10 @@
               "GET /v1/agent/chat/{sessionId}",
               "GET /v1/agent/chat/{sessionId}/stream",
               "POST /v1/agent/chat/{sessionId}/interrupt",
+              "POST /v1/agent/chat/{sessionId}/steer",
               "POST /v1/agent/chat/{sessionId}/actions/{actionId}/result",
+              "POST /v1/agent/mcp",
+              "POST /v1/agents/{agent}/mcp",
               "GET /v1/agent/sessions",
               "GET /v1/agent/sessions/{sessionId}",
               "PATCH /v1/agent/sessions/{sessionId}",
@@ -209,16 +234,18 @@
           {
             "group": "Account",
             "pages": [
-              "GET /v1/account/apps",
-              "POST /v1/account/apps/{applicationId}",
-              "DELETE /v1/account/apps/{applicationId}",
-              "GET /v1/account/apps/{applicationId}/secrets",
-              "POST /v1/account/apps/{applicationId}/secrets",
-              "DELETE /v1/account/apps/{applicationId}/secrets",
-              "DELETE /v1/account/apps/{applicationId}/secrets/{name}",
-              "GET /v1/account/credits",
-              "POST /v1/account/credits/top-up",
-              "GET /v1/account/statement"
+              "GET /v1/account/packages",
+              "POST /v1/account/packages/activate",
+              "DELETE /v1/account/packages/{packageId}",
+              "PUT /v1/account/packages/{packageId}/choice",
+              "DELETE /v1/account/packages/{packageId}/choice",
+              "PUT /v1/account/packages/{packageId}/secrets/{slot}",
+              "DELETE /v1/account/packages/{packageId}/secrets/{slot}",
+              "GET /v1/account/transaction-safety",
+              "PUT /v1/account/transaction-safety",
+              "GET /v1/account/transaction-safety/threads/{threadId}",
+              "PUT /v1/account/transaction-safety/threads/{threadId}",
+              "GET /v1/account/wallets"
             ]
           },
           {
@@ -227,37 +254,83 @@
               "api-reference/pipeline",
               "GET /v1/pipeline",
               "GET /v1/pipeline/core",
-              "GET /v1/pipeline/apps",
-              "GET /v1/pipeline/apps/{app}",
-              "GET /v1/pipeline/apps/{app}/operations",
-              "GET /v1/pipeline/apps/{app}/operations/{operation}",
-              "POST /v1/pipeline/apps/{app}/operations/{operation}",
-              "GET /v1/pipeline/skills",
-              "GET /v1/pipeline/skills/{skill}",
-              "GET /v1/pipeline/skills/{skill}/SKILL.md",
-              "GET /v1/pipeline/skills/{skill}/operations",
-              "GET /v1/pipeline/skills/{skill}/operations/{operation}",
-              "POST /v1/pipeline/skills/{skill}/operations/{operation}",
+              "GET /v1/pipeline/operations",
+              "GET /v1/pipeline/operations/{operation}",
+              "POST /v1/pipeline/operations/{operation}",
+              "GET /v1/pipeline/packages",
+              "GET /v1/pipeline/packages/{package}",
+              "GET /v1/pipeline/packages/{package}/skills/{file}",
+              "GET /v1/pipeline/packages/{package}/operations",
+              "GET /v1/pipeline/packages/{package}/operations/{operation}",
+              "POST /v1/pipeline/packages/{package}/operations/{operation}",
+              "POST /v1/pipeline/mcp",
               {
-                "group": "EVM lifecycle",
+                "group": "EVM",
                 "pages": [
                   "GET /v1/pipeline/evm",
+                  "GET /v1/pipeline/evm/commits/{commitId}",
+                  "POST /v1/pipeline/evm/commits/{commitId}/manual",
+                  "POST /v1/pipeline/evm/commits/{commitId}/wallet-attempts",
+                  "POST /v1/pipeline/evm/commits/{commitId}/wallet-attempts/{attemptId}/report",
+                  "GET /v1/pipeline/evm/build",
                   "POST /v1/pipeline/evm/build",
+                  "GET /v1/pipeline/evm/stage",
                   "POST /v1/pipeline/evm/stage",
+                  "GET /v1/pipeline/evm/simulate",
                   "POST /v1/pipeline/evm/simulate",
-                  "POST /v1/pipeline/evm/commit"
+                  "GET /v1/pipeline/evm/commit",
+                  "POST /v1/pipeline/evm/commit",
+                  "GET /v1/pipeline/evm/account",
+                  "POST /v1/pipeline/evm/account",
+                  "GET /v1/pipeline/evm/contract",
+                  "POST /v1/pipeline/evm/contract",
+                  "GET /v1/pipeline/evm/token-holdings",
+                  "POST /v1/pipeline/evm/token-holdings",
+                  "GET /v1/pipeline/evm/context",
+                  "POST /v1/pipeline/evm/context",
+                  "GET /v1/pipeline/evm/encode-call",
+                  "POST /v1/pipeline/evm/encode-call"
                 ]
               },
               {
-                "group": "SVM lifecycle",
+                "group": "SVM",
                 "pages": [
                   "GET /v1/pipeline/svm",
+                  "GET /v1/pipeline/svm/commits/{commitId}",
+                  "POST /v1/pipeline/svm/commits/{commitId}/manual",
+                  "POST /v1/pipeline/svm/commits/{commitId}/wallet-attempts",
+                  "POST /v1/pipeline/svm/commits/{commitId}/wallet-attempts/{attemptId}/report",
+                  "GET /v1/pipeline/svm/build",
                   "POST /v1/pipeline/svm/build",
+                  "GET /v1/pipeline/svm/stage",
                   "POST /v1/pipeline/svm/stage",
+                  "GET /v1/pipeline/svm/simulate",
                   "POST /v1/pipeline/svm/simulate",
-                  "POST /v1/pipeline/svm/commit"
+                  "GET /v1/pipeline/svm/commit",
+                  "POST /v1/pipeline/svm/commit",
+                  "GET /v1/pipeline/svm/account",
+                  "POST /v1/pipeline/svm/account",
+                  "GET /v1/pipeline/svm/program",
+                  "POST /v1/pipeline/svm/program",
+                  "GET /v1/pipeline/svm/token-holdings",
+                  "POST /v1/pipeline/svm/token-holdings",
+                  "GET /v1/pipeline/svm/context",
+                  "POST /v1/pipeline/svm/context"
                 ]
               }
+            ]
+          },
+          {
+            "group": "Commits",
+            "pages": [
+              "GET /v1/commits/{ref}",
+              "POST /v1/commits/{ref}/sign",
+              "POST /v1/commits/{ref}/broadcast",
+              "POST /v1/commits/{ref}/attempts",
+              "POST /v1/commits/{ref}/attempts/{attemptId}/report",
+              "POST /v1/commits/{ref}/reject",
+              "POST /v1/commits/{ref}/renew",
+              "POST /v1/commits/{ref}/approve"
             ]
           },
           {
@@ -372,27 +445,27 @@
     },
     {
       "source": "/build/plugins/anatomy",
-      "destination": "/build/plugins/aomi-app"
+      "destination": "/build/reference/aomi-toml"
     },
     {
       "source": "/build/plugins/plugin-anatomy",
-      "destination": "/build/plugins/aomi-app"
+      "destination": "/build/reference/aomi-toml"
     },
     {
       "source": "/build/plugins/sdk",
-      "destination": "/build/plugins/rust-sdk"
+      "destination": "/build/reference/sdk"
     },
     {
       "source": "/build/plugins/evals",
-      "destination": "/build/toolchain/aomi-build#the-end-to-end-test"
+      "destination": "/build/testing"
     },
     {
       "source": "/build/plugins/custom-tools",
-      "destination": "/build/plugins/rust-sdk#routed-and-multistep-tools"
+      "destination": "/build/packages/rust#outcomes"
     },
     {
       "source": "/build/plugins/evals-and-testing",
-      "destination": "/build/toolchain/aomi-build#the-end-to-end-test"
+      "destination": "/build/testing"
     },
     {
       "source": "/build/platform",
@@ -556,31 +629,31 @@
     },
     {
       "source": "/build/deploy",
-      "destination": "/build/toolchain/aomi-build"
+      "destination": "/build/reference/cli"
     },
     {
       "source": "/build/deploy-cli",
-      "destination": "/build/toolchain/aomi-build"
+      "destination": "/build/reference/cli"
     },
     {
       "source": "/reference/cli-toolchain",
-      "destination": "/build/toolchain/aomi-build"
+      "destination": "/build/reference/cli"
     },
     {
       "source": "/reference/building-apps",
-      "destination": "/build/plugins/aomi-app"
+      "destination": "/build/reference/aomi-toml"
     },
     {
       "source": "/reference/sdk-api",
-      "destination": "/build/plugins/rust-sdk"
+      "destination": "/build/reference/sdk"
     },
     {
       "source": "/guides/custom-tools",
-      "destination": "/build/plugins/rust-sdk#routed-and-multistep-tools"
+      "destination": "/build/packages/rust#outcomes"
     },
     {
       "source": "/guides/evals-testing",
-      "destination": "/build/toolchain/aomi-build#the-end-to-end-test"
+      "destination": "/build/testing"
     },
     {
       "source": "/guides/cli-usage",
@@ -637,6 +710,38 @@
     {
       "source": "/concepts/permission-model",
       "destination": "/security/permission-model"
+    },
+    {
+      "source": "/build/first-app",
+      "destination": "/build/quickstart"
+    },
+    {
+      "source": "/build/plugins/aomi-app",
+      "destination": "/build/reference/aomi-toml"
+    },
+    {
+      "source": "/build/plugins/rust-sdk",
+      "destination": "/build/reference/sdk"
+    },
+    {
+      "source": "/build/toolchain/aomi-build",
+      "destination": "/build/reference/cli"
+    },
+    {
+      "source": "/build/toolchain/aomi-run",
+      "destination": "/build/testing"
+    },
+    {
+      "source": "/reference/app-pricing",
+      "destination": "/concepts/payments"
+    },
+    {
+      "source": "/build/plugins/:slug*",
+      "destination": "/build/packages/rust"
+    },
+    {
+      "source": "/build/toolchain/:slug*",
+      "destination": "/build/reference/cli"
     }
   ],
   "logo": {
@@ -646,8 +751,8 @@
   "navbar": {
     "primary": {
       "type": "button",
-      "label": "Developer Console",
-      "href": "https://build.aomi.dev"
+      "label": "Aomi Build",
+      "href": "https://aomi.build"
     }
   },
   "contextual": {

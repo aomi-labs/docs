@@ -25,7 +25,7 @@ aomi-trader is a Hyperliquid trader built by [Julian Martinez (@j_dev28)](https:
 
 ## How it uses Aomi
 
-The trader creates one `Session` with `@aomi-labs/client`. Each cycle gives the App current market and account context, then streams the result back to the interface. The surrounding application handles Hyperliquid order signing and submission.
+The trader creates one `Session` with `@aomi-labs/client`. Each cycle gives the agent current market and account context, then streams the result back to the interface. The surrounding application handles Hyperliquid order signing and submission.
 
 This separation keeps the strategy easy to inspect: Aomi runs the agentic loop, while the product owns its risk threshold, position size, cooldown, and execution rules.
 

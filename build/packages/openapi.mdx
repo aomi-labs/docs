@@ -1,0 +1,78 @@
+---
+title: "OpenAPI-backed tools"
+description: "Generate a typed client and tool stubs for a Rust package from an OpenAPI spec with aomi-openapi."
+---
+
+When the API you wrap has an OpenAPI spec, `aomi-openapi` writes the typed Rust client and one stub tool per operation for you. You then curate the stubs into a few tools a person would actually ask for.
+
+```sh
+cargo install aomi-openapi
+```
+Until the crate is on crates.io: `cargo install --git https://github.com/aomi-labs/aomi-sdk aomi-openapi`.
+{/* <!-- verify: (release) crate aomi-openapi is published with SDK 8; then drop the git line. --> */}
+
+`aomi-openapi` is a separate tool from `aomi build`: it generates code; `aomi build` checks, tests and publishes packages.
+
+## The pipeline
+
+```text
+gen-specs ──▶ gen-client ──▶ gen-tool ──▶ curate ──▶ aomi build test
+   (1)          (2)            (3)          (4)           (5)
+```
+
+Inside an `aomi build init` project, one command runs steps 1 to 3 and a first build:
+
+```sh
+aomi-openapi new dexscreener --from-url https://api.dexscreener.com/openapi.yaml
+```
+
+It writes `packages/dexscreener/` (spec, client under `src/client/`, `Cargo.toml`, `aomi.toml` with the API's host under `[network]`, `src/lib.rs` and `src/tool.rs`), adds `[[packages]] path = "packages/dexscreener"` to the root `aomi.toml`, and builds it for `wasm32-wasip2`. The crate depends on `aomi-sdk = { workspace = true }` when the root `Cargo.toml` has `[workspace.dependencies] aomi-sdk`, else on `aomi-sdk = "8"`. It finds the project from the current folder up, or from `--root`. `--all` takes every operation without the picker, `--no-build` skips the build, and `--shared` puts the spec and client in a shared crate under `crates/clients/<name>/` for an API several packages use.
+
+| Command | Does |
+| --- | --- |
+| `aomi-openapi gen-specs <name>` | Finds or fetches the API's spec and writes `packages/<name>/openapi.yaml`. `--from-url` fetches one directly. |
+| `aomi-openapi gen-client <name>` | Generates the typed client from `openapi.yaml` (the only file you edit). `--check` fails if generated code is stale. |
+| `aomi-openapi gen-tool <name>` | Writes one stub tool per chosen operation; `--all` takes every one. |
+| `aomi-openapi new <name>` | `gen-specs` + `gen-client` + `gen-tool` + build, inside the current project. |
+| `aomi-openapi tighten-spec <name>` | Replaces untyped reply bodies with schemas inferred from sample replies saved in `packages/<name>/openapi.samples/`; prints the diff, or writes it with `--in-place`. |
+| `aomi-openapi test-schema <name>` | Checks the spec against the live API with Schemathesis. |
+
+The generated client sends through `aomi_sdk::http`, so the sandbox's host allowlist and secret injection apply.
+
+## Curate the tools
+
+The stubs compile but mirror the API, one tool per endpoint. That is rarely what the model needs. Rewrite `src/tool.rs` into a small set:
+
+- One tool per goal a person has (`quote_swap`, `token_price`), even if it calls several endpoints.
+- Verb-led names; the host prefixes the package name.
+- Drop admin, internal and niche endpoints.
+- At most about six arguments; compute whatever can be derived.
+- Descriptions that say what the tool really returns.
+
+Operations with request bodies, enum or array parameters, credentials as parameters, or non-JSON replies are skipped by `gen-tool` with the reason printed: write those tools by hand.
+
+## Keys
+
+If the API needs a key, declare a `[[secrets]]` slot with the API's host and header instead of a parameter. The host injects it; your code never handles the value:
+
+```toml
+[[secrets]]
+name = "DEXSCREENER_API_KEY"
+owner = "builder"
+hosts = ["api.dexscreener.com"]
+header = "x-api-key"
+```
+
+See [Secrets](/build/secrets).
+
+## Test and publish
+
+Record a fixture per tool (one call, its HTTP exchanges and the exact result) and run it both ways:
+
+```sh
+cargo test
+aomi build test
+aomi build publish --promote
+```
+
+See [Testing](/build/testing).

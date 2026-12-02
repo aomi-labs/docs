@@ -30,7 +30,7 @@ wallet that authorizes the operation from the account that executes it.
 
 Manual wallets remain on the standard path. Aomi currently uses its sponsored
 account-abstraction broadcaster with delegated signing, not with a manual
-wallet prompt. If an App requires sponsored account abstraction and that path
+wallet prompt. If an agent requires sponsored account abstraction and that path
 is unavailable, Aomi stops instead of silently submitting an unsponsored
 transaction.
 
@@ -129,7 +129,7 @@ prepares, simulates, and verifies the complete operation before broadcast.
 For its account-abstraction broadcast path, Aomi requests sponsorship while the
 provider prepares the operation. Sponsorship covers the network gas required
 to execute the operation. It does not pay the value being transferred, a
-protocol's trading fee, an App's tool fee, or an
+protocol's trading fee, a package's tool fee, or an
 [outcome fee](/concepts/payments#outcome-fees).
 
 Sponsorship is part of the prepared operation rather than a rebate applied
@@ -146,13 +146,13 @@ and a returned signature must recover to the expected owner.
 
 | Wallet state | Result |
 | --- | --- |
-| **Auto** with a valid delegated grant | A supported provider may sign the prepared AA operation. |
-| **Manual** | Your wallet handles a standard transaction request and submits it. |
-| **Accept transactions** | Your key-holding client signs and submits through the client path. |
+| **Automatic signing** with a valid delegated grant | A supported provider may sign the prepared AA operation. |
+| **Ask me** | Your wallet handles a standard transaction request and submits it after your approval. |
+| **Auto** | A compatible wallet client signs and submits through the client path. This is separate from provider delegation. |
 | **Locked**, read-only, missing, or mismatched | Aomi produces no signature and stops the commit. |
 
 Revoking a delegated grant removes the signing capability for the next
-operation. Changing the wallet policy to **Manual** or **Locked** also blocks
+operation. Changing the wallet policy to **Ask me** or **Locked** also blocks
 delegated execution. See the [permission model](/security/permission-model) for
 the checks that apply before any signing request is released.
 
@@ -183,12 +183,12 @@ the same record through confirmation.
 
 ## Current support
 
-Use account abstraction only for EVM networks, wallet providers, and Apps that
+Use account abstraction only for EVM networks, wallet providers, and agents that
 Aomi currently marks as compatible. The sponsored path requires a configured
 AA account, a supported signing provider, a live delegated grant, and available
 sponsorship. A missing requirement stops the operation before broadcast.
 
-Apps that do not require account abstraction can continue to use standard
+Agents that do not require account abstraction can continue to use standard
 wallet execution. That path remains appropriate when you want to review every
 transaction in a self-custody wallet or submit from your own key-holding
 client. The [EVM page](/concepts/chains/evm) lists the networks available to
