@@ -199,7 +199,7 @@ Activation rejects an id with one of two reasons:
 | `invalid` | The id is not a package or skill on in this thread. |
 | `wrong_chain:expected=[…],got=…` | The connected wallet is on another chain of the same family. On EVM, retry with `chain_id` set to the target chain; on Solana, the wallet must be on the expected cluster. |
 
-A skill is scoped to its package's `chains`. A package without `chains` is chain-neutral and activates on any chain.
+A skill is scoped to its package's `chains`. A package without explicit chains or onchain deployments is chain-neutral and activates on any chain.
 
 ## Protocol catalog
 

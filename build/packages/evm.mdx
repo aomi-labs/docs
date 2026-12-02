@@ -20,6 +20,8 @@ supply = { onBehalfOf = "$wallet" }
 withdraw = { to = "$wallet" }
 ```
 
+The example omits `[package] chains`. The pool’s `base` address supplies the package’s chain scope.
+
 The skill stages `supply` and `withdraw` with the agent's built-in tools, so those need no code. The tool you add only reads.
 
 The example's `abi/pool.json` is trimmed to the three functions it uses, so plain names are unique. The registry's full ABI from the quickstart overloads `supply` and `withdraw`: either keep the full signatures from the quickstart, or trim `abi/pool.json` to the functions you use, as the example does.

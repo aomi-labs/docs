@@ -112,7 +112,7 @@ Stored bundles keep their digests and can still be loaded or rolled back. Build 
     aomi build new agent <app-name>
     ```
 
-    Set `voice`, `chains` and `packages`. To keep everything people get from the default agent, add `extends = "aomi/main"`. See [Agents](/build/agents).
+    Set `voice` and `packages`. Omit `chains` to derive the scope from the selected packages. To keep everything people get from the default agent, add `extends = "aomi/main"`. See [Agents](/build/agents).
   </Step>
 
   <Step title="Test and publish">

@@ -24,7 +24,6 @@ path = "packages/savings-guide"
 name = "saver"
 display_name = "Saver"
 voice = "agents/saver.md"
-chains = ["base"]
 extends = "aomi/main"
 packages = ["example/savings-guide"]
 defaults = ["aomi/aave", "aomi/morpho"]
@@ -35,7 +34,6 @@ allowed_origins = ["https://example.com"]
 
 [agents.wallet_rules]
 default = "ask"
-families = ["evm"]
 ```
 
 ```markdown agents/saver.md
@@ -101,6 +99,14 @@ Pin a release explicitly with `extends = "aomi/main@12"`. Aomi does not publish 
 
 Only `packages` and `defaults` come from the base. Your agent's `voice`, `chains`, `wallet_rules` and the other fields are your own.
 
+## Chain scope
+
+Omit `chains` to use the union of the chains supported by the selected package releases. This includes packages selected through `packages`, `defaults`, tags and `extends`, after exclusions. An inherited package contributes its chains even if the base agent declares its own scope.
+
+For example, if three packages support `base`, `evm:*` and `solana`, the agent gets `["evm:*", "solana"]`. The EVM wildcard already covers Base. Chain-neutral packages contribute no chains. To set the scope yourself, give a nonempty list such as `chains = ["base"]`.
+
+Aomi derives wallet families from the effective scope. The example union gives the agent EVM and Solana wallet support. An empty inferred scope gives it neither.
+
 ## All fields
 
 | Field | Meaning |
@@ -108,12 +114,12 @@ Only `packages` and `defaults` come from the base. Your agent's `voice`, `chains
 | `name` | `[a-z0-9-]`; the agent id is `publisher/name`. |
 | `display_name` | The name people see. |
 | `voice` | Path to a Markdown file: the agent's system prompt. |
-| `chains` | Chain words (`base`, `solana`) or families (`evm`, `svm`) the agent works on. |
+| `chains` | Optional chain names (`base`, `solana`) or family wildcards (`evm:*`, `svm:*`). |
 | `model_cost` | Who pays for the model: `builder` (you) or `person` (each person, with credits or their own model key). |
 | `audience` | Who may chat: `public`, `signed-in`, or `partner` (only people your backend vouches for, see `user_token_key`). |
 | `user_token_key` | For a `partner` agent: the Ed25519 public key (base64url, 32 bytes) your backend signs user tokens with. |
 | `allowed_origins` | Third-party sites that may embed the agent in a browser. Empty means none. Aomi's own web app is always allowed. |
-| `wallet_rules` | `default` (`ask` or `instant`), `families`, `agent` (make an agent wallet per person), `others`, `create`, `ask_only` (never Instant). |
+| `wallet_rules` | `default` (`ask` or `instant`), `agent` (make an agent wallet per person), `others`, `create`, `ask_only` (never Instant). |
 | `telegram` | `show_tool_calls`, and `group = { enabled, tools }` to answer in group chats with only those tools. See [Channels](/build/telegram). |
 | `shortcuts` | Channel commands that call one direct tool: `[{ command = "price", tool = "prices_price" }]`. |
 | `subagents` | May delegate to task children. Off unless set; `aomi/main` always may. |
