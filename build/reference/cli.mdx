@@ -90,13 +90,30 @@ Build and upload packages and agents. Without `--package` or `--agent`, everythi
 | `--list` | Also list the packages in the public Library. |
 | builder, building, `--root` | |
 
-The package output identifies the version, release, digest, live release and how it was built. Different content with the same version fails with `version_exists`.
+Each package prints its version, release, digest and live release, how it was built (a Rust package names its SDK, a text-only one says `text-only`) and its listing. An agent prints one line.
 
-{/* verify: G3 capture the exact package publish and releases rows for a Rust package and a text-only package. */}
+```text
+published alice/evm-lend 1.0.0 (release 1, sha256:1c3c4260…) · live 1
+built with build-core 8.0.0 · text-only · needs engine ^1.0
+listing: unlisted
+published alice/prices 1.0.0 (release 1, sha256:fed9821d…) · live 1
+built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+listing: listed
+agent alice/saver  release 1  sha256:d2c9eeed…  live 1
+```
+
+Without `--promote`, `live` names the release that stays live. Different content with the same version fails with `version_exists: alice/evm-lend 1.0.0 is release 1 already; bump [package] version to publish different content`.
 
 ### `aomi build releases <package|agent> <name>`
 
-List releases newest first, with the live one marked. Package history includes the semantic version, build-core version, SDK version (for a marked component) and engine range. Releases from before versioning have no build provenance. Flags: builder.
+List releases newest first, with the live one marked. Each package release has a heading line with its version and build provenance, then its number, digest and upload time. Releases from before versioning show `0.0.<release number> · published before versioning`. Agent releases are one row each. Flags: builder.
+
+```text
+1.0.0 · built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+   2  sha256:fed9821d…  2026-12-02T18:02:58+00:00  live
+0.0.1 · published before versioning
+   1  sha256:219d2554…  2026-12-02T03:11:55+00:00
+```
 
 ### `aomi build promote`
 
@@ -108,7 +125,14 @@ aomi build promote agent saver 1
 
 Make a release live: a package by version or release number, an agent by release number. Rolling back is promoting an earlier one. `--keep-live` makes a package version available to agent ranges without moving live. Flags: builder.
 
-{/* verify: G3 capture promote by version and --keep-live output, including which version stays live. */}
+```text
+package alice/evm-lend 1.4.0  live 3 (was 2)
+built with build-core 8.0.0 · text-only · needs engine ^1.0
+package alice/evm-lend 1.4.1  promoted release 4 · live 3
+built with build-core 8.0.0 · text-only · needs engine ^1.0
+```
+
+The second line is `--keep-live`: release 4 is available to agents on `^1`, and release 3 stays live.
 
 ### `aomi build list <package>` and `aomi build unlist <package>`
 
@@ -150,11 +174,35 @@ A refused command prints `error: code: message` and exits 1. Common codes: `insu
 | `aomi library show <publisher/name> [--agent <publisher/name>] [--instructions]` | Capabilities, the version running, any newly requested capabilities, checks and skills. |
 | `aomi library on <publisher/name> [--yes]` | Turn a package on. An unverified release prints what it may do and needs `--yes` to accept it (also for a release that asks for more). |
 | `aomi library off\|reset <publisher/name>` | Turn a package off or restore the agent's default. |
-| `aomi library activate` | Add a private package with a code (stdin or prompt). It starts off. |
+| `aomi library activate [--yes]` | Add a private package with a code (stdin or prompt). `--yes` also turns it on and accepts an unverified release; without it, an unverified package stays off. |
 | `aomi library remove <publisher/name>` | Remove a package you activated. |
 | `aomi library connect\|disconnect <publisher/name> <slot>` | Add or remove your [person secret](/build/secrets#person-secrets) for a slot. |
 | `aomi secrets list\|add <NAME…>\|clear` | Session values for model keys and payment settings; they never fill a package slot ([Secrets](/build/secrets#session-secrets-are-not-package-secrets)). |
 | `aomi model-keys list\|set <provider>\|remove <provider>` | Your own [model keys](/build/keys#model-keys). |
 | `aomi chat --agent <publisher/name>` | Chat with one agent. |
 
-{/* verify: G3 capture library list/show states for an unverified release, a capability increase and a delisting, plus the exact library on warning with and without --yes. */}
+`library list` prints one row per package: id, state, verification, chains and missing secrets. A release that asks for more than you accepted keeps running the accepted one until you accept again with `on --yes`; a package Aomi delisted says `removed by Aomi`:
+
+```text
+aomi/bridge  on (on by default)  verified  All EVM chains+solana  needs LIFI_API_KEY
+aomi/defillama  off (off by default)  unverified  -
+alice/evm-lend  on (you turned it on) · asks for more (runs 1.1.0)  unverified  base
+alice/evm-lend  on (you turned it on) · removed by Aomi  unverified  base
+```
+
+`library show` and `library on` print what an unverified release may do; `show` adds what is new since your consent:
+
+```text
+Lend on Base (alice/evm-lend) · 2.0.0
+Calls no outside sites
+Chains: arbitrum, base, ethereum
+Declares no transaction preparation
+Declares no signature requests
+Not verified by Aomi. Its own checks don't count until Aomi verifies it, so what it prepares is only partly covered.
+Running release 2 · 1.1.0
+
+New capabilities
+  Chains: arbitrum
+```
+
+Without `--yes`, `on` ends with `error: alice/evm-lend is not verified by Aomi. Run again with --yes to accept and turn it on.` and exits 1. With it: `alice/evm-lend is on`, or `alice/evm-lend now runs 2.0.0` after a release that asked for more.

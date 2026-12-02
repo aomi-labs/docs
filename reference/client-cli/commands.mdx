@@ -100,7 +100,7 @@ Find packages, turn them on or off, add your secrets.
 | `library show <publisher/name> [--agent] [--instructions]` | Capabilities, running version, newly requested capabilities and checks. |
 | `library on <pkg> [--yes]` / `library off <pkg>` | Turn a package on or off. An unverified release needs `--yes`, which accepts what it may do (also for a release that asks for more). |
 | `library reset <pkg>` | Go back to the package's default. |
-| `library activate` | Activate a private package with a code (stdin or a prompt) and add it to your Library. It starts off. |
+| `library activate [--yes]` | Activate a private package with a code (stdin or a prompt) and add it to your Library. `--yes` also turns it on, accepting an unverified release; without it, an unverified package stays off. |
 | `library remove <pkg>` | Remove a package you activated. |
 | `library connect <pkg> <slot>` | Add your secret for a slot (value from stdin or a prompt). |
 | `library disconnect <pkg> <slot>` | Remove your secret for a slot. |

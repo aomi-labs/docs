@@ -40,10 +40,8 @@ packages   alice/evm-lend (live 3, 1.4.0), alice/notes (no live release)
 agents     alice/saver (live 2)
 ```
 
-{/* verify: G3 confirm the live version in the whoami package row. */}
-
 `aomi build whoami` is your Build identity. `aomi whoami` is your Chat sign-in, a different thing.
-An empty list prints `-`. `--json` shows the listing state, verification and live package version. Your publisher is named after your GitHub login; Aomi creates it when you first sign in to Build or a key first calls.
+An empty list prints `-`. `--json` adds each package's `live_version`, `listed` and `verified`. Your publisher is named after your GitHub login; Aomi creates it when you first sign in to Build or a key first calls.
 
 A command the key may not run fails with `insufficient_scope`.
 
@@ -73,10 +71,10 @@ aomi build codes revoke evm-lend <id>                  # ends it for everyone wh
 A person activates the package with the code:
 
 ```sh
-aomi library activate                # reads the code from stdin or a prompt
+aomi library activate --yes          # reads the code from stdin or a prompt
 ```
 
-Activation adds the package to your Library and leaves it off. Review the capabilities before turning it on. An agent grant still requires a verified release when the agent belongs to another publisher. See [Unverified packages](/trade/portal#unverified-packages).
+Activation adds the package to your Library, and the CLI then turns it on. An unverified release prints what it may do and turns on only with `--yes`; without it, the package stays off until `aomi library on <package> --yes`. An agent grant still requires a verified release when the agent belongs to another publisher. See [Unverified packages](/trade/portal#unverified-packages).
 
 In the web app: **Library** → **Activate package**.
 

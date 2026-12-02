@@ -33,13 +33,11 @@ To ship a fix to agents on `^1` while `2.0.0` stays live, run `aomi build promot
 
 ### See how a release was built
 
-Build's release history and `aomi build releases package evm-lend` show a line like this beside each version:
+Build's release history and `aomi build releases package evm-lend` show how each version was built:
 
 ```text
-built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+1.4.0 · built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
 ```
-
-{/* verify: G3 capture the built-with line for a Rust package in Build and CLI release history. */}
 
 It comes from the bundle's `provenance.json`: the build-core version and revision, the SDK version, the `aomi:package` interfaces the component imports, and the bundle format. A text-only package has no SDK version or imports. A release from before versioning shows `0.0.<release number>` and **published before versioning**.
 
