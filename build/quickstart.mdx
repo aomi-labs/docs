@@ -3,9 +3,9 @@ title: "Quickstart"
 description: "Publish a text-only package that lends on Base in about ten minutes. No Rust."
 ---
 
-You will write a package that teaches the agent to supply to and withdraw from Aave V3 on Base, with money checks the host enforces. Then you publish it, turn it on and chat with it.
+You will write a package that teaches the agent to supply to and withdraw from Aave V3 on Base, with money checks on whose money moves. Then you publish it, turn it on and chat with it.
 
-**You need:** Node.js 20 or later, an account on [Aomi Build](https://aomi.build), and about ten minutes. No Rust.
+**You need:** Node.js 20 or later, an account on [Aomi Build](https://aomi.build) (you sign in with GitHub), and about ten minutes. No Rust. To see a real review card at the end, the wallet you chat with needs a little USDC and ETH on Base; nothing is sent unless you sign.
 
 The finished package is the text-only part of the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
 
@@ -19,7 +19,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
   </Step>
 
   <Step title="Start a project">
-    Pick your publisher slug: lowercase letters, digits and `-`. It becomes the first half of every name you publish.
+    Your publisher slug is your GitHub login in lowercase (Aomi Build creates it the first time your builder key is used). It is the first half of every name you publish. Here it is `alice`:
 
     ```sh
     aomi build init lend-demo --publisher alice --name evm-lend
@@ -43,25 +43,28 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
   </Step>
 
   <Step title="Describe the contract">
-    Add Aave's pool on Base. The CLI looks the address up in Aomi's contract registry (through your `aomi login` session) and writes its ABI to `abi/pool.json`:
+    Add Aave's pool on Base. The CLI looks the address up in Aomi's contract registry (no sign-in needed) and writes its ABI to `abi/pool.json`:
 
     ```sh
-    aomi login
     aomi build onchain add pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 --chain base --package evm-lend
     ```
 
+    It prints the address, the source, the label, every function that writes, and the file:
+
     ```text
-    0xA238Dd80C259a72e81d7e4664a9801593F98d1c5  abi  pool  supply  withdraw  abi/pool.json
+    0xa238dd80c259a72e81d7e4664a9801593f98d1c5  abi  pool  approvePositionManager  borrow(address,uint256,uint256,uint16,address)  …  supply(address,uint256,address,uint16)  supply(bytes32)  …  withdraw(address,uint256,address)  withdraw(bytes32)  abi/pool.json
     ```
 
-    It adds `[onchain.pool]` with the address, and proposes the writes and money checks it found as comments: you uncomment the ones you confirm in the next step. If the registry does not know a contract, pass the ABI yourself with `--file abi.json --address base=0x…` (no sign-in needed).
-    {/* <!-- verify: (stack) the registry lookup on the final stack: whether it needs sign-in and which writes it proposes for the Aave pool. --> */}
+    It adds `[onchain.pool]` with the address and proposes **every** writing function of the pool, with a money check for each one it can infer, as comments. That list includes admin functions such as `rescueTokens` and `flashLoan`: uncomment only the two you need, in the next step. Aave's pool has two `supply` and two `withdraw` functions, so the ABI shows them by full signature, and you write them that way too.
+
+    If the registry does not know a contract, pass the ABI yourself with `--file abi.json --address base=0x…`.
   </Step>
 
   <Step title="Write the money checks">
-    Open `packages/evm-lend/aomi.toml` and finish it (uncomment `write` and `check`, add a title):
+    Replace `packages/evm-lend/aomi.toml` with this. It keeps the address line and the two writes you need from the proposal, with their checks, and adds the Library card and review titles:
 
     ```toml packages/evm-lend/aomi.toml
+    #:schema ../../aomi.schema.json
     [package]
     name = "evm-lend"
     display_name = "Lend on Base"
@@ -73,20 +76,20 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
 
     [onchain.pool]
     address = { base = "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5" }
-    write = ["supply", "withdraw"]
+    write = ["supply(address,uint256,address,uint16)", "withdraw(address,uint256,address)"]
     approval_spender = true
 
     [onchain.pool.check]
-    supply = { onBehalfOf = "$wallet" }
-    withdraw = { to = "$wallet" }
+    "supply(address,uint256,address,uint16)" = { onBehalfOf = "$wallet" }
+    "withdraw(address,uint256,address)" = { to = "$wallet" }
 
     [onchain.pool.title]
-    supply = "Supply {asset}"
-    withdraw = "Withdraw {asset}"
+    "supply(address,uint256,address,uint16)" = "Supply {asset}"
+    "withdraw(address,uint256,address)" = "Withdraw {asset}"
     ```
 
-    - `write` lists the functions the agent may stage on this contract. Anything else is refused.
-    - `check` says what an argument must be. Here a supply must credit the person's own wallet and a withdrawal must pay it. The host enforces this on every staged call.
+    - `write` lists the functions the agent may stage on this contract. A name the ABI overloads must be its full signature; `aomi build doctor` tells you which ones (`write supply is overloaded; write one of supply(address,uint256,address,uint16), supply(bytes32)`).
+    - `check` says what an argument must be. Here a supply must credit the person's own wallet and a withdrawal must pay it. Once Aomi verifies your package, the host holds every staged call to these checks (see [Publishing](/build/publishing#who-gets-a-release)).
     - `approval_spender = true` lets the agent approve tokens to the pool.
     - `title` is what the person sees on the review card; `{asset}` shows as the token's symbol.
   </Step>
@@ -136,7 +139,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
   </Step>
 
   <Step title="Get a builder key">
-    In [Aomi Build](https://aomi.build), open **Keys** and create a builder key with the `package:publish` and `package:promote` capabilities. It is shown once. Keep it in your shell, never in a file you commit:
+    In [Aomi Build](https://aomi.build), open **Keys**, name a key, leave **Allows** on **Publish and promote** and click **New builder key**. It is shown once. Keep it in your shell, never in a file you commit:
 
     ```sh
     export AOMI_BUILDER_KEY="aomi_key_…"
@@ -145,11 +148,12 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
 
     ```text
     publisher  alice
-    key        package:publish package:promote
+    key        package:publish package:promote agent:publish agent:promote package:secrets
     packages   -
     agents     -
     ```
-    {/* <!-- verify: (stack) whoami against the final manager: a key with no publisher yet (first publish claims it?). --> */}
+
+    `publisher` is the one Aomi made for your GitHub login when you first signed in to Build (or when a key first calls). `publish` always publishes as it, whatever `[project] publisher` says, so keep the two the same.
   </Step>
 
   <Step title="Publish and promote">
@@ -158,30 +162,54 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     ```
 
     ```text
-    package alice/evm-lend  release 1  4047899a…  live 1
+    package alice/evm-lend  release 1  sha256:39b1df34…  live 1
     ```
 
-    The third column is the bundle's digest. Release 1 is now live. Publish again after a change and you get release 2; `aomi build releases package evm-lend` lists them.
-    {/* <!-- verify: (stack) publish --promote against the final manager. --> */}
+    The third column is the bundle's digest. Release 1 is now live. Publish again after a change and you get release 2 (unchanged content stays release 1); `aomi build releases package evm-lend` lists them.
   </Step>
 
   <Step title="Turn it on and chat">
-    A new package is off for everyone until they turn it on. Turn it on for yourself, then ask the agent:
+    A new package is not in the public Library until Aomi reviews and lists it; until then nobody can find it by name, you included. Make yourself an activation code, sign in to chat, and add the package with the code:
 
     ```sh
-    aomi login
-    aomi library on alice/evm-lend
-    aomi chat "Supply 10 USDC to Aave on Base"
+    aomi build codes create evm-lend
     ```
 
-    In the web app, open **Library**, find **Lend on Base** and turn it on. The agent stages an approval and a `supply`, simulates both, and shows a review card titled **Supply USDC**. Nothing moves until you sign.
-    {/* <!-- verify: (stack) a fresh package is off by default; `library on` output; review card title. --> */}
+    ```text
+    8c7be70d-6091ec7c-d17aad46-9a890ff0
+    code 1  alice/evm-lend  for people with the code  (not shown again)
+    ```
+
+    ```sh
+    aomi login                  # prints a link: open it, sign in and approve this device
+    aomi library activate       # paste the code, then confirm turning it on
+    ```
+
+    ```text
+    alice/evm-lend is added, but off
+    Lend on Base (alice/evm-lend) may:
+      reach no outside hosts
+      prepare EVM transactions
+      …
+    Not verified by Aomi.
+    alice/evm-lend is on
+    ```
+
+    Now ask the agent. Name your package, because Aomi's own Aave package is on by default and can answer the same request:
+
+    ```sh
+    aomi chat "Supply 1 USDC to Aave on Base with Lend on Base"
+    ```
+
+    The agent checks your wallet's USDC balance and allowance, stages an approval and a `supply`, simulates both, and stops for your signature. The CLI prints the steps and `Sign it  aomi tx sign <ref>`; the web app shows a review card for **Approve USDC** and **Supply USDC** (your `title`). Nothing moves until you sign. If your wallet has no USDC on Base, the agent says so and stages nothing.
+
+    Your `check` rows count in the safety review once Aomi verifies the package. Until then the review relies on the verified packages that are on: Aomi's Aave package is on by default and covers this pool, so the review lists its checks (`aomi/aave/pool`). With it turned off, the supply shows limited coverage: "No verified package on in this chat vouches for this guard". In the web app, the package is under **Library** once you have added it.
   </Step>
 </Steps>
 
 ## What you built
 
-You published a package with no code that the agent can use safely: it can only stage `supply` and `withdraw` on that one contract, and only in your favour. The same package works in every surface: the web app, the [widget](/integrate/ui/widget), the CLI, Telegram and MCP.
+You published a package with no code that teaches the agent one protocol: what to call on which contract, how to check it, and what the person sees. Once Aomi verifies it, the host also holds every `supply` and `withdraw` on that contract to your checks: only in the person's favour. The same package works in every surface: the web app, the [widget](/integrate/ui/widget), the CLI, Telegram and MCP.
 
 ## Next steps
 
