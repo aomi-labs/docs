@@ -19,7 +19,7 @@ aomi build test --package evm-lend --case position-open   # one fixture, by file
 aomi build test --no-build --wasm evm-lend=path/to/evm_lend.wasm   # a component you built
 ```
 
-`test` prints each case, then a line per staged transaction ("leg"), then what only Aomi's servers can check:
+The test report includes the package version and build provenance. The fixture section prints each case, then a line per staged transaction ("leg"), then what only Aomi's servers can check:
 
 ```text
 solana-stake  3 passed, 0 failed
@@ -136,11 +136,11 @@ Write the first fixture of a tool by hand from a real reply: run the request wit
 
 ## Try it in a chat
 
-Chat always uses a package's **live** release; there is no way yet to chat with a release you have not promoted. `aomi build publish` without `--promote` uploads release N and leaves `live` where it was, which is useful for checking that publish accepts it:
+Chat runs promoted releases. Agent version ranges and the capabilities a person accepted can select an earlier version. `aomi build publish` without `--promote` uploads release N and leaves `live` where it was, which is useful for checking that publish accepts it:
 
 ```sh
 aomi build publish                       # makes release N, live stays where it was
 aomi build releases package evm-lend
 ```
 
-To try it in a chat, promote it, then roll back with `aomi build promote package evm-lend <previous>` if something is wrong. A new package is unlisted until Aomi reviews it, so while it is new only people with an activation code get it. See [Publishing](/build/publishing).
+To try it in a chat, promote it, then roll back with `aomi build promote package evm-lend <previous>` if something is wrong. For a private test, leave the package unlisted and use an activation code. To make it discoverable immediately, run `aomi build list evm-lend`. See [Publishing](/build/publishing).

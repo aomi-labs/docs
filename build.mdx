@@ -67,7 +67,7 @@ Each package folder has its own `aomi.toml` with a `[package]` section. See the 
 
 ## aomi/main and extends
 
-`aomi/main` is Aomi's own agent: the one people get at [aomi.chat](https://aomi.chat). It has the wallet tools and Aomi's packages. Your agent can start from it:
+`aomi/main` is Aomi's own agent: the one people get at [aomi.chat](https://aomi.chat). It has the wallet tools and includes only verified registry packages. Your agent can start from it:
 
 ```toml
 [[agents]]
@@ -81,14 +81,14 @@ exclude = ["tag:perps"]
 
 ## Release and promote
 
-Every publish makes a **release**: an immutable, numbered version of a package or an agent. Making a release the one people get is **promoting** it. Rolling back is promoting an earlier number. Nothing you publish reaches people until it is promoted; `aomi build publish --promote` does both in one step.
+A **release** is an immutable snapshot. A package author gives each release a semantic version, such as `1.0.0`. Agents use numbered releases. **Promote** makes a release live. **List** makes a package discoverable in the Library. To publish a new package, make it live and list it publicly, run `aomi build publish --promote --list`. See [Publishing](/build/publishing).
 
 ## What the host checks
 
 Aomi runs your package for people who hold real money, so the host checks it at every step:
 
 - **At publish:** the manifest, skills, interfaces and tool schemas are validated, and a Rust package's WebAssembly component is loaded and described. `aomi build doctor` and `aomi build test` run the same checks locally.
-- **At every staged transaction:** the `[onchain]` money checks. A `supply` whose `onBehalfOf` must be `$wallet` is refused if it names anyone else, whatever the model or your code says. Builtin guards cover calls that simple checks cannot.
+- **At every staged transaction:** the `[onchain]` money checks from verified packages enabled in the chat. A `supply` whose `onBehalfOf` must be `$wallet` is refused if it names anyone else, whatever the model or your code says. Builtin guards cover calls that simple checks cannot.
 - **At every tool call:** a Rust package runs in a sandbox. It reaches only the hosts it lists in `[network]`, sees secrets only as the host injects them, and has limits on time, memory, requests and chain reads.
 - **Before anyone signs:** every transaction is simulated and shown on a review card with the titles you wrote. Signing stays with the person's wallet.
 

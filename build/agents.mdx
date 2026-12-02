@@ -66,6 +66,33 @@ aomi chat --agent example/saver "Where should I put 500 USDC?"
 
 A person can turn on any other package they may use from the Library; `packages` and `defaults` only set the starting point. Two packages that give the same tool prefix cannot be listed together.
 
+## Package versions
+
+Use a range when an agent depends on a particular tool or behavior. For example, if version 1.4 added a tool your agent calls, require at least that minor:
+
+```toml
+packages = ["alice/evm-lend@^1.4"]
+```
+
+This accepts 1.4.0 and later compatible 1.x releases. The agent runs the live release if it matches. If 2.0.0 goes live, the agent picks the highest eligible promoted version that still matches. Publishing without promoting never makes a release a candidate. If no release qualifies, the dependency is unavailable. In Build, open your agent to see each package's range and the version it resolves to.
+
+When you omit the range, Aomi chooses one from the live version when you publish the agent:
+
+| Live version | Default range |
+| --- | --- |
+| `1.4.0` | `^1` (current major) |
+| `0.4.2` | `^0.4` (current minor) |
+| `0.0.3` | `=0.0.3` (exact version) |
+| Release from before versioning | `*` with a warning |
+
+Write ranges on package IDs in `packages` or `defaults`. Tag selectors use the default for each package they select. Keep `exclude` entries bare. An agent inherits ranges from its base, and an agent published before ranges keeps following live until you republish it. Renaming or removing a package tool requires a new major package version so agents can keep using the old name.
+
+## Unverified packages
+
+Your agent can include unverified packages from your own publisher. The agent card and chat header say **Includes unverified packages**. Those packages run in its chats without a separate consent prompt for each person.
+
+Every package from another publisher must resolve to a verified release, including dependencies from a tag, `defaults` or `extends`. Giving the agent access through an activation code still requires verification. If verification changes, the agent uses a verified release in range if one exists. Aomi's default agent, `aomi/main`, applies the verified-only rule to all its registry packages, including Aomi's own. A person can still explicitly [turn on an unverified package](/trade/portal#unverified-packages) for themselves.
+
 ## extends
 
 `extends = "aomi/main"` copies the base agent's `packages` and `defaults` at its **live release when you publish**, then applies your `packages`, `defaults` and `exclude`. The agent release stores the number it resolved, so a later change to `aomi/main` does not change your published agent until you publish again.

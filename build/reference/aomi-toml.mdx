@@ -25,7 +25,7 @@ display_name = "Saver"
 voice = "agents/saver.md"
 chains = ["base"]
 extends = "aomi/main"
-packages = ["alice/evm-lend"]
+packages = ["alice/evm-lend@^1.4"]
 model_cost = "builder"
 audience = "public"
 ```
@@ -39,6 +39,8 @@ audience = "public"
 ### `[[agents]]` fields
 
 `name`, `display_name`, `voice` (Markdown path), `chains`, `packages`, `defaults`, `exclude`, `extends` (`publisher/name[@number]`), `model_cost` (`builder` \| `person`), `audience` (`public` \| `signed-in` \| `partner`), `user_token_key`, `allowed_origins`, `subagents`, `read_only`, and the tables below.
+
+In `packages` and `defaults`, write `publisher/name@range` to select package versions. A bare ID uses the live major at agent publish for versions 1.0.0 and later. Tag selectors and exclusions take no range. See [agent package versions](/build/agents#package-versions) for pre-1.0 defaults and resolution.
 
 | Table | Fields |
 | --- | --- |
@@ -54,7 +56,8 @@ name = "evm-lend"
 display_name = "Lend on Base"
 description = "Supply to or withdraw from Aave V3 on Base, and read a position."
 icon = "icon.svg"
-world = 1
+version = "1.4.0"
+engine = "^1.0"
 chains = ["base"]
 tags = ["lending"]
 skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "…" }]
@@ -68,11 +71,22 @@ skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "…" }]
 | `display_name` | The Library card title. |
 | `description` | One line for the Library card: what it does, on which chains. |
 | `icon` | A square SVG in the folder, drawn in `currentColor` only (the Library draws it as a mask in the accent colour); no scripts, links or fetches. |
-| `world` | The `aomi:package` world version; `1`. A mismatch is refused: "world N; this host runs 1". The SDK 7 name `contract` is refused for a new release. |
+| `version` | Required package release version, such as `1.4.0`. |
+| `engine` | Required range of `aomi:package` host interface versions, such as `^1.0`. |
 | `chains` | Chain words (`base`, `ethereum`, `solana`, …) or `evm` / `svm` for a family. |
 | `tags` | From `lending`, `dex`, `bridge`, `staking`, `perps`, `prediction`, `payments`, `yield`, `rwa`, `nft`, `data`, `social`, `wallet`. |
 | `skills` | `[{ id, path, description }]`: Markdown files the model loads when `description` matches. |
 | `guards` | Optional: a JSON file of extra guard tables (`guards.json`), for checks `[onchain]` cannot express. Most packages need none. |
+
+### Package version and engine
+
+Choose a unique semantic version (`MAJOR.MINOR.PATCH`) for each release of your package. A pre-release such as `1.4.0-beta.1` is valid. Build metadata such as `+local` is refused.
+
+`engine` describes what your package needs from the host. It uses Cargo range syntax. For example, `^1.0` accepts compatible 1.x interfaces. Build-core reads the actual `aomi:package` imports from the compiled component and checks that every imported version falls within the declared range. At publish and load, the host must serve each imported interface and a version within the range. A text-only package still needs a compatible engine.
+
+The 1.x host interface permits additions in minor releases. Existing calls keep their names, signatures and behavior. A breaking change requires 2.0, which the host serves alongside 1.x so existing packages can keep running. A component using a new 1.x function needs a host that already serves that addition. See the [SDK compatibility contract](https://github.com/aomi-labs/aomi-sdk/blob/main/sdk/wit/CONTRACT.md).
+
+Stored releases can still use the old `world` or `contract` keys. For a new release, replace the old key and add a version. See [Migrating an existing manifest](/build/migration-7-to-8#migrate-world-to-engine).
 
 ### `[onchain.<label>]`
 

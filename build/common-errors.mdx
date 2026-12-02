@@ -20,8 +20,16 @@ A refused CLI command prints `error: code: message` and exits 1. A tool call the
 | Code | Cause | Fix |
 | --- | --- | --- |
 | `manifest_invalid` | `aomi.toml` breaks a rule: unknown field, unknown chain word or tag, a `check` naming an argument the ABI or IDL does not have, a `write` not in the interface. The message names the field. | Fix the field; `aomi build doctor` shows every finding at once. |
-| `contract_mismatch` | `world` (or a component's reported world) is not the one this host runs: "world N; this host runs 1". | Set `world = 1` and build with `aomi-sdk` 8. |
-| `manifest_invalid`: "[package] contract is the name before SDK 8; write world = 1" | An SDK 7 manifest key. | Rename `contract` to `world`. |
+| `contract_mismatch` | The compiled component reports a world the host cannot run. | Rebuild against a supported SDK. |
+| `manifest_invalid` (old engine key) | A new manifest declares `world` or `contract`. | Remove the old key and declare both `version` and `engine`. |
+| `version_invalid` | The version is missing, malformed or contains build metadata. | Use a semantic version such as `1.4.0` or `1.4.0-beta.1`. |
+| `engine_invalid` | The engine range is missing or malformed. | Set `engine` to a Cargo-style range such as `"^1.0"`. |
+| `engine_mismatch` | The component imports an interface outside its declared range. | Check the reported import, then correct the range or rebuild against the intended interface. |
+| `engine_unsupported` | The host cannot serve an imported interface or any version in the range. | Use interfaces and an engine range the host supports. |
+| `provenance_invalid` | Build provenance is missing, malformed or disagrees with the component. | Rebuild and pack with the current build-core. |
+| `version_exists` | This package version already identifies a different bundle. | Bump `[package] version` before publishing changed content. |
+| `range_invalid` | An agent dependency has an invalid range or a range on a tag or exclusion. | Write `publisher/name@range` under `packages` or `defaults`. |
+| `range_unsatisfied` | No promoted package version matches the agent's range. | Promote a compatible version or correct the range. |
 | `bundle_invalid` | The packed bundle is malformed, or a path points outside the package. | Keep every file the manifest names inside the package folder. |
 | `not_a_component` | The `.wasm` is not a component for the `aomi:package` world. | Build with `aomi build test` / `publish`, or `cargo build --target wasm32-wasip2 --release`. |
 | `tools_invalid` | A tool's name, description or argument schema breaks the rules, or two tools share a name. | Check `NAME` and the `Args` type. |
@@ -39,9 +47,18 @@ A refused CLI command prints `error: code: message` and exits 1. A tool call the
 | usage: "Set AOMI_BUILDER_KEY or pass --key-file" | No builder key. | Create one in Aomi Build → **Keys**. |
 | `insufficient_scope` | The key lacks the capability, for example `package:promote` or `package:secrets`. | Create a key with it; `aomi build whoami` lists what a key holds. |
 | `not_found` | No such package, agent or release under your publisher. | Check the name; `aomi build whoami` lists yours. |
-| `release_unknown` | `promote` named a release number that does not exist. | `aomi build releases <kind> <name>`. |
+| `release_unknown` | `promote` could not find the requested version or release number. | `aomi build releases <kind> <name>`. |
 | `secret_invalid` | `secret set` named a slot that is not a builder slot of the release, or the value is over 64 KiB. | Check `aomi build secret list <package>`. |
 | `secrets_unavailable` | The server cannot store secrets right now. | Retry later. |
+
+## Listing and consent
+
+| Code | Cause | What you can do |
+| --- | --- | --- |
+| `package_unverified` | An agent includes another publisher's package without an eligible verified release, or `aomi/main` includes an unverified package. | Choose a verified release in range or remove the dependency. |
+| `package_delisted` | Aomi removed this package from the public Library. | Publishers can see the reason in Build and contact Aomi about relisting. |
+| `consent_required` | You tried to turn on an unverified release without accepting its capabilities. | Review it in the Library, or inspect it with `aomi library show` and accept with `aomi library on <pkg> --yes`. |
+| `consent_stale` | The live release or its capabilities changed after you opened the warning. | Review the updated summary, then confirm if you accept it. |
 
 ## In the sandbox
 

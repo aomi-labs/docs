@@ -83,6 +83,8 @@ A skill is a Markdown file a package ships, listed in its `aomi.toml`:
 ```toml
 [package]
 name = "uniswap"
+version = "1.0.0"
+engine = "^1.0"
 chains = ["ethereum", "base"]
 skills = [{ id = "swap", path = "skills/swap.md", description = "Use when someone wants to swap tokens on Uniswap V3 or V2." }]
 ```
@@ -141,7 +143,7 @@ Instructions improve planning and calldata construction, but they do not enforce
 
 Skills do more than tell the model how a protocol works. Their package also binds guard data and named checks to the tools that construct or simulate an action. In a package, you write that data as `[onchain]` entries; `verify = "builtin/evm/<protocol>"` adds one of Aomi's builtin evaluators for calls simple checks cannot express. The instructions help the model plan. The guards enforce what the action may contain.
 
-Each active skill can contribute three kinds of protection:
+Aomi validates every package at publish. At runtime, only verified package releases can contribute trusted checks to the review:
 
 | Layer | What it checks | What happens on failure |
 | --- | --- | --- |
@@ -182,7 +184,7 @@ Hooks can pass, narrow or modify a call, annotate the result, or block it. A fai
 
 ### Guards fail closed
 
-Aomi checks a package's guard table when the release is published: an invalid address, selector, program ID, discriminator or other guard value refuses the release. A live release's table always applies with its instructions; there is no way to keep the instructions while dropping the protection.
+Aomi checks a package's guard table when the release is published: an invalid address, selector, program ID, discriminator or other guard value refuses the release. Only verified releases contribute their checks, spenders and evaluators to transaction review. Turning on an unverified package accepts its capabilities. Its own checks still cannot vouch for or block a transaction. If no enabled verified package covers a call it prepares, the review shows limited coverage. See [Unverified packages](/trade/portal#unverified-packages).
 
 The same rule applies at dispatch. A critical pre-call finding stops the tool before it runs. A critical post-call finding stops the staged or simulated result from moving to signing. The agent receives a structured block reason that it can explain to you or use to construct a safer alternative.
 

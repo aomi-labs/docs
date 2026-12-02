@@ -18,7 +18,7 @@ Create builder keys in [Aomi Build](https://aomi.build) under **Keys**: name the
 
 | Capability | Allows |
 | --- | --- |
-| `package:publish` | Upload package releases |
+| `package:publish` | Upload releases and list or unlist packages |
 | `package:promote` | Make a package release live |
 | `agent:publish` | Upload agent releases |
 | `agent:promote` | Make an agent release live |
@@ -36,12 +36,14 @@ aomi build whoami
 ```text
 publisher  alice
 key        package:publish package:promote agent:publish agent:promote package:secrets
-packages   alice/evm-lend (live 3), alice/notes (no live release)
+packages   alice/evm-lend (live 3, 1.4.0), alice/notes (no live release)
 agents     alice/saver (live 2)
 ```
 
+{/* verify: G3 confirm the live version in the whoami package row. */}
+
 `aomi build whoami` is your Build identity. `aomi whoami` is your Chat sign-in, a different thing.
-An empty list prints `-`. `--json` adds `listed` and `verified` per package. Your publisher is named after your GitHub login; Aomi creates it when you first sign in to Build or a key first calls.
+An empty list prints `-`. `--json` shows the listing state, verification and live package version. Your publisher is named after your GitHub login; Aomi creates it when you first sign in to Build or a key first calls.
 
 A command the key may not run fails with `insufficient_scope`.
 
@@ -73,6 +75,8 @@ A person activates the package with the code:
 ```sh
 aomi library activate                # reads the code from stdin or a prompt
 ```
+
+Activation adds the package to your Library and leaves it off. Review the capabilities before turning it on. An agent grant still requires a verified release when the agent belongs to another publisher. See [Unverified packages](/trade/portal#unverified-packages).
 
 In the web app: **Library** → **Activate package**.
 

@@ -55,6 +55,27 @@ The Aomi portal is the hosted chat at [aomi.chat](https://aomi.chat). You can us
 * **Library.** Browse packages for DeFi execution, market data, chain explorers, and productivity tools, turn them on or off, add your secrets, or activate a private package. Core wallet and chain tools are always on.
 * **Thread history.** Threads persist on your account and load with an account session, even when no wallet is connected. The portal can recover cookie-owned guest chats and bring them into your account when you sign in. Cross-origin widgets do not merge guest chats into an account; remembering a thread identifier does not grant access to previous guest conversations.
 
+## Unverified packages
+
+A package can appear in the **Library** as soon as its publisher lists it. A check mark means Aomi has reviewed the release's capabilities. For a package marked **Not verified**, select it to see what it can do before you turn it on:
+
+- Which outside sites it may contact and which chains it uses.
+- Whether it can prepare EVM or Solana transactions for you to sign.
+- Which messages it can ask you to sign, including typed-data requests such as a permit.
+
+The warning explains that an unverified package's own checks do not count in transaction review. Review the capabilities and confirm if you want to enable it. Your account remembers what you accepted. Turning on a package grants it those capabilities. Your wallet's signing policy still applies to each request.
+
+If a later unverified version adds a capability, such as a new site or permission to request signatures, the Library shows **Asks for more**. Open the package to see what changed and which version you are running. For example, if version 1.4 only reads prices and version 1.5 adds signature requests, you can stay on 1.4 or allow the new requests and switch to 1.5. Updates within the capabilities you accepted need no new consent. If Aomi verifies the new release, it can run without this extra prompt. If no eligible earlier release is available, the package stays unavailable until you accept or a verified release becomes available.
+
+From the CLI, inspect the package first. For an unverified release, `on` without `--yes` prints the warning and exits. Run it with `--yes` to accept the capabilities, including when you choose to allow an update:
+
+```sh
+aomi library show alice/evm-lend
+aomi library on alice/evm-lend --yes
+```
+
+Aomi can remove a listing. A package you enabled from the public listing then stops running unless you also have access through a code. Agents that include their own publisher's unverified packages carry an **Includes unverified packages** mark on the agent card and in chat.
+
 ## Signing policy
 
 **Settings → Account → Wallets & access** manages linked wallets and the signer

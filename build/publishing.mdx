@@ -3,60 +3,60 @@ title: "Publishing"
 description: "Publish releases, promote one live, roll back, and publish from GitHub Actions with publish-packages.yml."
 ---
 
-Publishing uploads an immutable **release** of each package and agent. Promoting makes a release the one people get. The two are separate so you can publish, check, and then promote.
+Publishing saves an immutable release. Promoting chooses the version people can run. Listing makes a package discoverable in the public Library. You can do all three in one command or test privately first.
 
 ## Publish
 
+Set `version` and `engine` in the package's `aomi.toml`. For example, `version = "1.4.0"` names your release and `engine = "^1.0"` declares which Aomi host interfaces it supports. Bump the patch for a fix, the minor for a compatible addition, and the major when you rename or remove a tool. See the [manifest reference](/build/reference/aomi-toml#package-version-and-engine).
+
 ```sh
 export AOMI_BUILDER_KEY="aomi_key_…"     # or --key-file path
-aomi build publish                  # every package and agent in the root aomi.toml
-aomi build publish --promote        # and make each new release live
-aomi build publish --package evm-lend --agent saver
+aomi build publish                       # upload the packages and agents in the root aomi.toml
+aomi build publish --package evm-lend --promote --list  # make this package live and public
 ```
 
-For each package, `publish` builds it for `wasm32-wasip2` (unless it is text-only), packs it, checks it with the same rules as the server, uploads it, and prints:
+A package version can identify only one release. Publishing different content under an existing version fails with `version_exists`. Retrying the identical bundle returns the existing release. To change it, bump `[package] version` and publish again.
 
-```text
-package alice/evm-lend  release 3  sha256:4f1c…  live 2
-agent alice/saver  release 1  sha256:9a0e…  live -
-```
-
-The third column is the release's digest (a package's is its bundle's sha256). `live` is the release people get now; `-` means none yet. With `--promote` each new release is made live first, so the line shows `live 3`. If a later step fails, the CLI lists the pointers that already moved, each with its undo:
-
-```text
-These pointers moved before the failure:
-  package alice/evm-lend  live 3 (was 2)  undo: aomi build promote package evm-lend 2
-```
-
-`aomi build promote` prints the same line: `package alice/evm-lend  live 3 (was 2)`, or `live 1 (was -)` for a first promote.
-
-Packages publish before agents, so an agent can list a package published in the same run. A package that fails is reported after the rest publish; `--json` prints `{failed: [{kind, name, phase, message}]}`.
-
-Identical content publishes no new release: the digest is the release's identity.
+Packages publish before agents. Promote a package before publishing an agent that depends on its new version. If a later promotion fails, the CLI reports which live releases already changed and gives the rollback command for each. Use `--json` for per-item failure details.
 
 ## Releases, promote and roll back
 
 ```sh
 aomi build releases package evm-lend
-aomi build promote package evm-lend 3
+aomi build promote package evm-lend 1.4.0
 aomi build promote agent saver 1
 ```
 
-Rolling back is promoting an earlier number:
+To roll back, promote a previous package version or release number. Agents still use numbered releases. In [Aomi Build](https://aomi.build), open the package or agent to see its release history and promote or roll back a release.
 
-```sh
-aomi build promote package evm-lend 2
+If `2.0.0` is live and you publish a fix for agents on `^1`, run `aomi build promote package evm-lend 1.4.1 --keep-live`. Those agents can pick up the fix while `2.0.0` stays live. See [Agent package versions](/build/agents#package-versions).
+
+### See how a release was built
+
+Open the package's release history in Build or run `aomi build releases package evm-lend`. Alongside the package version, look for a line like this:
+
+```text
+built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
 ```
 
-In [Aomi Build](https://aomi.build), each package and agent page shows its releases with **Promote** and **Roll back** buttons.
+{/* verify: G3 capture the built-with line for a Rust package in Build and CLI release history. */}
+
+Build-core records its own version, its revision when available, the SDK version when the component reports it, the exact host interfaces the component imports, and the bundle format in `provenance.json`. Text-only packages have no component, SDK version or imports. Older releases show `0.0.<release number>` and **published before versioning** because they have no recorded provenance.
 
 ## Who gets a release
 
-- A live package release reaches every agent that lists the package, at once. An agent that lists `alice/evm-lend` gets release 3 the moment you promote it.
-- An agent release pins its `extends` base to the number it resolved at publish (see [Agents](/build/agents#extends)).
-- A new package is **unlisted** until Aomi reviews it. Unlisted, nobody can find or turn it on by id, you included (`aomi library on` says `No package alice/evm-lend`); people reach it only with an [activation code](/build/keys#activation-codes).
-- Aomi lists it in the public Library and marks the reviewed release **verified**. Only a verified release's `[onchain]` checks and builtin verifiers count in the safety review; before that, a call your package stages is covered only if a verified package on in the chat (Aomi's Aave package, for the quickstart's pool) vouches for it, else the review says "No verified package on in this chat vouches for this guard" and shows limited coverage.
-- `aomi build whoami --json` shows `listed` and `verified` for each of your packages; **Packages** in Aomi Build shows the same.
+A new package starts unlisted. You can try it with an [activation code](/build/keys#activation-codes) or include it in your own agent. To publish publicly in one step, use `aomi build publish --promote --list`. To change an existing package's visibility, use its listing control in Build or run one of these commands:
+
+```sh
+aomi build list evm-lend
+aomi build unlist evm-lend
+```
+
+Listing makes the package visible immediately. Its live release shows **Not verified** until Aomi reviews it. After review, a check mark identifies releases within the approved capabilities. A release that asks for more than Aomi approved loses that mark. Build shows both listing and verification.
+
+Before someone turns on an unverified package, the Library shows its capabilities and asks for consent. Its own checks count in transaction review only after verification. An agent can include its publisher's own unverified packages. Other publishers' packages in an agent must resolve to verified releases. See [Unverified packages](/trade/portal#unverified-packages) and [Agents](/build/agents#unverified-packages).
+
+Aomi can **delist** a package. It disappears from the public Library and stops running for people who enabled it through that listing. Build shows the reason. Code holders and the publisher's own agents retain access unless Aomi also stops the package. Only Aomi can lift a delisting before you list the package again.
 
 ## Publish from CI
 

@@ -25,6 +25,19 @@ SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App
 | App access keys | activation codes (`aomi build codes`, `aomi library activate`) |
 | `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli` for building and publishing; `cargo install aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
 
+## Migrate world to engine
+
+If your package manifest has `world = 1` (or the older `contract = 1`), remove that line. Inside the existing `[package]` section, add both fields before you pack or publish again:
+
+```toml
+version = "1.0.0"
+engine = "^1.0"
+```
+
+Choose an unused package version. The engine range above covers the same 1.x host interfaces as the old declaration. Mixing an old key with `engine` fails validation. Run `aomi build test` on the updated package before publishing it.
+
+Stored bundles keep their digests and can still be loaded or rolled back. Build shows a pre-versioning package release numbered 3 as `0.0.3`, with no recorded build provenance. Previously published agents follow the live package until you republish them with [package ranges](/build/agents#package-versions).
+
 ## Steps
 
 <Steps>
