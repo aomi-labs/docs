@@ -5,7 +5,7 @@ description: "Publish a text-only package that lends on Base in about ten minute
 
 You will write a package that teaches the agent to supply to and withdraw from Aave V3 on Base, with money checks on whose money moves. Then you publish it privately, turn it on with an activation code and chat with it.
 
-**You need:** Node.js 20 or later, an account on [Aomi Build](https://aomi.build) (you sign in with GitHub), and about ten minutes. No Rust. To see a real review card at the end, the wallet you chat with needs a little USDC and ETH on Base; nothing is sent unless you sign.
+**You need:** Node.js 20 or later, an account on [Aomi Build](https://aomi.build) (you sign in with GitHub), and about ten minutes. No Rust. (When you later add Rust tools, you need Rust 1.98 or later with the `wasm32-wasip2` target; see [Rust packages](/build/packages/rust#add-a-tool).) To see a real review card at the end, the wallet you chat with needs a little USDC and ETH on Base; nothing is sent unless you sign.
 
 The finished package is the text-only part of the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
 
@@ -191,6 +191,8 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     aomi login                    # prints a link: open it, sign in and approve this device
     aomi library activate --yes   # paste the code
     ```
+
+    Without `--yes`, the unverified package stays added but off. To turn it on later, run `aomi library on alice/evm-lend` and accept the warning.
 
     ```text
     alice/evm-lend is added, but off

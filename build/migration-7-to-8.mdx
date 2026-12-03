@@ -7,6 +7,38 @@ SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App
 
 ## What maps to what
 
+```mermaid
+flowchart LR
+  subgraph s7["SDK 7"]
+    a1["App: code + persona"]
+    a2["native cdylib over a C ABI"]
+    a3["DynAomiTool<br/>run · run_async · run_with_routes"]
+    a4["ToolReturn::with_route · RouteStep"]
+    a5["dyn_aomi_app!(preamble, secrets, namespaces)"]
+    a6["reqwest or any HTTP client"]
+    a7["aomi-build compile / deploy<br/>GitHub deploy flow"]
+    a8["aomi-run"]
+  end
+  subgraph s8["SDK 8"]
+    b1["package (tools + skills)<br/>+ agent (voice, chains, packages)"]
+    b2["wasm32-wasip2 component<br/>run in a sandbox"]
+    b3["Tool: async fn run(args, &Ctx)"]
+    b4["Outcome::stage(..).tx(..).then(..)<br/>Outcome::sign(..).then(..)"]
+    b5["package!(A, B) · skills/*.md or voice<br/>[[secrets]] slots"]
+    b6["aomi_sdk::http to [network] hosts"]
+    b7["aomi build test / publish --promote<br/>from your machine or CI"]
+    b8["fixtures: aomi build test, cargo test"]
+  end
+  a1 --> b1
+  a2 --> b2
+  a3 --> b3
+  a4 --> b4
+  a5 --> b5
+  a6 --> b6
+  a7 --> b7
+  a8 --> b8
+```
+
 | SDK 7 | SDK 8 |
 | --- | --- |
 | App, plugin, Aomi App | **package** (code and text) plus, if it had a persona, an **agent** |
@@ -17,13 +49,14 @@ SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App
 | `ToolReturn::with_route(…)` / `RouteStep` | `Outcome::stage(…).tx(…).then(tool, note, &state)` or `Outcome::sign(…).then(…)` |
 | `[app]` in `aomi.toml` | `[package]` in the package's `aomi.toml`; `[[agents]]` in the project's root `aomi.toml` |
 | `applicationId` (a number) | the agent id `publisher/name`, for example `alice/saver` |
-| `aomi-build compile` / `deploy`, `aomi-build project create` | `aomi build test` / `publish --promote` (npm `@aomi-labs/cli`); `aomi build init` makes the project |
+| `aomi-build compile` / `deploy`, `aomi-build project create` | `aomi build test` / `publish --promote` (npm `@aomi-labs/cli@2.0.1`); `aomi build init` makes the project |
 | `aomi-run` (local runner) | `aomi build test` (fixtures in the real sandbox) and `cargo test` (fixtures natively) |
 | Redeploy, roll back a deploy | publish a new release, promote a release (rolling back is promoting an earlier number) |
 | GitHub "Projects" in the Developer Platform | a project is just the folder with the root `aomi.toml`; publish from CI with `publish-packages.yml` |
 | App credentials | person secrets (`aomi library connect`) or builder secrets (`aomi build secret set`) |
 | App access keys | activation codes (`aomi build codes`, `aomi library activate`) |
-| `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli` for building and publishing; `cargo install aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
+| `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli@2.0.1` (or `@next`) for building and publishing; `cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 6bbd16f855dca1c257696fed220833951246138d aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
+| `aomi-sdk = "7"` from crates.io | `aomi-sdk` from git at the [pinned revision](/build/packages/rust#add-a-tool); 8.x is not on crates.io yet |
 
 ## Migrate world to engine
 
@@ -47,7 +80,7 @@ Releases you already published keep loading and can still be rolled back to. Bui
     aomi build init my-project --publisher <your-slug> --name <app-name>
     ```
 
-    Move your crate's source into `packages/<app-name>/src/`. Keep `crate-type = ["cdylib"]` and set the dependency to `aomi-sdk = "8"`.
+    Move your crate's source into `packages/<app-name>/src/`. Keep `crate-type = ["cdylib"]` and set the dependency to the [pinned git revision](/build/packages/rust#add-a-tool) of `aomi-sdk` (8.x is not on crates.io yet).
   </Step>
 
   <Step title="Rewrite each tool">

@@ -5,6 +5,23 @@ description: "Publish releases, promote one live, roll back, and publish from Gi
 
 Publishing saves an immutable release. Promoting makes a release live. Listing shows a package in the public Library. You can do all three in one command, or test privately first.
 
+You build on your own machine or in your own CI. Aomi never sees or compiles your source: it receives the packed bundle, re-packs it, checks it and stores it as a release.
+
+```mermaid
+flowchart LR
+  subgraph yours["Your machine or CI"]
+    A["aomi build init<br/>onchain add · tool add · gen"] --> B["aomi build doctor<br/>aomi build test"]
+    B --> C["aomi build publish<br/>builds, packs, uploads"]
+  end
+  subgraph build["Aomi Build"]
+    C -- "builder key" --> D["Re-pack and check<br/>release N (immutable)"]
+    D -- "promote N" --> E["Live, unlisted<br/>activation codes"]
+    E -- "list" --> F["Listed in the Library"]
+     F -- "Aomi approves the capability envelope" --> G["Listed and verified"]
+  end
+  C -. "--promote does both" .-> E
+```
+
 ## Publish
 
 Each package's `aomi.toml` sets `version` (such as `"1.4.0"`) and `engine` (the host interfaces it needs, `"^1.0"`). Bump the patch for a fix, the minor for an addition, and the major when you rename or remove a tool. See the [manifest reference](/build/reference/aomi-toml#package-version-and-engine).
@@ -56,6 +73,25 @@ Before a person turns on an unverified package, the Library shows what it may do
 
 Aomi operators can **delist** a package. It leaves the public Library and stops running. Build shows the reason. Only Aomi can lift a delisting.
 
+An agent's package range determines which release it runs. Its `extends` base is pinned at publish time (see [Agents](/build/agents#extends)).
+
+For private access, create a code with `aomi build codes create <package>`. The holder runs `aomi library activate` and enters the code at the prompt or through stdin. Add `--yes` to turn on an unverified package during activation. In chat, use `/library activate <code>`.
+
+Aomi reviews the hosts, secret slots, transaction families, signature domains and types, chains and guards the release declares. Promoting a release that expands those capabilities removes the verified mark until Aomi approves the wider scope. Rolling back inside the approved scope restores the mark. A verified package enabled in the chat can still vouch for a call staged by an unverified package. Otherwise the review shows limited coverage.
+
+Check `listed` and `verified` with `aomi build whoami --json` or under **Packages** in Aomi Build.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Published: aomi build publish
+  Published --> Unlisted: promote
+  Unlisted --> Unlisted: activation codes
+  Unlisted --> Unverified: list the package
+  Verified --> Verified: promote a release with the same or a narrower envelope
+  Verified --> Unverified: promote a release with a wider envelope
+  Unverified --> Verified: Aomi approves the wider envelope, or you roll back
+```
+
 ## Publish from CI
 
 `aomi-labs/aomi` ships a reusable GitHub Actions workflow. It builds every package of your root `aomi.toml` on the runner, publishes it with `aomi build publish`, and promotes it:
@@ -84,7 +120,11 @@ jobs:
 Secrets:
 
 - `AOMI_BUILDER_KEY` (required): a builder key with `package:publish`, `package:promote`, `agent:publish` and `agent:promote`.
-- `AOMI_GIT_READ_TOKEN` (optional): a read-only token for private git dependencies. Only `cargo fetch` sees it; the builds after it run offline, so a dependency's build script never sees any token.
+- `AOMI_GIT_READ_TOKEN` (optional): a read-only token for private git dependencies. Only `cargo fetch` sees it, and the builds after it run offline.
+
+<Warning>
+  `AOMI_BUILDER_KEY` is in the environment of the step that runs `aomi build publish`, and that step compiles your packages, so a dependency's build script can read the key. Use a key for this publisher only, keep it in a GitHub environment secret, and pin and review your dependencies. The same applies when you publish from your own machine.
+</Warning>
 
 The workflow sends the builder key only to an Aomi Build over HTTPS and refuses any other `build-url`.
 

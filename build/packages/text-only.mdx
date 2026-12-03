@@ -79,7 +79,8 @@ An entry that is only an address, such as a token another entry names in `approv
 
 ## Money checks
 
-`check` says, per write, what an argument (EVM) or account (Solana) must be. Once Aomi has verified the package's release, the host blocks any staged call that breaks one, whatever the model or a tool produced. An unverified release's checks do not count yet: its calls are covered only by verified packages that are on in the chat (see [Publishing](/build/publishing#who-gets-a-release)).
+`check` says, per write, what an argument (EVM) or account (Solana) must be. Once Aomi has verified the package's release, the host blocks any staged call that breaks one, whatever the model or a tool produced. Until then, its checks do not count in the transaction safety review: its calls are covered only by verified packages that are on in the chat (see [Publishing](/build/publishing#who-gets-a-release)).
+{/* <!-- verify: (runtime) open question: does the host also refuse calls that break `write`/`check` rows of an unverified release? rust.mdx used to say every staged call is held to them; this page only commits to the verified case. Confirm with the runtime owner and state one rule on text-only, rust, evm and quickstart. --> */}
 
 ```toml
 [onchain.pool.check]
