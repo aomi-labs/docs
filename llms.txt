@@ -19,6 +19,7 @@
 - [Rust packages](https://aomi.dev/docs/build/packages/rust): the Tool trait, package!, Outcome, http, secrets, chain reads.
 - [EVM calls](https://aomi.dev/docs/build/packages/evm): onchain!() and chain::evm, example evm-lend.
 - [Solana](https://aomi.dev/docs/build/packages/solana): IDLs, account checks, svm::Transaction, example solana-stake.
+- [Titles, names and tokens](https://aomi.dev/docs/build/packages/display): titles for writes, reads and tools, placeholders, amounts, aomi/tokens, icons, coverage.
 - [OpenAPI-backed tools](https://aomi.dev/docs/build/packages/openapi): aomi-openapi.
 - [Testing](https://aomi.dev/docs/build/testing): doctor, test, fixtures natively and in the sandbox.
 - [Publishing](https://aomi.dev/docs/build/publishing): releases, promote, roll back, publish-packages.yml.

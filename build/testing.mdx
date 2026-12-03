@@ -7,7 +7,7 @@ You check a package in three steps, from fastest to most faithful. All run local
 
 | Step | Command | What it checks |
 | --- | --- | --- |
-| 1 | `aomi build doctor` | Publish's checks on the project without building: manifests, skills, `[onchain]` entries against their ABIs and IDLs, agents. |
+| 1 | `aomi build doctor` | Publish's checks on the project without building: manifests, skills, `[onchain]` entries against their ABIs and IDLs, agents. It warns `no title: …` for each write, and each read a skill names, without a [title](/build/packages/display#check-coverage). |
 | 2 | `cargo test` | Your crate's unit tests, and every fixture run natively against a mock host. Fast and debuggable. |
 | 3 | `aomi build test` | Builds each package for `wasm32-wasip2`, packs and checks it exactly as publish will, then runs every fixture against the compiled component in the real sandbox and checks each staged transaction against your `[onchain]` rows. It does not run `cargo test`. |
 

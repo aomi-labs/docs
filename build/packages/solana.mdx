@@ -33,12 +33,13 @@ name = "solana-stake"
 display_name = "Stake SOL"
 description = "Liquid staking on Solana with Marinade: SOL to mSOL and back."
 version = "1.0.0"
-engine = "^1.0"
+engine = "^1.1"
 chains = ["solana"]
 tags = ["staking"]
 skills = [{ id = "solana-stake", path = "skills/solana-stake.md", description = "Stake SOL for mSOL with Marinade, or unstake at once." }]
 
 [onchain.staking]
+name = "Marinade"
 address = { solana = "MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD" }
 write = ["deposit", "liquid_unstake"]
 
@@ -47,8 +48,21 @@ deposit = { transfer_from = "$wallet", mint_to = { token_owner = "$wallet" } }
 liquid_unstake = { get_msol_from = { token_owner = "$wallet" }, get_msol_from_authority = "$wallet", transfer_sol_to = "$wallet" }
 
 [onchain.staking.title]
-deposit = "Stake SOL"
-liquid_unstake = "Unstake mSOL"
+deposit = "Stake {lamports} SOL"
+liquid_unstake = "Unstake {msol_amount} {msol_mint}"
+
+[onchain.staking.amounts]
+lamports = "native"
+msol_amount = "msol_mint"
+
+[onchain.state]
+name = "Marinade state"
+address = { solana = "8szGkuLTAux9XMgZ2vtY39jVSowEcpBfFfD8hXSEqdGC" }
+account = true
+
+[onchain.msol]
+address = { solana = "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So" }
+token = "aomi/tokens"
 ```
 
 Checks on Solana name **accounts** from the IDL:
@@ -58,6 +72,8 @@ Checks on Solana name **accounts** from the IDL:
 - `"$<label>"`: another `[onchain]` entry's address.
 
 The chain word is `solana`; the network is `mainnet`, `devnet` or `testnet`.
+
+Titles name IDL arguments and accounts. `{lamports}` shows in SOL and `{msol_amount}` in mSOL because `amounts` binds them; `{msol_mint}` is an account and shows as the mint's symbol, which `aomi/tokens` supplies. The state account is a plain account the agent reads (`account = true`): it shows by name and needs no IDL. These keys need `engine = "^1.1"`. See [Titles, names and tokens](/build/packages/display).
 
 ## 3. The skill
 
@@ -195,7 +211,12 @@ A tool that returns a stage outcome must declare the transaction family in `aomi
 ```toml packages/solana-stake/aomi.toml
 [capabilities]
 transactions = ["svm"]
+
+[tools.stage_stake]
+title = "Check Marinade staking transaction"
 ```
+
+The tool's title is its row in the trace; the staged `deposit` shows on the review card with the `[onchain.staking.title]` above.
 
 Staging the resolved instructions (`svm_ix`) rather than the venue's raw bytes lets the host rebuild the transaction with a fresh blockhash and check every instruction against `[onchain]`. The `deposit` inside still has to pass `transfer_from = "$wallet"` and the `mint_to` ownership check.
 

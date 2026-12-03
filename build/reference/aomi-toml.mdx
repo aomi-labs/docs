@@ -74,7 +74,8 @@ skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "…" }]
 | `description` | One line for the Library card: what it does, on which chains. |
 | `icon` | A square SVG in the folder, drawn in `currentColor` only (the Library draws it as a mask in the accent colour); no scripts, links or fetches. |
 | `version` | Required package release version, such as `1.4.0`. |
-| `engine` | Required range of `aomi:package` host interface versions, such as `^1.0`. |
+| `engine` | Required range of `aomi:package` host interface versions, such as `^1.0`. The display keys marked 1.1 below need `^1.1`. |
+| `onchain` | 1.1: a `.toml` file of more `[onchain.<label>]` sections (`"onchain.toml"`), read as if written here. A label in both files is refused. |
 | `chains` | Chain words (`base`, `ethereum`, `solana`, …), or `evm:*` / `svm:*` for every chain of a family. Omitted: the chains of the `[onchain]` addresses; with neither, the package is chain-neutral. |
 | `tags` | From `lending`, `dex`, `bridge`, `staking`, `perps`, `prediction`, `payments`, `yield`, `rwa`, `nft`, `data`, `social`, `wallet`. |
 | `skills` | `[{ id, path, description }]`: Markdown files the model loads when `description` matches. |
@@ -102,9 +103,29 @@ Releases stored with the old `world` or `contract` key still load. A new release
 | `native_value` | Writes that may carry native value. |
 | `verify` | `builtin/evm/<protocol>` or `builtin/svm/<protocol>`. |
 | `[onchain.<label>.check]` | Per write: `{ <arg or account> = "$wallet" \| "$<label>" \| <exact string, integer or boolean> }`; Solana token accounts as `{ token_owner = "$wallet" }` (or `"$<label>"`); unnamed EVM arguments by position (`"0"`). |
-| `[onchain.<label>.title]` | Per write: the review card title; `{arg}` shows a token argument's symbol. |
+| `name` | 1.1: the contract's name in titles and chips, at most 32 characters. |
+| `icon` | 1.1: a monochrome SVG path; the package icon when unset. |
+| `token` | 1.1: `"aomi/tokens"` for a token Aomi's registry holds, or `{ symbol, name, decimals, icon, underlying }` for one your protocol issues. |
+| `tokens` | 1.1: token labels in the contract's order, for `tokens[]` amount bindings. |
+| `account` | 1.1, Solana: `true` for a plain account the agent reads (address, name, icon; no IDL). |
+| `[onchain.<label>.title]` | Per write, and (1.1) per read or Solana account type: the title in the trace and on the review card. |
+| `[onchain.<label>.amounts]` | 1.1: `<integer> = "<token address argument>"`, `"result.<output>" = …`, `= "native"`, or array forms (`"amounts[]" = "coins[]"`, `"amounts[]" = "tokens[]"`, `dx = "tokens[i]"`). |
 
 The interface file is `abi/<label>.json` on EVM and `idl/<label>.json` on Solana. An address-only entry needs none. See [Text-only packages](/build/packages/text-only#onchain-entries).
+
+Under 1.1 no two labels share an address on a chain.
+
+### Titles
+
+| Rule | |
+| --- | --- |
+| Shape | One line that starts with a letter or digit; no control, line-break, direction or invisible characters. |
+| Width | At most 48: each character counts 1, each placeholder 6. |
+| Placeholders | Inputs by name (`{asset}`, `{0}`, `{params.loanToken}`, Solana accounts), `{x.name}` (a vouched token's full name), outputs of reads, account types and data tools (`{result.<output>}`), `{chain}`. |
+| Values | An address shows as the person's wallet, else a token Aomi vouches for, else a contract a package names, else a short address. An integer shows only when `amounts` binds it, in whole tokens. |
+| Fallback | A title renders only when every value it names resolves; otherwise Aomi's fallback shows. |
+
+Rules, examples and the address and chip order: [Titles, names and tokens](/build/packages/display). A 1.0 release keeps 1.0's rule: write titles only, placeholders only for address arguments.
 
 ### `[[secrets]]`
 
@@ -134,4 +155,11 @@ A stage outcome of an undeclared family is refused (`prepared_not_declared`), an
 
 | Field | Meaning |
 | --- | --- |
-| `writes` | The tool changes state outside Aomi (places an order, posts). A tool with `[network] hosts` and no `writes` key counts as writing. A `read_only` agent may not list a package with a writing tool. |
+| `writes` | The tool changes state outside Aomi (places an order, posts). A tool with `[network] hosts` and no `writes` key counts as writing. A `read_only` agent may not list a package with a writing tool. A writing tool's title cannot name `{result.*}`. |
+| `title` | 1.1: the tool's row title, under the same [title rules](#titles); placeholders name fields typed with `#[aomi(…)]`: `chain`, `token`, `amount`, `amount_raw`, `wallet` (see [Package tools](/build/packages/display#package-tools)). |
+| `icon` | 1.1: a monochrome SVG path. |
+| `group` | 1.1: the one argument that may differ between calls folded into one row (`"to_token"`). |
+
+## Coverage
+
+`aomi build doctor` warns `no title: …` for each `[onchain]` write without a title and each read a skill names without one. `aomi-build-core check <folder> --tokens <aomi/tokens>` also lists model tools without a title in `untitled` and holds token entries against Aomi's registry; leave `untitled` empty.

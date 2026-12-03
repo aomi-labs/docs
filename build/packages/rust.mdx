@@ -97,6 +97,34 @@ hosts = ["coins.llama.fi"]
 - `package!(A, B, …)` exports the listed tools. Use it once per crate.
 - An error is `err(code, message)`: `code` is `[a-z0-9_]`, the model sees `[code] message`.
 
+### Titles and typed fields
+
+Give every model tool a title in `aomi.toml`, and type the fields it names with `#[aomi(…)]` under `#[aomi_sdk::fields]`:
+
+```rust
+#[aomi_sdk::fields]
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+pub struct QuoteArgs {
+    #[aomi(chain)]
+    chain_id: u64,
+    #[aomi(token)]
+    from_token: String,
+    #[aomi(token)]
+    to_token: String,
+}
+```
+
+```toml aomi.toml
+[package]
+engine = "^1.1"
+
+[tools.quote]
+title = "Quote {from_token} for {to_token}"
+group = "to_token"
+```
+
+`#[aomi(chain|token|amount = "<token field>"|amount_raw = "<token field>"|wallet)]` decides how a value shows; `Tool::result_schema` lets a title name `{result.<field>}`. See [Package tools](/build/packages/display#package-tools).
+
 ### Tool audience
 
 `Tool::AUDIENCE` says who may call a tool: `ToolAudience::Model` (the default) or `ToolAudience::Direct`, for tools only a channel shortcut or a direct API call may run. This is a different idea from an agent's audience.

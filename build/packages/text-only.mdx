@@ -73,7 +73,8 @@ Run it in the package's folder, or pass `--package <name>` (and `--root <dir>` o
 | `native_value` | The writes that may carry native value (ETH sent with the call). |
 | `check` | Money checks, per write. See below. |
 | `verify` | A builtin verifier for calls `check` cannot express: `builtin/evm/<protocol>` or `builtin/svm/<protocol>`. |
-| `title` | What the person sees on the review card for each write. |
+| `title` | What the person sees in the trace and on the review card for each write and read. |
+| `name` | The contract's name in titles and chips. |
 
 An entry that is only an address, such as a token another entry names in `approval_spender`, needs no interface file.
 
@@ -127,12 +128,22 @@ The builtin ids, from [`evaluators.json`](https://github.com/aomi-labs/aomi-sdk/
 ## Titles
 
 ```toml
+[package]
+engine = "^1.1"           # names, amounts and read titles need 1.1
+
+[onchain.pool]
+name = "Aave pool"
+
 [onchain.pool.title]
-supply = "Supply {asset}"
-withdraw = "Withdraw {asset}"
+supply = "Supply {amount} {asset}"
+withdraw = "Withdraw {amount} {asset}"
+getUserAccountData = "Check Aave position of {user}"   # a read
+
+[onchain.pool.amounts]
+amount = "asset"          # `amount` is in the decimals of the `asset` token
 ```
 
-`{arg}` names a token-address argument and shows as that token's symbol. When the symbol is unknown, the title is the words before the first `{`. Without a title, the card shows the package and the function.
+`{asset}` is a token address argument and shows as that token's symbol; `{amount}` shows in whole tokens because `amounts` binds it to `asset`. A title that names a value that does not resolve is not shown, and the row falls back to the package and the function. Write a title for every write and every read your skill names: [Titles, names and tokens](/build/packages/display) has the placeholders, amounts, token entries and the coverage check.
 
 ## Check and publish
 

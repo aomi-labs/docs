@@ -11,6 +11,7 @@ The package already describes Aave's pool, with its ABI in `abi/pool.json`:
 
 ```toml packages/evm-lend/aomi.toml
 [onchain.pool]
+name = "Aave pool"
 address = { base = "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5" }
 write = ["supply", "withdraw"]
 approval_spender = true
@@ -18,9 +19,17 @@ approval_spender = true
 [onchain.pool.check]
 supply = { onBehalfOf = "$wallet" }
 withdraw = { to = "$wallet" }
+
+[onchain.pool.title]
+supply = "Supply {amount} {asset}"
+withdraw = "Withdraw {amount} {asset}"
+getUserAccountData = "Check Aave position of {user}"
+
+[onchain.pool.amounts]
+amount = "asset"
 ```
 
-The example has no `[package] chains`: the pool's `base` address gives the package Base.
+The example has no `[package] chains`: the pool's `base` address gives the package Base. Its `engine` is `^1.1` for the name, titles and amounts; see [Titles, names and tokens](/build/packages/display).
 
 The skill stages `supply` and `withdraw` with the agent's built-in tools, so those need no code. The tool you add only reads.
 
@@ -60,9 +69,11 @@ aomi_sdk::onchain!();
 /// Base's EVM chain id: `chain::evm` takes the number.
 const BASE: u64 = 8453;
 
+#[aomi_sdk::fields]
 #[derive(serde::Deserialize, schemars::JsonSchema)]
 pub struct PositionArgs {
     /// The wallet to read. The connected EVM wallet when omitted.
+    #[aomi(wallet)]
     wallet: Option<String>,
 }
 
@@ -115,7 +126,7 @@ impl Tool for Position {
 aomi_sdk::package!(Position);
 ```
 
-The helpers `usd` and `health` format Aave's 8-decimal dollar amounts and 18-decimal health factor; see the example source.
+`#[aomi(wallet)]` shows the argument as the person's wallet name in the trace, and `[tools.position] title = "Check Aave position"` in `aomi.toml` titles the row. The helpers `usd` and `health` format Aave's 8-decimal dollar amounts and 18-decimal health factor; see the example source.
 
 `chain::evm(BASE).call(…)` is an `eth_call` through Aomi's nodes. The agent must have Base in scope (its `chains` and the person's wallet), or the read is refused. You can also use an alloy provider over the same reads: `chain::evm(BASE).provider()`.
 
