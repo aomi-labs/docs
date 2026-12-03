@@ -24,14 +24,25 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-aomi-sdk = "8"
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d" }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
 
-Add `aomi-sdk = { version = "8", features = ["testing"] }` under `[dev-dependencies]` to run [fixtures](/build/testing) under `cargo test`. Install the target once: `rustup target add wasm32-wasip2`. `aomi build test` and `aomi build publish` build it for you.
-{/* <!-- verify: (release) `aomi-sdk = "8"` resolves only once SDK 8 is on crates.io. --> */}
+<Note>
+  aomi-sdk 8 is not on crates.io yet, so depend on it from git at this revision, the one Aomi's own packages and the host use. `aomi build tool add` currently writes `aomi-sdk = "8"`, which does not resolve: replace that line with the one above.
+</Note>
+{/* <!-- verify: (release) switch every page back to `aomi-sdk = "8"` once 8.x is on crates.io and `tool add` writes it. --> */}
+
+To run [fixtures](/build/testing) under `cargo test`, add the same dependency with the `testing` feature under `[dev-dependencies]`:
+
+```toml Cargo.toml
+[dev-dependencies]
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["testing"] }
+```
+
+Install the target once: `rustup target add wasm32-wasip2`. `aomi build test` and `aomi build publish` build it for you.
 
 ## A tool
 
@@ -133,7 +144,35 @@ let done = ctx.continuation::<Value>()?;
 
 On a stage outcome, `.then` applies to the last `.tx(…)` added, so call it after the transaction it follows.
 
-Every staged transaction still passes the `[onchain]` checks and a simulation before anyone signs. Code cannot skip them.
+Every staged transaction is simulated and shown on a review card before anyone signs; code cannot skip that. Once Aomi has verified the release, the host also holds every staged call to your `[onchain]` checks, whatever your code returns (see [Publishing](/build/publishing#who-gets-a-release)).
+{/* <!-- verify: (runtime) open question: does the host refuse a staged call that breaks an `[onchain]` `write` or `check` row for every release, or only once the release is verified? This page used to say "always"; text-only.mdx, quickstart.mdx and evm.mdx said "once verified". Only safety-review coverage is confirmed as verified-only. Ask the runtime owner, then state one rule on all four pages. --> */}
+
+## What runs when someone chats
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant M as Model
+  participant H as Aomi host
+  participant P as Your package (sandbox)
+  participant API as Allowed host
+  participant W as Person's wallet
+  M->>H: call a tool with args
+  H->>P: run(args, Ctx)
+  P->>H: http::get(url)
+  H->>H: host in [network] hosts, else refuse<br/>inject the [[secrets]] slot as a header or query
+  H->>API: HTTPS request
+  API-->>H: reply
+  H-->>P: reply and record number
+  P-->>H: Outcome::stage(summary).tx(..).then(..)
+  H->>H: family declared in [capabilities]<br/>[onchain] checks (once verified)
+  H->>H: simulate the staged batch
+  H->>W: review card with your titles and the simulation
+  W-->>H: person signs or rejects
+  H->>P: the then tool, with ctx.continuation()
+```
+
+Your package never holds keys, never signs and never broadcasts. It reaches only the hosts it lists, and sees a secret's value only for a slot marked `reveal = true`.
 
 ## HTTP
 

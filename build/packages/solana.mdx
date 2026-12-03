@@ -83,10 +83,10 @@ Many Solana venues return a ready, unsigned transaction. Before staging one, a t
 [dependencies]
 # `svm` decodes the transaction; `evm` brings `onchain!()`, which every
 # package with `[onchain]` entries and tools compiles.
-aomi-sdk = { version = "8", features = ["svm", "evm"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["svm", "evm"] }
 
 [dev-dependencies]
-aomi-sdk = { version = "8", features = ["svm", "evm", "testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["svm", "evm", "testing"] }
 ```
 
 Run `aomi build gen --package solana-stake` once, and commit `generated/descriptor.json`: `onchain!()` compiles it.

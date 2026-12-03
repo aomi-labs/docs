@@ -4,8 +4,7 @@ sidebarTitle: "Skills"
 description: "Install Aomi's transaction and package-building skills in Claude Code, Codex or another coding assistant."
 ---
 
-Aomi publishes two operating procedures for coding assistants in the [`aomi-labs/skills`](https://github.com/aomi-labs/skills) repository. These are **coding-assistant skills**, not the skills inside a [package](/build/packages/text-only#skills):
-{/* <!-- verify: (release) aomi-labs/skills `aomi-build` still teaches the SDK 7 `aomi-build` CLI (checked 2 Dec); rewrite it from aomi-sdk's `.agents/skills/package-builder` and settle its name before this page goes live. --> */}
+Aomi publishes two operating procedures for coding assistants: `aomi-transact` in the [`aomi-labs/skills`](https://github.com/aomi-labs/skills) repository and `package-builder` in the [`aomi-labs/aomi-sdk`](https://github.com/aomi-labs/aomi-sdk) repository. These are **coding-assistant skills**, not the skills inside a [package](/build/packages/text-only#skills):
 
 | Skill                                                                          | What it teaches                                                                                                  |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
@@ -18,10 +17,11 @@ Skills are markdown instructions and supporting references. Your coding agent re
 
 <Tabs>
   <Tab title="Skills-compatible clients">
-    Install both skills from the canonical repository:
+    Install each skill from its repository:
 
     ```bash
-    npx skills add aomi-labs/skills
+    npx skills add aomi-labs/skills --skill aomi-transact
+    npx skills add aomi-labs/aomi-sdk --skill package-builder
     ```
 
     This path is intended for skills-compatible clients such as Claude Code, Cursor, Gemini CLI, and VS Code Copilot.
@@ -29,14 +29,14 @@ Skills are markdown instructions and supporting references. Your coding agent re
   </Tab>
 
   <Tab title="OpenAI Codex">
-    Add the repository as a Codex plugin marketplace, then install the `aomi` bundle:
+    Add the repository as a Codex plugin marketplace, then install the `aomi` bundle for `aomi-transact`:
 
     ```bash
     codex plugin marketplace add aomi-labs/skills
     codex plugin add aomi@aomi-skills
     ```
 
-    The bundle contains the `aomi-transact` and `aomi-build` skills.
+    For package building, copy [`.agents/skills/package-builder`](https://github.com/aomi-labs/aomi-sdk/tree/main/.agents/skills/package-builder) from `aomi-sdk` into your project's skills folder. The bundle's older `aomi-build` skill teaches the retired SDK 7 `aomi-build` binary; don't use it.
 
   </Tab>
 </Tabs>
@@ -92,7 +92,7 @@ permissions are narrow:
 
 The CLI package move does not change an installed skill's allowlist. Use its
 current manifest as the authority; do not assume its old `npx` permission also
-permits `npx @aomi-labs/cli@latest`.
+permits `npx @aomi-labs/cli@next`.
 
 The CLI can also contact a user-supplied `--rpc-url` during wallet execution. Review that endpoint and the prepared Action before authorizing a signing run.
 
@@ -115,7 +115,8 @@ You can install both. Their credentials and execution boundaries remain separate
 Refresh the skills:
 
 ```bash
-npx skills add aomi-labs/skills
+npx skills add aomi-labs/skills --skill aomi-transact
+npx skills add aomi-labs/aomi-sdk --skill package-builder
 ```
 
 Then update the CLI independently if you use `aomi-transact`:

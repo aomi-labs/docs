@@ -169,7 +169,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
   </Step>
 
   <Step title="Turn it on and chat">
-    A new package is not in the public Library until Aomi reviews and lists it; until then nobody can find it by name, you included. Make yourself an activation code, sign in to chat, and add the package with the code:
+    A new package is live but **unlisted**: it is not in the public Library until Aomi reviews and lists it, and until then nobody can find it by name, you included. Aomi's review approves the release's capability envelope (the hosts it may reach, its secret slots, the transaction families and signature domains it may produce, and its guards); a later release with the same or a narrower envelope stays verified, and a wider one waits for review again (see [Publishing](/build/publishing#who-gets-a-release)). Until then, reach the package with an activation code. Make yourself one, sign in to chat, and add the package with the code:
 
     ```sh
     aomi build codes create evm-lend
@@ -184,6 +184,8 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     aomi login                  # prints a link: open it, sign in and approve this device
     aomi library activate       # paste the code, then confirm turning it on
     ```
+
+    If you decline the prompt, the package stays added but off; turn it on with `aomi library on alice/evm-lend`.
 
     ```text
     alice/evm-lend is added, but off

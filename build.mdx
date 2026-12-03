@@ -87,10 +87,38 @@ Every publish makes a **release**: an immutable, numbered version of a package o
 
 Aomi runs your package for people who hold real money, so the host checks it at every step:
 
-- **At publish:** the manifest, skills, interfaces and tool schemas are validated, and a Rust package's WebAssembly component is loaded and described. `aomi build doctor` and `aomi build test` run the same checks locally.
-- **At every staged transaction:** the `[onchain]` money checks. A `supply` whose `onBehalfOf` must be `$wallet` is refused if it names anyone else, whatever the model or your code says. Builtin guards cover calls that simple checks cannot.
+- **At publish:** Aomi never sees or compiles your source. It re-packs the bundle you upload, validates the manifest, skills, interfaces and tool schemas, and loads and describes a Rust package's WebAssembly component. `aomi build doctor` and `aomi build test` run the same checks locally.
+- **At every staged transaction:** once Aomi has verified the release, the `[onchain]` money checks. A `supply` whose `onBehalfOf` must be `$wallet` is refused if it names anyone else, whatever the model or your code says. Builtin guards cover calls that simple checks cannot.
+{/* <!-- verify: (runtime) open question shared with text-only.mdx: whether `[onchain]` refusals also apply before the release is verified. --> */}
 - **At every tool call:** a Rust package runs in a sandbox. It reaches only the hosts it lists in `[network]`, sees secrets only as the host injects them, and has limits on time, memory, requests and chain reads.
 - **Before anyone signs:** every transaction is simulated and shown on a review card with the titles you wrote. Signing stays with the person's wallet.
+
+## Where things live
+
+```mermaid
+flowchart TB
+  subgraph yours["Your repository"]
+    R["aomi.toml<br/>[project] publisher · [[packages]] · [[agents]]"]
+    S["packages/&lt;name&gt;/<br/>aomi.toml · skills/ · abi/ · src/ · fixtures/"]
+    CI["your machine or CI<br/>aomi build publish"]
+  end
+  subgraph oss["Aomi's public repositories"]
+    SDK["aomi-labs/aomi-sdk<br/>aomi-sdk · aomi-openapi · examples"]
+    CLI["aomi-labs/aomi<br/>@aomi-labs/cli · publish-packages.yml"]
+  end
+  subgraph aomi["Aomi"]
+    BUILD["Aomi Build<br/>publishers · keys · releases<br/>builder secrets · activation codes"]
+    RT["Runtime<br/>runs the live release in a sandbox"]
+  end
+  R --> CI
+  S --> CI
+  SDK -. "git dependency" .-> S
+  CLI -. "installs" .-> CI
+  CI -- "bundle + builder key" --> BUILD
+  BUILD -- "live release" --> RT
+```
+
+Your source stays in your repository. Aomi Build stores only the bundle: `aomi.toml`, a Rust package's compiled `package.wasm`, and the skills, icon and guards it declares. Aomi's own packages publish the same way, under the publisher `aomi`.
 
 ## Next steps
 

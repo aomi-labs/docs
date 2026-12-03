@@ -5,9 +5,11 @@ description: "The web console for builders: packages, agents, releases, keys, mo
 
 [Aomi Build](https://aomi.build) is the web console for everything you publish. The CLI does the same work from a terminal (see [aomi build](/build/reference/cli)); use whichever fits the moment.
 
-## Sign in and pick a publisher
+## Sign in
 
-Sign in with GitHub. The first time, choose your **publisher** slug: the `alice` in `alice/evm-lend`. Everything you publish lives under it.
+Sign in with GitHub. Aomi gives you a **publisher** the first time you sign in, or the first time one of your keys is used. You don't choose it: it is your GitHub login in lowercase, or `builder-<id>` if that name is taken or reserved. It is the `alice` in `alice/evm-lend`, and everything you publish lives under it. `aomi build whoami` prints it; use the same slug as `[project] publisher` in your root `aomi.toml`.
+
+Aomi Build never sees your source. You build on your machine or in your CI, and Build stores the bundle you upload.
 
 ## Packages
 
