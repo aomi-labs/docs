@@ -57,8 +57,8 @@ A refused CLI command prints `error: code: message` and exits 1. A tool call the
 | --- | --- | --- |
 | `package_unverified` | An agent includes another publisher's package without an eligible verified release, or `aomi/main` includes an unverified package. | Choose a verified release in range or remove the dependency. |
 | `package_delisted` | Aomi removed this package from the public Library. | Publishers can see the reason in Build and contact Aomi about relisting. |
-| `consent_required` | You tried to turn on an unverified release without accepting its capabilities. | Review it in the Library, or inspect it with `aomi library show` and accept with `aomi library on <pkg> --yes`. |
-| `consent_stale` | The live release or its capabilities changed after you opened the warning. | Review the updated summary, then confirm if you accept it. |
+| `consent_required` | You tried to turn on an unverified package before accepting the warning. | Confirm in the Library or run `aomi library on <pkg>` and accept at the prompt. |
+| `capabilities_unreadable` | Aomi could not read the release’s capability summary. | Wait until the summary is available before accepting the warning. |
 
 ## In the sandbox
 

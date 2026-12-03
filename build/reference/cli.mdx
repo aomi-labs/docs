@@ -172,7 +172,7 @@ A refused command prints `error: code: message` and exits 1. Common codes: `insu
 | --- | --- |
 | `aomi library list [--agent <publisher/name>] [--search <text>] [--chain <chain>] [--tag <tag>] [--on]` | Packages, their on/off state and any verification, removal or new-capability notice. With `--agent`, the packages on for that agent. |
 | `aomi library show <publisher/name> [--agent <publisher/name>] [--instructions]` | Capabilities, the version running, any newly requested capabilities, checks and skills. |
-| `aomi library on <publisher/name> [--yes]` | Turn a package on. An unverified release prints what it may do and needs `--yes` to accept it (also for a release that asks for more). |
+| `aomi library on <publisher/name> [--yes]` | Turn a package on. The first time you turn on an unverified package, read the warning and confirm, or pass `--yes` to accept. |
 | `aomi library off\|reset <publisher/name>` | Turn a package off or restore the agent's default. |
 | `aomi library activate [--yes]` | Add a private package with a code (stdin or prompt). `--yes` also turns it on and accepts an unverified release; without it, an unverified package stays off. |
 | `aomi library remove <publisher/name>` | Remove a package you activated. |
@@ -181,28 +181,12 @@ A refused command prints `error: code: message` and exits 1. Common codes: `insu
 | `aomi model-keys list\|set <provider>\|remove <provider>` | Your own [model keys](/build/keys#model-keys). |
 | `aomi chat --agent <publisher/name>` | Chat with one agent. |
 
-`library list` prints one row per package: id, state, verification, chains and missing secrets. A release that asks for more than you accepted keeps running the accepted one until you accept again with `on --yes`; a package Aomi delisted says `removed by Aomi`:
+`library list` prints one row per package: id, state, verification, chains and missing secrets.
 
 ```text
 aomi/bridge  on (on by default)  verified  All EVM chains+solana  needs LIFI_API_KEY
 aomi/defillama  off (off by default)  unverified  -
-alice/evm-lend  on (you turned it on) · asks for more (runs 1.1.0)  unverified  base
-alice/evm-lend  on (you turned it on) · removed by Aomi  unverified  base
+alice/evm-lend  on (you turned it on)  unverified  base
 ```
 
-`library show` and `library on` print what an unverified release may do; `show` adds what is new since your consent:
-
-```text
-Lend on Base (alice/evm-lend) · 2.0.0
-Calls no outside sites
-Chains: arbitrum, base, ethereum
-Declares no transaction preparation
-Declares no signature requests
-Not verified by Aomi. Its own checks don't count until Aomi verifies it, so what it prepares is only partly covered.
-Running release 2 · 1.1.0
-
-New capabilities
-  Chains: arbitrum
-```
-
-Without `--yes`, `on` ends with `error: alice/evm-lend is not verified by Aomi. Run again with --yes to accept and turn it on.` and exits 1. With it: `alice/evm-lend is on`, or `alice/evm-lend now runs 2.0.0` after a release that asked for more.
+Use `aomi library show <pkg>` to inspect its current capabilities. After you accept the warning, the package stays on across releases. A delisted package stops running.
