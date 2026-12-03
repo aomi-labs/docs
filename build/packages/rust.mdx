@@ -42,7 +42,14 @@ To run [fixtures](/build/testing) under `cargo test`, add the same dependency wi
 aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["testing"] }
 ```
 
-Install the target once: `rustup target add wasm32-wasip2`. `aomi build test` and `aomi build publish` build it for you.
+You need Rust 1.98 or later with the `wasm32-wasip2` target; aomi-sdk 8 does not build on 1.97. Install them once:
+
+```sh
+rustup update stable
+rustup target add wasm32-wasip2
+```
+
+`aomi build test` and `aomi build publish` build the package for you.
 
 ## A tool
 
