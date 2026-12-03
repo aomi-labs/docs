@@ -6,10 +6,10 @@ description: "Generate a typed client and tool stubs for a Rust package from an 
 When the API you wrap has an OpenAPI spec, `aomi-openapi` writes the typed Rust client and one stub tool per operation for you. You then curate the stubs into a few tools a person would actually ask for.
 
 ```sh
-cargo install aomi-openapi
+cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 6bbd16f855dca1c257696fed220833951246138d aomi-openapi
 ```
-Until the crate is on crates.io: `cargo install --git https://github.com/aomi-labs/aomi-sdk aomi-openapi`.
-{/* <!-- verify: (release) crate aomi-openapi is published with SDK 8; then drop the git line. --> */}
+The crate is not on crates.io yet, so install it from git at the same revision as the [SDK dependency](/build/packages/rust#add-a-tool).
+{/* <!-- verify: (release) crate aomi-openapi is published with SDK 8; then switch to `cargo install aomi-openapi`. --> */}
 
 `aomi-openapi` is a separate tool from `aomi build`: it generates code; `aomi build` checks, tests and publishes packages.
 
@@ -26,7 +26,7 @@ Inside an `aomi build init` project, one command runs steps 1 to 3 and a first b
 aomi-openapi new dexscreener --from-url https://api.dexscreener.com/openapi.yaml
 ```
 
-It writes `packages/dexscreener/` (spec, client under `src/client/`, `Cargo.toml`, `aomi.toml` with the API's host under `[network]`, `src/lib.rs` and `src/tool.rs`), adds `[[packages]] path = "packages/dexscreener"` to the root `aomi.toml`, and builds it for `wasm32-wasip2`. The crate depends on `aomi-sdk = { workspace = true }` when the root `Cargo.toml` has `[workspace.dependencies] aomi-sdk`, else on `aomi-sdk = "8"`. It finds the project from the current folder up, or from `--root`. `--all` takes every operation without the picker, `--no-build` skips the build, and `--shared` puts the spec and client in a shared crate under `crates/clients/<name>/` for an API several packages use.
+It writes `packages/dexscreener/` (spec, client under `src/client/`, `Cargo.toml`, `aomi.toml` with the API's host under `[network]`, `src/lib.rs` and `src/tool.rs`), adds `[[packages]] path = "packages/dexscreener"` to the root `aomi.toml`, and builds it for `wasm32-wasip2`. The crate depends on `aomi-sdk = { workspace = true }` when the root `Cargo.toml` has `[workspace.dependencies] aomi-sdk`, else on `aomi-sdk = "8"`, which does not resolve until 8.x is on crates.io: set `[workspace.dependencies] aomi-sdk` to the [pinned git revision](/build/packages/rust#add-a-tool) first, or replace the line afterwards. It finds the project from the current folder up, or from `--root`. `--all` takes every operation without the picker, `--no-build` skips the build, and `--shared` puts the spec and client in a shared crate under `crates/clients/<name>/` for an API several packages use.
 
 | Command | Does |
 | --- | --- |

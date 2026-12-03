@@ -3,7 +3,7 @@ title: "EVM calls"
 description: "Typed contract calls from your [onchain] entries with onchain!(), chain reads, and staging EVM transactions."
 ---
 
-This page grows the quickstart's text-only `evm-lend` package into a Rust package with one tool, `position`, that reads a wallet's Aave V3 position on Base. The full source is the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
+This page grows the quickstart's text-only `evm-lend` package into a Rust package with one tool, `position`, that reads a wallet's Aave V3 position on Base. You need Rust 1.98 or later and `rustup target add wasm32-wasip2`. The full source is the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
 
 ## 1. Start from the [onchain] entry
 
@@ -31,16 +31,16 @@ aomi build tool add position --package evm-lend
 aomi build gen --package evm-lend
 ```
 
-`tool add` makes this a Rust package: it writes `Cargo.toml` (with `aomi-sdk = "8"`) and a `position` stub in `src/lib.rs`. `gen` writes `generated/descriptor.json` (every `[onchain]` contract resolved against its interface) and `generated/onchain.ts`. Commit `descriptor.json`: the build reads it. `aomi build test`, `pack` and `publish` run `gen` again before they build, and publishing refuses a component built from another descriptor than the release's.
+`tool add` makes this a Rust package: it writes `Cargo.toml` (replace its `aomi-sdk = "8"` line with the [pinned git revision](/build/packages/rust#add-a-tool), since 8.x is not on crates.io yet) and a `position` stub in `src/lib.rs`. `gen` writes `generated/descriptor.json` (every `[onchain]` contract resolved against its interface) and `generated/onchain.ts`. Commit `descriptor.json`: the build reads it. `aomi build test`, `pack` and `publish` run `gen` again before they build, and publishing refuses a component built from another descriptor than the release's.
 
 Turn on the `evm` feature, and `testing` for `cargo test`:
 
 ```toml packages/evm-lend/Cargo.toml
 [dependencies]
-aomi-sdk = { version = "8", features = ["evm"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["evm"] }
 
 [dev-dependencies]
-aomi-sdk = { version = "8", features = ["evm", "testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["evm", "testing"] }
 ```
 
 ## 3. Use onchain!()

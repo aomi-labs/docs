@@ -5,6 +5,22 @@ description: "Publish releases, promote one live, roll back, and publish from Gi
 
 Publishing uploads an immutable **release** of each package and agent. Promoting makes a release the one people get. The two are separate so you can publish, check, and then promote.
 
+You build on your own machine or in your own CI. Aomi never sees or compiles your source: it receives the packed bundle, re-packs it, checks it and stores it as a release.
+
+```mermaid
+flowchart LR
+  subgraph yours["Your machine or CI"]
+    A["aomi build init<br/>onchain add · tool add · gen"] --> B["aomi build doctor<br/>aomi build test"]
+    B --> C["aomi build publish<br/>builds, packs, uploads"]
+  end
+  subgraph build["Aomi Build"]
+    C -- "builder key" --> D["Re-pack and check<br/>release N (immutable)"]
+    D -- "promote N" --> E["Live, unlisted<br/>activation codes"]
+    E -- "Aomi reviews<br/>the capability envelope" --> F["Listed and verified<br/>in the Library"]
+  end
+  C -. "--promote does both" .-> E
+```
+
 ## Publish
 
 ```sh
@@ -54,9 +70,23 @@ In [Aomi Build](https://aomi.build), each package and agent page shows its relea
 
 - A live package release reaches every agent that lists the package, at once. An agent that lists `alice/evm-lend` gets release 3 the moment you promote it.
 - An agent release pins its `extends` base to the number it resolved at publish (see [Agents](/build/agents#extends)).
-- A new package is **unlisted** until Aomi reviews it. Unlisted, nobody can find or turn it on by id, you included (`aomi library on` says `No package alice/evm-lend`); people reach it only with an [activation code](/build/keys#activation-codes).
-- Aomi lists it in the public Library and marks the reviewed release **verified**. Only a verified release's `[onchain]` checks and builtin verifiers count in the safety review; before that, a call your package stages is covered only if a verified package on in the chat (Aomi's Aave package, for the quickstart's pool) vouches for it, else the review says "No verified package on in this chat vouches for this guard" and shows limited coverage.
+- A new package is **unlisted** until Aomi reviews it. Unlisted, nobody can find or turn it on by id, you included (`aomi library on` says `No package alice/evm-lend`). People reach it only with an [activation code](/build/keys#activation-codes): create one with `aomi build codes create <package>`; the holder runs `aomi library activate`, which takes no argument and prompts for the code (or reads it from stdin), and confirms turning the package on. If they decline, `aomi library on <publisher>/<package>` turns it on later. In chat, `/library activate <code>` does the same.
+- **Review.** Aomi reviews the live release's **capability envelope**: the network hosts it may reach, its secret slots (owner and use), the transaction families, signature domains and types it may produce, and its guards. Approving it lists the package in the public Library and marks the release **verified**.
+- **Later releases.** A release stays verified while its envelope is the approved one or narrower. A release that widens it (a new host, a new secret slot, a new transaction family or signature domain, different guards) is unverified until Aomi approves the wider envelope. Promoting an older release inside the approved envelope makes the live release verified again.
+- Only a verified release's `[onchain]` checks and builtin verifiers count in the safety review; before that, a call your package stages is covered only if a verified package on in the chat (Aomi's Aave package, for the quickstart's pool) vouches for it, else the review says "No verified package on in this chat vouches for this guard" and shows limited coverage.
+{/* <!-- verify: (process) there is no builder-facing route to request review; name the channel (form, email, Discord) here once one exists. --> */}
 - `aomi build whoami --json` shows `listed` and `verified` for each of your packages; **Packages** in Aomi Build shows the same.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Published: aomi build publish
+  Published --> Unlisted: promote
+  Unlisted --> Unlisted: activation codes
+  Unlisted --> Verified: Aomi approves the envelope and lists it
+  Verified --> Verified: promote a release with the same or a narrower envelope
+  Verified --> Unverified: promote a release with a wider envelope
+  Unverified --> Verified: Aomi approves the wider envelope, or you roll back
+```
 
 ## Publish from CI
 
@@ -86,7 +116,11 @@ jobs:
 Secrets:
 
 - `AOMI_BUILDER_KEY` (required): a builder key with `package:publish`, `package:promote`, `agent:publish` and `agent:promote`.
-- `AOMI_GIT_READ_TOKEN` (optional): a read-only token for private git dependencies. Only `cargo fetch` sees it; the builds after it run offline, so a dependency's build script never sees any token.
+- `AOMI_GIT_READ_TOKEN` (optional): a read-only token for private git dependencies. Only `cargo fetch` sees it, and the builds after it run offline.
+
+<Warning>
+  `AOMI_BUILDER_KEY` is in the environment of the step that runs `aomi build publish`, and that step compiles your packages, so a dependency's build script can read the key. Use a key for this publisher only, keep it in a GitHub environment secret, and pin and review your dependencies. The same applies when you publish from your own machine.
+</Warning>
 
 The workflow sends the builder key only to an Aomi Build over HTTPS and refuses any other `build-url`.
 

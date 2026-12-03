@@ -9,8 +9,8 @@
 
 ## Terminology
 
-- Two-word system for the builder surface: a **plugin** is the thing a builder writes (the Rust cdylib the runtime loads dynamically — use for authoring, anatomy, SDK prose); an **App** is the thing they ship (the deployed, user-selectable unit — the word the CLI, `aomi.toml`, portal, and Developer Platform show). Define the bridge once per page at most; never rewrite commands, config keys, or UI labels to say "plugin"
-- Use **App** (capitalized) not "app" when referring to the deployed unit; not "agent" or "bot"
+- The builder surface uses **package** (what a builder writes and publishes: skills, `[onchain]` rules and, optionally, a Rust crate compiled to a WebAssembly component) and **agent** (a voice, chains and packages people chat with). "Plugin" and "App" are SDK 7 words; use them only on the migration page
+- Pin `aomi-sdk` to the git revision shown on `build/packages/rust.mdx` until 8.x is on crates.io, and install the CLI as `@aomi-labs/cli@next` (or an exact 2.x version) until 2.x is npm `latest`
 - Use **non-custodial** not "trustless" or "decentralized"
 - Use **widget** not "chat widget" on first reference, then "widget"
 - Use **headless library** not "SDK" for `@aomi-labs/react`

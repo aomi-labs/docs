@@ -82,7 +82,7 @@ Add the `testing` feature as a dev-dependency and one test:
 
 ```toml Cargo.toml
 [dev-dependencies]
-aomi-sdk = { version = "8", features = ["testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["testing"] }
 ```
 
 ```rust src/lib.rs
