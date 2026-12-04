@@ -70,7 +70,7 @@ Run publish's checks without building. Prints one line per finding (`level  subj
 
 ### `aomi build test`
 
-Build, pack and check each package as publish will, then run its fixtures against the compiled component in the sandbox and check each staged transaction against its `[onchain]` rows. It does not run `cargo test`. Flags: building, `--root`, `--package` (repeatable), `--case <stem>` (repeatable: only these fixture files), json. Exits 1 if a case fails. See [Testing](/build/testing).
+Build, pack and check each package as publish will, then run its fixtures against the compiled component in the sandbox and check each staged transaction against its `[onchain]` rows. It does not run `cargo test`. Flags: building, `--root`, `--package` (repeatable), `--case <stem>` (repeatable: only these fixture files), json. The package summary includes its version, build provenance and engine range. Exits 1 if a case fails. See [Testing](/build/testing).
 
 ### `aomi build pack`
 
@@ -87,17 +87,56 @@ Build and upload packages and agents. Without `--package` or `--agent`, everythi
 | `--package <name>` | Only this package (repeatable). |
 | `--agent <name>` | Only this agent (repeatable). |
 | `--promote` | Make each new release live. |
+| `--list` | Also list the packages in the public Library. |
 | builder, building, `--root` | |
 
-Prints `package <publisher>/<name>  release <n>  <digest>  live <n|->` per release.
+Each package prints its version, release, digest and live release, how it was built (a Rust package names its SDK, a text-only one says `text-only`) and its listing. An agent prints one line.
+
+```text
+published alice/evm-lend 1.0.0 (release 1, sha256:1c3c4260…) · live 1
+built with build-core 8.0.0 · text-only · needs engine ^1.0
+listing: unlisted
+published alice/prices 1.0.0 (release 1, sha256:fed9821d…) · live 1
+built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+listing: listed
+agent alice/saver  release 1  sha256:d2c9eeed…  live 1
+```
+
+Without `--promote`, `live` names the release that stays live. Different content with the same version fails with `version_exists: alice/evm-lend 1.0.0 is release 1 already; bump [package] version to publish different content`.
 
 ### `aomi build releases <package|agent> <name>`
 
-A package's or agent's releases, newest first, with the live one marked. Flags: builder.
+List releases newest first, with the live one marked. Each package release has a heading line with its version and build provenance, then its number, digest and upload time. Releases from before versioning show `0.0.<release number> · published before versioning`. Agent releases are one row each. Flags: builder.
 
-### `aomi build promote <package|agent> <name> <number>`
+```text
+1.0.0 · built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+   2  sha256:fed9821d…  2026-12-02T18:02:58+00:00  live
+0.0.1 · published before versioning
+   1  sha256:219d2554…  2026-12-02T03:11:55+00:00
+```
 
-Make a release live. Rolling back is promoting an earlier number. Flags: builder. (`aomi build rollback` is a hidden alias.)
+### `aomi build promote`
+
+```sh
+aomi build promote package evm-lend 1.4.0
+aomi build promote package evm-lend 1.4.1 --keep-live
+aomi build promote agent saver 1
+```
+
+Make a release live: a package by version or release number, an agent by release number. Rolling back is promoting an earlier one. `--keep-live` makes a package version available to agent ranges without moving live. Flags: builder.
+
+```text
+package alice/evm-lend 1.4.0  live 3 (was 2)
+built with build-core 8.0.0 · text-only · needs engine ^1.0
+package alice/evm-lend 1.4.1  promoted release 4 · live 3
+built with build-core 8.0.0 · text-only · needs engine ^1.0
+```
+
+The second line is `--keep-live`: release 4 is available to agents on `^1`, and release 3 stays live.
+
+### `aomi build list <package>` and `aomi build unlist <package>`
+
+Show or hide a package in the public Library. Both commands require `package:publish`. A newly listed package is visible before review. Only Aomi can lift a delisting. See [Publishing](/build/publishing#who-gets-a-release).
 
 ### `aomi build codes create|list|revoke`
 
@@ -131,12 +170,23 @@ A refused command prints `error: code: message` and exits 1. Common codes: `insu
 
 | Command | Does |
 | --- | --- |
-| `aomi library list [--agent <publisher/name>] [--search <text>] [--chain <chain>] [--tag <tag>] [--on]` | Packages and whether each is on. With `--agent`, the packages on for that agent. |
-| `aomi library show <publisher/name> [--agent <publisher/name>] [--instructions]` | What a package may do, what is checked, and its skills. |
-| `aomi library on\|off\|reset <publisher/name>` | Turn a package on or off for yourself, or go back to the agent's default. |
-| `aomi library activate` | Activate a private package with a code (stdin or prompt). |
+| `aomi library list [--agent <publisher/name>] [--search <text>] [--chain <chain>] [--tag <tag>] [--on]` | Packages, their on/off state and any verification, removal or new-capability notice. With `--agent`, the packages on for that agent. |
+| `aomi library show <publisher/name> [--agent <publisher/name>] [--instructions]` | Capabilities, the version running, any newly requested capabilities, checks and skills. |
+| `aomi library on <publisher/name> [--yes]` | Turn a package on. The first time you turn on an unverified package, read the warning and confirm, or pass `--yes` to accept. |
+| `aomi library off\|reset <publisher/name>` | Turn a package off or restore the agent's default. |
+| `aomi library activate [--yes]` | Add a private package with a code (stdin or prompt). `--yes` also turns it on and accepts an unverified release; without it, an unverified package stays off. |
 | `aomi library remove <publisher/name>` | Remove a package you activated. |
 | `aomi library connect\|disconnect <publisher/name> <slot>` | Add or remove your [person secret](/build/secrets#person-secrets) for a slot. |
 | `aomi secrets list\|add <NAME…>\|clear` | Session values for model keys and payment settings; they never fill a package slot ([Secrets](/build/secrets#session-secrets-are-not-package-secrets)). |
 | `aomi model-keys list\|set <provider>\|remove <provider>` | Your own [model keys](/build/keys#model-keys). |
 | `aomi chat --agent <publisher/name>` | Chat with one agent. |
+
+`library list` prints one row per package: id, state, verification, chains and missing secrets.
+
+```text
+aomi/bridge  on (on by default)  verified  All EVM chains+solana  needs LIFI_API_KEY
+aomi/defillama  off (off by default)  unverified  -
+alice/evm-lend  on (you turned it on)  unverified  base
+```
+
+Use `aomi library show <pkg>` to inspect its current capabilities. After you accept the warning, the package stays on across releases. A delisted package stops running.

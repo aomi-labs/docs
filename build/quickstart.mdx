@@ -3,7 +3,7 @@ title: "Quickstart"
 description: "Publish a text-only package that lends on Base in about ten minutes. No Rust."
 ---
 
-You will write a package that teaches the agent to supply to and withdraw from Aave V3 on Base, with money checks on whose money moves. Then you publish it, turn it on and chat with it.
+You will write a package that teaches the agent to supply to and withdraw from Aave V3 on Base, with money checks on whose money moves. Then you publish it privately, turn it on with an activation code and chat with it.
 
 **You need:** Node.js 20 or later, an account on [Aomi Build](https://aomi.build) (you sign in with GitHub), and about ten minutes. No Rust. (When you later add Rust tools, you need Rust 1.98 or later with the `wasm32-wasip2` target; see [Rust packages](/build/packages/rust#add-a-tool).) To see a real review card at the end, the wallet you chat with needs a little USDC and ETH on Base; nothing is sent unless you sign.
 
@@ -37,7 +37,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
       aomi.toml               [project] publisher = "alice", [[packages]] path = "packages/evm-lend"
       aomi.schema.json
       packages/evm-lend/
-        aomi.toml             [package] name = "evm-lend", world = 1, skills = [...]
+        aomi.toml             [package] name = "evm-lend", version, engine, skills = [...]
         skills/evm-lend.md
     ```
   </Step>
@@ -69,7 +69,8 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     name = "evm-lend"
     display_name = "Lend on Base"
     description = "Supply to or withdraw from Aave V3 on Base, and read a position."
-    world = 1
+    version = "1.0.0"
+    engine = "^1.0"
     chains = ["base"]
     tags = ["lending"]
     skills = [{ id = "evm-lend", path = "skills/evm-lend.md", description = "Supply to or withdraw from Aave V3 on Base, and read a position." }]
@@ -88,6 +89,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     "withdraw(address,uint256,address)" = "Withdraw {asset}"
     ```
 
+    - `version` names this release of your package; `engine` is the range of Aomi host interfaces it works with.
     - `write` lists the functions the agent may stage on this contract. A name the ABI overloads must be its full signature; `aomi build doctor` tells you which ones (`write supply is overloaded; write one of supply(address,uint256,address,uint16), supply(bytes32)`).
     - `check` says what an argument must be. Here a supply must credit the person's own wallet and a withdrawal must pay it. Once Aomi verifies your package, the host holds every staged call to these checks (see [Publishing](/build/publishing#who-gets-a-release)).
     - `approval_spender = true` lets the agent approve tokens to the pool.
@@ -126,6 +128,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
 
     ```text
     evm-lend  0 passed, 0 failed
+    1.0.0 · built with build-core 8.0.0 · text-only · needs engine ^1.0
     legs  0 pass, 0 fail, 0 host
     checked only at publish
       evaluator deployments compared with Aomi's built-in rows
@@ -135,7 +138,7 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
       …
     ```
 
-    The two lists say what your machine cannot check: those checks need Aomi's built-in rows and run at publish or when the agent stages a call.
+    The line under the package name is its version and how it was built: build-core version, `text-only` (nothing compiled), and the engine range. The two lists say what your machine cannot check: those checks need Aomi's built-in rows and run at publish or when the agent stages a call.
   </Step>
 
   <Step title="Get a builder key">
@@ -153,49 +156,56 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
     agents     -
     ```
 
-    `publisher` is the one Aomi made for your GitHub login when you first signed in to Build (or when a key first calls). `publish` always publishes as it, whatever `[project] publisher` says, so keep the two the same.
+    Match `[project] publisher` in your root manifest to the publisher shown by `whoami` before you publish.
   </Step>
 
-  <Step title="Publish and promote">
+  <Step title="Publish the package">
     ```sh
     aomi build publish --promote
     ```
 
     ```text
-    package alice/evm-lend  release 1  sha256:39b1df34…  live 1
+    published alice/evm-lend 1.0.0 (release 1, sha256:…) · live 1
+    built with build-core 8.0.0 · text-only · needs engine ^1.0
+    listing: unlisted
     ```
 
-    The third column is the bundle's digest. Release 1 is now live. Publish again after a change and you get release 2 (unchanged content stays release 1); `aomi build releases package evm-lend` lists them.
+    Version `1.0.0` is live but **unlisted**: it is not in the public Library. Only people with an activation code and your own agents can use it. To publish a change, bump `version` first: a used version is refused (`version_exists`).
   </Step>
 
   <Step title="Turn it on and chat">
-    A new package is live but **unlisted**: it is not in the public Library until Aomi reviews and lists it, and until then nobody can find it by name, you included. Aomi's review approves the release's capability envelope (the hosts it may reach, its secret slots, the transaction families and signature domains it may produce, and its guards); a later release with the same or a narrower envelope stays verified, and a wider one waits for review again (see [Publishing](/build/publishing#who-gets-a-release)). Until then, reach the package with an activation code. Make yourself one, sign in to chat, and add the package with the code:
+    Make an activation code for yourself. It is shown once:
 
     ```sh
     aomi build codes create evm-lend
     ```
 
     ```text
-    8c7be70d-6091ec7c-d17aad46-9a890ff0
-    code 1  alice/evm-lend  for people with the code  (not shown again)
+    1a2b3c4d-5e6f7a8b-9c0d1e2f-3a4b5c6d
+    code 17  alice/evm-lend  for people with the code  (not shown again)
     ```
+
+    Sign in to Chat and add the package with the code (`activate` reads it from a prompt). Your package is **Not verified** until Aomi reviews it, so turning it on needs `--yes`: that accepts what it may do. Use your publisher instead of `alice`:
 
     ```sh
-    aomi login                  # prints a link: open it, sign in and approve this device
-    aomi library activate       # prompts for the code (no argument), then confirm turning it on
+    aomi login                    # prints a link: open it, sign in and approve this device
+    aomi library activate --yes   # paste the code
     ```
 
-    If you decline the prompt, the package stays added but off; turn it on with `aomi library on alice/evm-lend`.
+    Without `--yes`, the unverified package stays added but off. To turn it on later, run `aomi library on alice/evm-lend` and accept the warning.
 
     ```text
     alice/evm-lend is added, but off
-    Lend on Base (alice/evm-lend) may:
-      reach no outside hosts
-      prepare EVM transactions
-      …
-    Not verified by Aomi.
+    Lend on Base (alice/evm-lend) · 1.0.0
+    Calls no outside sites
+    Chains: base
+    Declares no transaction preparation
+    Declares no signature requests
+    Not verified by Aomi. Its own checks don't count until Aomi verifies it, so what it prepares is only partly covered.
     alice/evm-lend is on
     ```
+
+    Without `--yes` the package is added but stays off; `aomi library on alice/evm-lend --yes` turns it on later. `aomi library show alice/evm-lend` prints the same summary.
 
     Now ask the agent. Name your package, because Aomi's own Aave package is on by default and can answer the same request:
 
@@ -205,7 +215,21 @@ The finished package is the text-only part of the [`evm-lend` example](https://g
 
     The agent checks your wallet's USDC balance and allowance, stages an approval and a `supply`, simulates both, and stops for your signature. The CLI prints the steps and `Sign it  aomi tx sign <ref>`; the web app shows a review card for **Approve USDC** and **Supply USDC** (your `title`). Nothing moves until you sign. If your wallet has no USDC on Base, the agent says so and stages nothing.
 
-    Your `check` rows count in the safety review once Aomi verifies the package. Until then the review relies on the verified packages that are on: Aomi's Aave package is on by default and covers this pool, so the review lists its checks (`aomi/aave/pool`). With it turned off, the supply shows limited coverage: "No verified package on in this chat vouches for this guard". In the web app, the package is under **Library** once you have added it.
+    Your `check` rows count in the safety review once Aomi verifies the package. Until then, a verified package enabled in the chat can cover the same pool. If none covers it, the review shows limited coverage. The web app shows the package and its verification state in the **Library**.
+  </Step>
+
+  <Step title="List it publicly (optional)">
+    Share the code with the people you want, or list the package so anyone can find it in the public Library:
+
+    ```sh
+    aomi build list evm-lend
+    ```
+
+    ```text
+    alice/evm-lend is listed
+    ```
+
+    It is listed at once and shows **Not verified** until Aomi reviews it; anyone who turns it on sees the same warning and accepts it first. `aomi build unlist evm-lend` takes it out again. See [Publishing](/build/publishing#who-gets-a-release). Skip this step for a tutorial copy: keep the public Library for packages you mean to maintain.
   </Step>
 </Steps>
 

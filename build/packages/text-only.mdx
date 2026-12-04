@@ -24,13 +24,16 @@ name = "evm-lend"                 # [a-z0-9-]; the id is <publisher>/evm-lend
 display_name = "Lend on Base"     # the Library card title
 description = "Supply to or withdraw from Aave V3 on Base, and read a position."
 icon = "icon.svg"                 # optional
-world = 1                         # the package world version this host runs
-chains = ["base"]                 # chain words, or "evm" / "svm" for a whole family
+version = "1.0.0"                 # this package release
+engine = "^1.0"                   # compatible host interfaces
+chains = ["base"]                 # chain words, or "evm:*" / "svm:*" for a whole family
 tags = ["lending"]                # from a fixed list; used by tag: selectors and the Library filter
 skills = [
   { id = "evm-lend", path = "skills/evm-lend.md", description = "Supply to or withdraw from Aave V3 on Base, and read a position." },
 ]
 ```
+
+`chains` could be left out here: the `[onchain]` address on `base` below already gives the package Base.
 
 Tags come from a fixed list: `lending`, `dex`, `bridge`, `staking`, `perps`, `prediction`, `payments`, `yield`, `rwa`, `nft`, `data`, `social`, `wallet`. The full field list is in the [aomi.toml reference](/build/reference/aomi-toml).
 

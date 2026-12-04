@@ -55,6 +55,28 @@ The Aomi portal is the hosted chat at [aomi.chat](https://aomi.chat). You can us
 * **Library.** Browse packages for DeFi execution, market data, chain explorers, and productivity tools, turn them on or off, add your secrets, or activate a private package. Core wallet and chain tools are always on.
 * **Thread history.** Threads persist on your account and load with an account session, even when no wallet is connected. The portal can recover cookie-owned guest chats and bring them into your account when you sign in. Cross-origin widgets do not merge guest chats into an account; remembering a thread identifier does not grant access to previous guest conversations.
 
+## Unverified packages
+
+A package appears in the **Library** as soon as its publisher lists it. A check mark means Aomi reviewed what the release may do. Before you turn on a package marked **Not verified**, Aomi shows:
+
+- The chains this host serves that the package supports, and the outside sites it may call.
+- The API keys or other secrets it uses.
+- Whether it can prepare EVM or Solana transactions for you to sign.
+- Which messages it can ask you to sign, including typed-data requests such as a permit.
+
+Its own checks don't count in transaction review until Aomi verifies it. When you confirm, Aomi records that you accepted the package and turns it on. Your signing policy still applies to every request.
+
+The package stays on across updates and runs its live release, or the release selected by the agent’s version range. The chain list describes the current release. Acceptance does not restrict which chains later releases can use. Uninstalling the package or losing its activation grant clears your acceptance.
+
+Run `aomi library on <pkg>` to read the warning and confirm, or pass `--yes` to accept without a prompt.
+
+```sh
+aomi library show alice/evm-lend
+aomi library on alice/evm-lend
+```
+
+If an Aomi operator delists a package, it stops running. An agent that includes its publisher's own unverified packages is marked **Includes unverified packages** on its card and in chat.
+
 ## Signing policy
 
 **Settings → Account → Wallets & access** manages linked wallets and the signer

@@ -58,6 +58,19 @@ flowchart LR
 | `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli@2.0.1` (or `@next`) for building and publishing; `cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 6bbd16f855dca1c257696fed220833951246138d aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
 | `aomi-sdk = "7"` from crates.io | `aomi-sdk` from git at the [pinned revision](/build/packages/rust#add-a-tool); 8.x is not on crates.io yet |
 
+## Migrate world to engine
+
+Replace `world = 1` (or the older `contract = 1`) in `[package]` with:
+
+```toml
+version = "1.0.0"
+engine = "^1.0"
+```
+
+`^1.0` covers the same host as `world = 1`. Writing both an old key and `engine` is refused. Run `aomi build test` before publishing.
+
+Releases you already published keep loading and can still be rolled back to. Build shows release 3 of such a package as `0.0.3`, **published before versioning**. Agents published before this follow each package's live release until you publish them again with [package ranges](/build/agents#package-versions).
+
 ## Steps
 
 <Steps>
@@ -132,7 +145,7 @@ flowchart LR
     aomi build new agent <app-name>
     ```
 
-    Set `voice`, `chains` and `packages`. To keep everything people get from the default agent, add `extends = "aomi/main"`. See [Agents](/build/agents).
+    Set `voice` and `packages`. Omit `chains` to derive the scope from the selected packages. To keep everything people get from the default agent, add `extends = "aomi/main"`. See [Agents](/build/agents).
   </Step>
 
   <Step title="Test and publish">

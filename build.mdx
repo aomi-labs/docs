@@ -57,7 +57,7 @@ path = "packages/prices"
 name = "main"
 display_name = "Alice"
 voice = "agents/main.md"
-chains = ["evm", "svm"]
+chains = ["evm:*", "svm:*"]
 packages = ["alice/prices"]
 model_cost = "builder"
 audience = "public"
@@ -67,7 +67,7 @@ Each package folder has its own `aomi.toml` with a `[package]` section. See the 
 
 ## aomi/main and extends
 
-`aomi/main` is Aomi's own agent: the one people get at [aomi.chat](https://aomi.chat). It has the wallet tools and Aomi's packages. Your agent can start from it:
+`aomi/main` is Aomi's own agent: the one people get at [aomi.chat](https://aomi.chat). It has the wallet tools and includes only verified registry packages. Your agent can start from it:
 
 ```toml
 [[agents]]
@@ -81,15 +81,14 @@ exclude = ["tag:perps"]
 
 ## Release and promote
 
-Every publish makes a **release**: an immutable, numbered version of a package or an agent. Making a release the one people get is **promoting** it. Rolling back is promoting an earlier number. Nothing you publish reaches people until it is promoted; `aomi build publish --promote` does both in one step.
+A **release** is an immutable snapshot of a package or agent. A package release has a semantic version, such as `1.0.0`; an agent release has a number. **Promoting** makes a release live, and rolling back is promoting an earlier one. **Listing** shows a package in the public Library. `aomi build publish --promote --list` does all three. See [Publishing](/build/publishing).
 
 ## What the host checks
 
 Aomi runs your package for people who hold real money, so the host checks it at every step:
 
 - **At publish:** Aomi never sees or compiles your source. It re-packs the bundle you upload, validates the manifest, skills, interfaces and tool schemas, and loads and describes a Rust package's WebAssembly component. `aomi build doctor` and `aomi build test` run the same checks locally.
-- **At every staged transaction:** once Aomi has verified the release, the `[onchain]` money checks. A `supply` whose `onBehalfOf` must be `$wallet` is refused if it names anyone else, whatever the model or your code says. Builtin guards cover calls that simple checks cannot.
-{/* <!-- verify: (runtime) open question shared with text-only.mdx: whether `[onchain]` refusals also apply before the release is verified. --> */}
+- **At every staged transaction:** the `[onchain]` money checks of the verified packages that are on. A `supply` whose `onBehalfOf` must be `$wallet` is refused if it names anyone else, whatever the model or your code says. Builtin guards cover calls that simple checks cannot.
 - **At every tool call:** a Rust package runs in a sandbox. It reaches only the hosts it lists in `[network]`, sees secrets only as the host injects them, and has limits on time, memory, requests and chain reads.
 - **Before anyone signs:** every transaction is simulated and shown on a review card with the titles you wrote. Signing stays with the person's wallet.
 

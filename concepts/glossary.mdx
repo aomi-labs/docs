@@ -69,6 +69,10 @@ An optional safety check before a risky condition trigger executes: a detached, 
 
 A wallet available to the current browser through a wallet app or provider. Connecting alone does not prove its ownership to Aomi or choose its signing policy. See [Accounts and wallets](/concepts/accounts-and-wallets#connected-linked-and-active).
 
+### consent
+
+Your account’s record that you accepted the warning when turning on an unverified package. Later releases run without another prompt. See [Unverified packages](/trade/portal#unverified-packages).
+
 ### credit
 
 Aomi's unit of account for pricing and usage. One credit equals $0.01. Tool prices, platform usage, and the Usage page all count in credits. See [Fees](/concepts/payments).
@@ -80,6 +84,10 @@ The state of an asynchronous task after three claimed runs fail to complete. Aom
 ### delegated grant
 
 A revocable authorization that lets an embedded wallet provider such as Privy or Para sign without a prompt for each transaction. The `auto` signing mode requires an active grant. An expired or revoked grant makes the next signing request fail. See [Configure approvals](/security/configure-approvals).
+
+### delisted
+
+Aomi has removed the package from the public Library and stopped it from running. Its publisher can see the reason in Build. See [Publishing](/build/publishing#who-gets-a-release).
 
 ### drain vector
 
@@ -96,6 +104,10 @@ The standard for signing typed, structured data instead of raw bytes, so a walle
 ### EIP-7702
 
 The standard that lets an existing externally-owned account temporarily act as a smart account, gaining batching without migrating to a new address. The other rail in Aomi's AA lane, alongside EIP-4337. See [How execution works](/trade/execution).
+
+### engine
+
+The range of `aomi:package` host interface versions a package supports, for example `engine = "^1.0"`. See the [manifest reference](/build/reference/aomi-toml#package-version-and-engine).
 
 ### extends
 
@@ -124,6 +136,10 @@ The React hooks exported by the headless library, including `useAomiRuntime`, `u
 ### linked wallet
 
 A public wallet address whose account relationship Aomi has verified using a wallet signature or provider proof. It can remain linked while disconnected from this device. See [Accounts and wallets](/concepts/accounts-and-wallets).
+
+### listed
+
+Anyone can discover the package in the public Library. A publisher can list it before Aomi verifies a release. See [Publishing](/build/publishing#who-gets-a-release).
 
 ### LLM interface
 
@@ -175,7 +191,7 @@ A deferred instruction stored as durable state instead of a sleeping process. It
 
 ### release
 
-An immutable, numbered version of a package or agent. **Promoting** a release makes it the one people get; rolling back is promoting an earlier number. See [Publishing](/build/publishing).
+An immutable snapshot of a package or agent. A package release has a version (`1.4.0`) and a number; an agent release has a number. **Promoting** a release makes it live; rolling back is promoting an earlier one. See [Publishing](/build/publishing).
 
 ### runtime
 
@@ -233,13 +249,21 @@ Who may call a tool: the model (`ToolAudience::Model`) or only direct callers su
 
 The runtime component that dispatches calls to package tools, chain gateways, and data drivers. It returns the results to the agent thread. See the architecture overview on the [Introduction](/).
 
+### verified
+
+A package release Aomi reviewed, or one that asks for no more than the reviewed one. Only a verified release's checks count in transaction review. See [Skills and guards](/concepts/skills-and-guards#guards-fail-closed).
+
+### version
+
+A package release's semantic version, such as `1.4.0`, set in `[package] version`. A version names one release; agents pick versions with ranges. See [Agent package versions](/build/agents#package-versions).
+
 ### widget
 
 The drop-in `AomiWidget` React component, with chat, authentication, and wallet review composed for your host application. Install `@aomi-labs/widget` and pass `agent="publisher/name"` (default `aomi/main`). Add a compatible wallet provider when your integration needs signing. See [Widget installation](/guides/widget/installation).
 
 ### world
 
-The `aomi:package` WebAssembly world version a package targets: `world = 1` in `aomi.toml`, `aomi_sdk::WORLD` in the SDK.
+An older manifest key for the host interface major. For a new release, replace `world = 1` with `engine = "^1.0"` and a package version. See [Migrating an existing manifest](/build/migration-7-to-8#migrate-world-to-engine).
 
 ### x402
 

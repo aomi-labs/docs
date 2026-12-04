@@ -27,7 +27,7 @@ aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca
 | `Family`, `Chain`, `Wallet`, `WalletKind` | types | Chain families (`Evm`, `Svm`), a wallet's address, active chain and kind. |
 | `ToolAudience` | enum | `Model` or `Direct`: who may call a tool. |
 | `Error`, `err(code, message)`, `Result<T>` | | A package error: `code` is `[a-z0-9_]`, at most 64 bytes. |
-| `WORLD` | const | The package world version this SDK implements (`1`); matches `world = 1` in `aomi.toml`. |
+| `WORLD` | const | The `aomi:package` major this SDK builds (`1`); the component reports it and the host checks it. The range a package accepts is `[package] engine`. |
 
 ## Outcome
 

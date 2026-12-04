@@ -96,11 +96,11 @@ Find packages, turn them on or off, add your secrets.
 
 | Command | Does |
 | --- | --- |
-| `library list [--search] [--chain] [--tag] [--on] [--thread] [--agent <publisher/name>]` | Packages and whether each is on; with `--agent`, the packages on for that agent. |
-| `library show <publisher/name> [--agent] [--instructions]` | What a package may do, what is checked, and what is in it. |
-| `library on <pkg> [--yes]` / `library off <pkg>` | Turn a package on or off. |
+| `library list [--search] [--chain] [--tag] [--on] [--thread] [--agent <publisher/name>]` | Packages, their on/off state and any verification, removal or new-capability notice. With `--agent`, the packages on for that agent. |
+| `library show <publisher/name> [--agent] [--instructions]` | Capabilities, running version, newly requested capabilities and checks. |
+| `library on <pkg> [--yes]` / `library off <pkg>` | Turn a package on or off. The first time you turn on an unverified package, read the warning and confirm, or pass `--yes` to accept. |
 | `library reset <pkg>` | Go back to the package's default. |
-| `library activate` | Activate a private package with a code (stdin or a prompt) and turn it on. |
+| `library activate [--yes]` | Activate a private package with a code (stdin or a prompt) and add it to your Library. `--yes` also turns it on, accepting an unverified release; without it, an unverified package stays off. |
 | `library remove <pkg>` | Remove a package you activated. |
 | `library connect <pkg> <slot>` | Add your secret for a slot (value from stdin or a prompt). |
 | `library disconnect <pkg> <slot>` | Remove your secret for a slot. |
@@ -120,7 +120,7 @@ Call operations directly.
 
 Make, check and publish packages and agents. See [aomi build reference](/build/reference/cli).
 
-`init`, `new package|agent`, `onchain add`, `tool add`, `gen`, `doctor`, `test`, `pack`, `publish`, `releases`, `promote`, `codes create|list|revoke`, `secret set|clear|list`, `whoami`.
+`init`, `new package|agent`, `onchain add`, `tool add`, `gen`, `doctor`, `test`, `pack`, `publish`, `releases`, `promote`, `list`, `unlist`, `codes create|list|revoke`, `secret set|clear|list`, `whoami`.
 
 ## Settings
 
