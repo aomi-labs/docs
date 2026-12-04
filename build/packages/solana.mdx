@@ -99,10 +99,10 @@ Many Solana venues return a ready, unsigned transaction. Before staging one, a t
 ```toml packages/solana-stake/Cargo.toml
 [dependencies]
 # `svm` decodes the transaction. `onchain!()` needs no extra feature.
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "d17cdef371a0bebc3ff3a80cf840d71560fbfdcb", features = ["svm"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "74efb13ee466f14015e687e5d9895fbf2578641c", features = ["svm"] }
 
 [dev-dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "d17cdef371a0bebc3ff3a80cf840d71560fbfdcb", features = ["svm", "testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "74efb13ee466f14015e687e5d9895fbf2578641c", features = ["svm", "testing"] }
 ```
 
 Run `aomi build gen --package solana-stake` once, and commit `generated/descriptor.json`: `onchain!()` compiles it.
