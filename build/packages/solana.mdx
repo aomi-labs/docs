@@ -98,12 +98,11 @@ Many Solana venues return a ready, unsigned transaction. Before staging one, a t
 
 ```toml packages/solana-stake/Cargo.toml
 [dependencies]
-# `svm` decodes the transaction; `evm` brings `onchain!()`, which every
-# package with `[onchain]` entries and tools compiles.
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["svm", "evm"] }
+# `svm` decodes the transaction. `onchain!()` needs no extra feature.
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "d17cdef371a0bebc3ff3a80cf840d71560fbfdcb", features = ["svm"] }
 
 [dev-dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["svm", "evm", "testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "d17cdef371a0bebc3ff3a80cf840d71560fbfdcb", features = ["svm", "testing"] }
 ```
 
 Run `aomi build gen --package solana-stake` once, and commit `generated/descriptor.json`: `onchain!()` compiles it.
@@ -216,11 +215,11 @@ transactions = ["svm"]
 title = "Check Marinade staking transaction"
 ```
 
-The tool's title is its row in the trace; the staged `deposit` shows on the review card with the `[onchain.staking.title]` above.
+Once Aomi has verified the release, the tool's title heads its row in the trace; until then a tool that stages shows its name (`Stage stake`). The review card describes the staged `deposit` itself, with the `[onchain.staking.title]` above (`Stake 1 SOL`), or `Call Marinade` when that title cannot render.
 
 Staging the resolved instructions (`svm_ix`) rather than the venue's raw bytes lets the host rebuild the transaction with a fresh blockhash and check every instruction against `[onchain]`. The `deposit` inside still has to pass `transfer_from = "$wallet"` and the `mint_to` ownership check.
 
-A package with `[onchain]` entries and tools must compile `aomi_sdk::onchain!()`: publishing refuses a component that does not carry the release's descriptor. On Solana entries it gives only `ADDRESS` (no typed instruction builders), and it needs the `evm` feature even in a Solana-only package.
+A package with `[onchain]` entries and tools must compile `aomi_sdk::onchain!()`: publishing refuses a component that does not carry the release's descriptor. On Solana entries it gives only `ADDRESS` (no typed instruction builders), and a Solana-only package needs no `evm` feature for it.
 
 ## 5. Test it
 
@@ -239,7 +238,8 @@ A tool that reads Solana state records its reads under `svm_reads` (`cluster`, `
 
 ```sh
 cargo test
-aomi build test
+aomi build test                       # fetches the token registry for the mSOL entry
+aomi build test --tokens ./tokens.tar # offline, with your copy of the registry
 ```
 
-See [Testing](/build/testing) for the fixture format.
+The `msol` token entry means `aomi build test` checks the package against Aomi's `aomi/tokens` registry. It fetches the live release from Build with your builder key (`AOMI_BUILDER_KEY` or `--key-file`); offline, pass the registry as a bundle or folder with `--tokens`. See [Testing](/build/testing) for the fixture format and [Check coverage](/build/packages/display#check-coverage) for titles.

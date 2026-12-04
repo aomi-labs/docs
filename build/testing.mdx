@@ -3,7 +3,7 @@ title: "Testing"
 description: "doctor, test, and fixtures that run natively under cargo test and compiled in the real sandbox."
 ---
 
-You check a package in three steps, from fastest to most faithful. All run locally, need no key, and use the same rules the server uses at publish.
+You check a package in three steps, from fastest to most faithful. All run locally and use the same rules the server uses at publish. Only a package with [token entries](/build/packages/display#token-entries) needs a key: `aomi build test` fetches Aomi's token registry with your builder key (`AOMI_BUILDER_KEY` or `--key-file`), or takes `--tokens <bundle or folder>` offline.
 
 | Step | Command | What it checks |
 | --- | --- | --- |
@@ -17,21 +17,24 @@ aomi build test                                  # every package of the root aom
 aomi build test --package evm-lend               # one package (repeatable)
 aomi build test --package evm-lend --case position-open   # one fixture, by file stem (repeatable)
 aomi build test --no-build --wasm evm-lend=path/to/evm_lend.wasm   # a component you built
+aomi build test --package solana-stake --tokens ./tokens.tar       # offline: your copy of the token registry
 ```
 
-`test` prints the package's version and `built with` line, then each case, then a line per staged transaction ("leg"), then what only Aomi's servers can check:
+`test` prints the package's version and `built with` line, then each case, then a line per staged transaction ("leg"), then what only Aomi's servers can check. It prints no `Titles` line and renders no titles: use `aomi build pack` for [title coverage](/build/packages/display#check-coverage). From the `solana-stake` example, whose `stake-ready` fixture runs on `mainnet`:
 
 ```text
 solana-stake  3 passed, 0 failed
+1.0.0 · built with build-core 8.1.0 · SDK 8.1.0 · needs engine ^1.1
 pass  stake-no-wallet
 pass  stake-ready
-  tx 0  svm-stage-ix  host  the fixture has no active svm_cluster: the host selects instruction rows when staged
+  tx 0  svm-stage-ix  host  local/solana-stake/staking  instruction 0 (ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL): no [onchain] write; Aomi's built-in rows decide when staged  instruction 1 deposit: the owner of token account 7 is read from chain when staged
 pass  stake-wrong-fee-payer
 legs  0 pass, 0 fail, 1 host
 checked only at publish
   evaluator deployments compared with Aomi's built-in rows
   [onchain] checks on tokens in Aomi's catalogue (a transfer or approve check there is refused)
   verify coverage: whether builtin/evm|svm/<protocol> covers each verify write
+  [onchain] token entries against the live aomi/tokens release (locally: against --tokens)
 checked only when staged
   Aomi's built-in rows and evaluators: verify writes, guards.json evaluators and tables, calls no [onchain] write declares
   approval token standards from the host catalogue and other verified packages; approvals of any catalogue ERC-20 (approval_spender = true)
@@ -82,7 +85,7 @@ Add the `testing` feature as a dev-dependency and one test:
 
 ```toml Cargo.toml
 [dev-dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "d17cdef371a0bebc3ff3a80cf840d71560fbfdcb", features = ["testing"] }
 ```
 
 ```rust src/lib.rs

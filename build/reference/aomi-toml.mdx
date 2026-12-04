@@ -105,11 +105,11 @@ Releases stored with the old `world` or `contract` key still load. A new release
 | `[onchain.<label>.check]` | Per write: `{ <arg or account> = "$wallet" \| "$<label>" \| <exact string, integer or boolean> }`; Solana token accounts as `{ token_owner = "$wallet" }` (or `"$<label>"`); unnamed EVM arguments by position (`"0"`). |
 | `name` | 1.1: the contract's name in titles and chips, at most 32 characters. |
 | `icon` | 1.1: a monochrome SVG path; the package icon when unset. |
-| `token` | 1.1: `"aomi/tokens"` for a token Aomi's registry holds, or `{ symbol, name, decimals, icon, underlying }` for one your protocol issues. |
+| `token` | 1.1: `"aomi/tokens"` for a token Aomi's registry holds, or `{ symbol, name, decimals, icon, underlying }` for one your protocol issues (`decimals` 0 to 36; `icon` and `underlying` optional). |
 | `tokens` | 1.1: token labels in the contract's order, for `tokens[]` amount bindings. |
 | `account` | 1.1, Solana: `true` for a plain account the agent reads (address, name, icon; no IDL). |
-| `[onchain.<label>.title]` | Per write, and (1.1) per read or Solana account type: the title in the trace and on the review card. |
-| `[onchain.<label>.amounts]` | 1.1: `<integer> = "<token address argument>"`, `"result.<output>" = …`, `= "native"`, or array forms (`"amounts[]" = "coins[]"`, `"amounts[]" = "tokens[]"`, `dx = "tokens[i]"`). |
+| `[onchain.<label>.title]` | Per write, and (1.1) per read or Solana account type: the trace row's title. A write's title also heads the review card of the transaction it stages. An overloaded EVM function is keyed by its quoted full signature. |
+| `[onchain.<label>.amounts]` | 1.1: `<unsigned integer> = "<token address argument>"`, `"result.<output>" = …`, `= "native"`, or array forms (`"amounts[]" = "coins[]"`, `"amounts[]" = "tokens[]"`, `dx = "tokens[i]"`). |
 
 The interface file is `abi/<label>.json` on EVM and `idl/<label>.json` on Solana. An address-only entry needs none. See [Text-only packages](/build/packages/text-only#onchain-entries).
 
@@ -123,7 +123,7 @@ Under 1.1 no two labels share an address on a chain.
 | Width | At most 48: each character counts 1, each placeholder 6. |
 | Placeholders | Inputs by name (`{asset}`, `{0}`, `{params.loanToken}`, Solana accounts), `{x.name}` (a vouched token's full name), outputs of reads, account types and data tools (`{result.<output>}`), `{chain}`. |
 | Values | An address shows as the person's wallet, else a token Aomi vouches for, else a contract a package names, else a short address. An integer shows only when `amounts` binds it, in whole tokens. |
-| Fallback | A title renders only when every value it names resolves; otherwise Aomi's fallback shows. |
+| Fallback | A title renders only when every value it names resolves. Otherwise a read of a named contract shows `Read <name>`, another finished read the model's topic, a write `Call <name>`, and a tool its name. |
 
 Rules, examples and the address and chip order: [Titles, names and tokens](/build/packages/display). A 1.0 release keeps 1.0's rule: write titles only, placeholders only for address arguments.
 
@@ -157,9 +157,9 @@ A stage outcome of an undeclared family is refused (`prepared_not_declared`), an
 | --- | --- |
 | `writes` | The tool changes state outside Aomi (places an order, posts). A tool with `[network] hosts` and no `writes` key counts as writing. A `read_only` agent may not list a package with a writing tool. A writing tool's title cannot name `{result.*}`. |
 | `title` | 1.1: the tool's row title, under the same [title rules](#titles); placeholders name fields typed with `#[aomi(…)]`: `chain`, `token`, `amount`, `amount_raw`, `wallet` (see [Package tools](/build/packages/display#package-tools)). |
-| `icon` | 1.1: a monochrome SVG path. |
-| `group` | 1.1: the one argument that may differ between calls folded into one row (`"to_token"`). |
+| `icon` | 1.1: a monochrome SVG path, kept with the release; trace rows show the package icon. |
+| `group` | 1.1: the one argument that may differ between reads folded into one row (`"to_token"`): three or more successful calls in one burst. |
 
 ## Coverage
 
-`aomi build doctor` warns `no title: …` for each `[onchain]` write without a title and each read a skill names without one. `aomi-build-core check <folder> --tokens <aomi/tokens>` also lists model tools without a title in `untitled` and holds token entries against Aomi's registry; leave `untitled` empty.
+`aomi build doctor` warns `no title: …` for each `[onchain]` write without a title and each read a skill names without one; it does not build, so it cannot see Rust tools. `aomi build pack` builds, packs and checks each package and prints `Titles  all titled` or `Titles  no title: …`, model tools included; a package is done at `all titled`. `aomi build check <bundle> --json` lists the gaps in `untitled`. A package with token entries is checked against Aomi's `aomi/tokens` registry, which `check`, `pack`, `test` and `publish` fetch from Build with your builder key (`AOMI_BUILDER_KEY` or `--key-file`), or take offline with `--tokens <bundle or folder>`. See [Check coverage](/build/packages/display#check-coverage).

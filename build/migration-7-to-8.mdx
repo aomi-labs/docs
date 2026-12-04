@@ -55,7 +55,7 @@ flowchart LR
 | GitHub "Projects" in the Developer Platform | a project is just the folder with the root `aomi.toml`; publish from CI with `publish-packages.yml` |
 | App credentials | person secrets (`aomi library connect`) or builder secrets (`aomi build secret set`) |
 | App access keys | activation codes (`aomi build codes`, `aomi library activate`) |
-| `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli@2.0.1` (or `@next`) for building and publishing; `cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 6bbd16f855dca1c257696fed220833951246138d aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
+| `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli@2.0.1` (or `@next`) for building and publishing; `cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev d17cdef371a0bebc3ff3a80cf840d71560fbfdcb aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
 | `aomi-sdk = "7"` from crates.io | `aomi-sdk` from git at the [pinned revision](/build/packages/rust#add-a-tool); 8.x is not on crates.io yet |
 
 ## Migrate world to engine
