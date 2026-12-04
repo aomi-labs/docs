@@ -17,6 +17,7 @@ aomi build --help
 | json | `--json`: print one JSON object per result instead of text. |
 | builder | json, plus `--key-file <path>` (or env `AOMI_BUILDER_KEY`): the [builder key](/build/keys#builder-keys). Never printed. |
 | building | `--build` / `--no-build`: build Rust packages first (default on). `--wasm <name>=<path>` (repeatable): use this component instead of building. |
+| tokens | `--tokens <path>`: an `aomi/tokens` bundle or folder to check token entries against. Without it, a package with token entries makes the CLI fetch the live verified registry from Build (`GET /api/build/tokens`) once per run, with `--key-file <path>` or env `AOMI_BUILDER_KEY`. A package without token entries needs neither. |
 | project | `--root <dir>`: the folder with the root `aomi.toml` (default `.`). `--package <name>`: a package of that project by its `[package] name` (default: the package of the current folder). |
 
 ## Make
@@ -68,13 +69,17 @@ Write `generated/descriptor.json` and `generated/onchain.ts` from the package's 
 
 Run publish's checks without building. Prints one line per finding (`level  subject  message`), or `ok`. Flags: `--root`, `--package` (repeatable), json.
 
+### `aomi build check [path]`
+
+Check a package folder or a bundle (default `.`) as the server will, and print its package, version and `built with` line, chains, and title coverage: `Titles  all titled` or `Titles  no title: …`. A Rust package folder needs `--wasm <path>` with its built component, else it is refused (`component_missing`); or check the bundle `pack` wrote. With json, the coverage is `coverage` and the gaps are `untitled`. Flags: tokens, `--wasm <path>`, json. See [Check coverage](/build/packages/display#check-coverage).
+
 ### `aomi build test`
 
-Build, pack and check each package as publish will, then run its fixtures against the compiled component in the sandbox and check each staged transaction against its `[onchain]` rows. It does not run `cargo test`. Flags: building, `--root`, `--package` (repeatable), `--case <stem>` (repeatable: only these fixture files), json. The package summary includes its version, build provenance and engine range. Exits 1 if a case fails. See [Testing](/build/testing).
+Build, pack and check each package as publish will, then run its fixtures against the compiled component in the sandbox and check each staged transaction against its `[onchain]` rows. It does not run `cargo test`. Flags: building, tokens, `--root`, `--package` (repeatable), `--case <stem>` (repeatable: only these fixture files), json. The package summary includes its version, build provenance and engine range; it has no `Titles` line. Exits 1 if a case fails. See [Testing](/build/testing).
 
 ### `aomi build pack`
 
-Write each package's checked bundle. Flags: building, `--root`, `--package` (repeatable), `--out <dir>`, json.
+Build, pack and check each package to `<out>/<name>.tar`, and print `<name>  <path>  <digest>` and its `Titles` line. A failed check keeps the last bundle that passed. Flags: building, tokens, `--root`, `--package` (repeatable), `--out <dir>`, json.
 
 ## Publish
 
@@ -88,16 +93,18 @@ Build and upload packages and agents. Without `--package` or `--agent`, everythi
 | `--agent <name>` | Only this agent (repeatable). |
 | `--promote` | Make each new release live. |
 | `--list` | Also list the packages in the public Library. |
-| builder, building, `--root` | |
+| builder, building, `--tokens`, `--root` | |
 
-Each package prints its version, release, digest and live release, how it was built (a Rust package names its SDK, a text-only one says `text-only`) and its listing. An agent prints one line.
+Each package prints its version, release, digest and live release, how it was built (a Rust package names its SDK, a text-only one says `text-only`), its `Titles` line and its listing. An agent prints one line.
 
 ```text
 published alice/evm-lend 1.0.0 (release 1, sha256:1c3c4260…) · live 1
 built with build-core 8.0.0 · text-only · needs engine ^1.0
+Titles  all titled
 listing: unlisted
 published alice/prices 1.0.0 (release 1, sha256:fed9821d…) · live 1
 built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+Titles  no title: [tools.price] title
 listing: listed
 agent alice/saver  release 1  sha256:d2c9eeed…  live 1
 ```

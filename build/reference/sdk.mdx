@@ -3,12 +3,12 @@ title: "SDK reference"
 description: "aomi-sdk 8 at a glance: the Tool trait, package!, Outcome, Ctx, http, secrets, chain, simulation, svm, testing and features."
 ---
 
-`aomi-sdk` is the Rust guest SDK for packages: a package crate compiles to a WebAssembly component for the `aomi:package@1.0.0` world and the host calls its tools. Full API docs are on [docs.rs/aomi-sdk](https://docs.rs/aomi-sdk). This page is the map.
+`aomi-sdk` is the Rust guest SDK for packages: a package crate compiles to a WebAssembly component for the `aomi:package@1.1.0` world and the host calls its tools. Full API docs are on [docs.rs/aomi-sdk](https://docs.rs/aomi-sdk). This page is the map.
 {/* <!-- verify: (release) the docs.rs link shows 8.0.0 once it is published. --> */}
 
 ```toml
 [dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["evm"] }   # or "svm", or none
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "db83a53646bf2dd41c0be9b5454bdf802591f77d", features = ["evm"] }   # or "svm", or none
 ```
 
 ## Items
@@ -17,7 +17,9 @@ aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca
 | --- | --- | --- |
 | `Tool` | trait | One tool: `NAME`, `DESCRIPTION`, `AUDIENCE` (default `ToolAudience::Model`), `CONTINUATION` (default `false`), `type Args`, `async fn run(args, &Ctx) -> Result<Outcome>`. |
 | `package!(A, B, …)` | macro | Exports the listed tools as the package. Once per crate. With no tools, the package is text-only. |
-| `onchain!()` | macro (feature `evm`) | One module per `[onchain.<label>]`: `ADDRESS`, and on EVM a call type per write and read. Reads `generated/descriptor.json`. |
+| `onchain!()` | macro | One module per `[onchain.<label>]`: `ADDRESS`, and with feature `evm` a call type per EVM write and read. Reads `generated/descriptor.json`. |
+| `#[fields]` | attribute macro | On an args or result struct: turns `#[aomi(chain \| token \| amount \| amount_raw \| wallet)]` field attributes into display types in the schema. See [Package tools](/build/packages/display#package-tools). |
+| `result_schema::<T>()` | function | The schema `Tool::result_schema` returns, so a title can name `{result.<field>}`. |
 | `Outcome` | struct | What a tool returns. See below. |
 | `Ctx` | struct | The call: `call_id`, `thread_id`, `account_id`, `agent_id`, `wallets`, `chains`, `public`. `ctx.wallet(Family)`, `ctx.continuation::<T>()`. |
 | `Continuation<T>` | struct | What a `then` tool receives: `commit_id`, `state: T`, `signature`, `tx_hash`, `commit_state`, `source_tx_id`. |
@@ -61,8 +63,8 @@ aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca
 
 | Feature | Adds |
 | --- | --- |
-| `evm` | `onchain!()`, `chain::evm(…).provider()`, `aomi_sdk::alloy` |
-| `svm` | `aomi_sdk::svm` |
+| `evm` | typed EVM calls in `onchain!()`, `chain::evm(…).provider()`, `aomi_sdk::alloy` |
+| `svm` | `aomi_sdk::svm`: decode unsigned Solana transactions |
 | `fixture` | `aomi_sdk::fixture` |
 | `testing` | `fixture` plus the native mock host and `run_fixture!` / `run_fixtures!`. Use as a dev-dependency. |
 

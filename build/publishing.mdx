@@ -77,7 +77,7 @@ An agent's package range determines which release it runs. Its `extends` base is
 
 For private access, create a code with `aomi build codes create <package>`. The holder runs `aomi library activate` and enters the code at the prompt or through stdin. Add `--yes` to turn on an unverified package during activation. In chat, use `/library activate <code>`.
 
-Aomi reviews the hosts, secret slots, transaction families, signature domains and types, chains and guards the release declares. Promoting a release that expands those capabilities removes the verified mark until Aomi approves the wider scope. Rolling back inside the approved scope restores the mark. A verified package enabled in the chat can still vouch for a call staged by an unverified package. Otherwise the review shows limited coverage.
+Aomi reviews the hosts, secret slots, transaction families, signature domains and types, chains and guards the release declares, and its contract and token entries with their names and icons (see [Verification](/build/packages/display#verification)). Promoting a release that expands those capabilities removes the verified mark until Aomi approves the wider scope. Rolling back inside the approved scope restores the mark. A verified package enabled in the chat can still vouch for a call staged by an unverified package. Otherwise the review shows limited coverage.
 
 Check `listed` and `verified` with `aomi build whoami --json` or under **Packages** in Aomi Build.
 

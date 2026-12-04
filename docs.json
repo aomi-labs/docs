@@ -158,6 +158,7 @@
               "build/packages/rust",
               "build/packages/evm",
               "build/packages/solana",
+              "build/packages/display",
               "build/packages/openapi"
             ]
           },

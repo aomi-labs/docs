@@ -24,7 +24,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d" }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "db83a53646bf2dd41c0be9b5454bdf802591f77d" }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -39,7 +39,7 @@ To run [fixtures](/build/testing) under `cargo test`, add the same dependency wi
 
 ```toml Cargo.toml
 [dev-dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "db83a53646bf2dd41c0be9b5454bdf802591f77d", features = ["testing"] }
 ```
 
 You need Rust 1.98 or later with the `wasm32-wasip2` target; aomi-sdk 8 does not build on 1.97. Install them once:
@@ -96,6 +96,34 @@ hosts = ["coins.llama.fi"]
 - `DESCRIPTION` and the doc comments on `Args` become the tool's JSON Schema. Write them for the model.
 - `package!(A, B, …)` exports the listed tools. Use it once per crate.
 - An error is `err(code, message)`: `code` is `[a-z0-9_]`, the model sees `[code] message`.
+
+### Titles and typed fields
+
+Give every model tool a title in `aomi.toml`, and type the fields it names with `#[aomi(…)]` under `#[aomi_sdk::fields]`:
+
+```rust
+#[aomi_sdk::fields]
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+pub struct QuoteArgs {
+    #[aomi(chain)]
+    chain_id: u64,
+    #[aomi(token)]
+    from_token: String,
+    #[aomi(token)]
+    to_token: String,
+}
+```
+
+```toml aomi.toml
+[package]
+engine = "^1.1"
+
+[tools.quote]
+title = "Quote {from_token} for {to_token}"
+group = "to_token"
+```
+
+`#[aomi(chain|token|amount = "<token field>"|amount_raw = "<token field>"|wallet)]` decides how a value shows; `Tool::result_schema` lets a title name `{result.<field>}`. See [Package tools](/build/packages/display#package-tools). `aomi build doctor` cannot see tools; `aomi build pack` builds them and prints `Titles  all titled` once every model tool has a title ([check coverage](/build/packages/display#check-coverage)).
 
 ### Tool audience
 

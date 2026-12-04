@@ -6,7 +6,7 @@ description: "Generate a typed client and tool stubs for a Rust package from an 
 When the API you wrap has an OpenAPI spec, `aomi-openapi` writes the typed Rust client and one stub tool per operation for you. You then curate the stubs into a few tools a person would actually ask for.
 
 ```sh
-cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 6bbd16f855dca1c257696fed220833951246138d aomi-openapi
+cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev db83a53646bf2dd41c0be9b5454bdf802591f77d aomi-openapi
 ```
 The crate is not on crates.io yet, so install it from git at the same revision as the [SDK dependency](/build/packages/rust#add-a-tool).
 {/* <!-- verify: (release) crate aomi-openapi is published with SDK 8; then switch to `cargo install aomi-openapi`. --> */}

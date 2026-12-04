@@ -1,0 +1,320 @@
+---
+title: "Titles, names and tokens"
+description: "How your package's calls read in the trace and on the review card: titles for writes, reads and tools, placeholders, amounts, contract names, tokens and icons."
+---
+
+Every call the agent makes is one row in the chat's trace: an icon, a title and a few chips. Your `aomi.toml` decides what those say for your package's contracts and tools. You write a title in the imperative; a finished call shows a common verb in the past tense (`Check` → `Checked`):
+
+```text
+[Aave]   Supply 1.5 USDC         Base · 1.5 USDC
+[Aave]   Checked USDC position   Base · 120.4 USDC · Rabby
+[Swap]   Quoted USDC for WETH    Base · 100 USDC
+```
+
+A row's title comes from the first of these that applies:
+
+1. Aomi's own template, for the agent's built-in tools (balances, staging, simulation, signing).
+2. Your package's title for that function, account type or tool. Aomi skips it when it names a token the call does not touch, and an unverified package's tool title never heads a write.
+3. A fallback:
+   - a read of a contract with a `name`: `Read <name>`;
+   - another finished read: a short topic the model wrote;
+   - a declared write: `Call <name>`, with the contract's `name` or else the package's;
+   - a call whose arguments do not decode: `Call contract` (EVM) or `Call program` (Solana);
+   - a package tool: its name, made readable (`stage_stake` → `Stage stake`).
+
+A staged transaction's review card describes the action it signs: the title of that write, or the same `Call …` fallback. A read has no card, and a tool's own title never heads one.
+
+Write a title for everything the agent calls: the [coverage check](#check-coverage) lists what is missing. The display syntax on this page (`name`, `amounts`, token entries, read and account-type titles, tool titles, `{x.name}`, `{result.*}`) needs `engine = "^1.1"`. Write titles whose placeholders are address arguments already work under 1.0.
+
+## An EVM package: Aave
+
+Long contract and token lists go in a second file. `[package] onchain` names it, and it reads as if written in `aomi.toml`; a label in both is refused.
+
+```toml packages/aave/aomi.toml
+[package]
+name = "aave"
+version = "1.0.0"
+engine = "^1.1"
+onchain = "onchain.toml"
+# …
+```
+
+```toml packages/aave/onchain.toml
+[onchain.pool]
+name = "Aave V3 Pool"
+address = { base = "0xa238dd80c259a72e81d7e4664a9801593f98d1c5" }
+write = ["supply", "withdraw"]
+approval_spender = true
+
+[onchain.pool.check]
+supply = { onBehalfOf = "$wallet" }
+withdraw = { to = "$wallet" }
+
+[onchain.pool.title]
+supply = "Supply {amount} {asset}"
+withdraw = "Withdraw {amount} {asset}"
+getUserAccountData = "Check account health"   # a read: a view function
+
+[onchain.pool.amounts]
+amount = "asset"                               # `amount` is in `asset`'s decimals
+
+[onchain.data]
+name = "Aave V3 data provider"
+address = { base = "0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A" }
+
+[onchain.data.title]
+getUserReserveData = "Check {asset} position"
+
+[onchain.data.amounts]
+"result.currentATokenBalance" = "asset"        # outputs bind too
+"result.currentVariableDebt" = "asset"
+
+[onchain.usdc]
+name = "USD Coin"
+address = { base = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913" }
+token = "aomi/tokens"                          # a shared token, from Aomi's registry
+
+[onchain.gho]
+name = "GHO"
+address = { base = "0x6Bb7a212910682DCFdbd5BCBb3e28FB4E8da10Ee" }
+token = { symbol = "GHO", name = "GHO", decimals = 18, icon = "icons/gho.svg" }   # Aave's own
+```
+
+A `supply` of 1,500,000 base units of USDC reads **Supply 1.5 USDC**, with a chip for 1.5 USDC. The `getUserReserveData` read reads **Check USDC position**; its two bound outputs become amount chips once it returns.
+
+## Titles
+
+A title is a few words on one line, under these rules:
+
+- It starts with a letter or digit and holds no control, line-break, direction or invisible characters.
+- It is at most **48 wide**: each character counts 1 and each placeholder 6, whatever its name. `Swap {amountIn} {tokenIn} for {tokenOut}` is 11 + 3 × 6 = 29.
+- It renders only when every value it names resolves. Otherwise the row falls back to the next source above, so never write a title that only works when an optional value is set.
+
+| Where | Key |
+| --- | --- |
+| A contract's write (EVM function, Solana instruction) | `[onchain.<label>.title] <function> = "…"` |
+| A contract's read (EVM `view` or `pure` function) | the same table: `getReserveData = "Check {asset} reserve"` |
+| A Solana account the agent reads | the same table, by the IDL's account type: `Reserve = "Check lending reserve"` |
+| A package tool | `[tools.<name>] title = "…"` |
+
+An overloaded EVM function is named by its full signature, quoted, as in `write`. The Aave example above uses an ABI trimmed to one `supply` and one `withdraw`; with Aave's full Base pool ABI, both are overloaded, so the keys become `"supply(address,uint256,address,uint16)" = "Supply {amount} {asset}"` and `"withdraw(address,uint256,address)" = "Withdraw {amount} {asset}"`, in `write`, `check` and `title` alike.
+
+## Placeholders
+
+A placeholder names a value of the call. **Inputs** are what the call is made with: known while it runs and on the review card. **Outputs** are what a read or a tool returns: known only after it returns.
+
+| Placeholder | Names | Shows |
+| --- | --- | --- |
+| `{asset}` | an input by name: an argument, an unnamed EVM argument by position (`{0}`), a tuple or struct member (`{params.loanToken}`), a Solana account | an address as the [address rule](#addresses-and-chips) says; an integer only when [bound](#amounts) |
+| `{asset.name}` | the same input | the full name of a token Aomi vouches for (`USD Coin`), else the short address |
+| `{result.<output>}` | an output of a read, a Solana account type or a data tool (`{result.0}` when unnamed) | as an input does |
+| `{chain}` | the call's chain | its name (`Base`) |
+
+- A write has no outputs: its title shows before it runs. So does a tool with `writes = true` or one that returns a stage or sign outcome.
+- A title naming an output renders only once the call returns; while it runs, the row uses the fallback.
+- Strings, booleans, bytes and integers with no binding cannot be placeholders. Neither can a name two values share (two arguments, or an argument and an account), nor anything below it.
+- `result.` always means an output. An input named `result` is never shown.
+- A value that is missing, `null` or blank leaves the whole title to the fallback: a title never reads `Pay 5` with its token missing.
+
+## Amounts
+
+An unsigned integer shows as a token amount only when `[onchain.<label>.amounts]` binds it to a token; a signed integer cannot be an amount. It then shows in whole tokens, cut to six decimals (`1.5`, `<0.000001`, or `all` for the type's largest value). A binding applies in every write and read of that contract that has both names; one that applies nowhere is refused.
+
+| Binding | Meaning |
+| --- | --- |
+| `amount = "asset"` | `amount` is in the decimals of the token at the `asset` address argument |
+| `"result.balance" = "asset"` | an output, bound the same way (reads) |
+| `amount = "native"` | the chain's own coin (ETH, SOL, POL, …) |
+| `"amounts[]" = "coins[]"` | element by element: two arrays of the same call |
+| `"swaps[].fromAmount" = "swaps[].sendingAssetId"` | members of each tuple of an array, one array deep |
+| `"amounts[]" = "tokens[]"` | the contract's `tokens` list, in order: `tokens = ["dai", "usdc", "usdt"]` on the entry |
+| `dx = "tokens[i]"` | the listed token an integer argument `i` picks (Curve's `exchange`); `i` may be signed and must not sit inside an array |
+
+- Each non-zero element of an array is a chip; a title never names an array's elements.
+- Two fixed-length arrays (`uint256[3]`, or the `tokens` list) pair only when equally long. When the call's arrays differ in length at run time, each non-zero amount is still a chip, of no token.
+- `tokens[…]` names the list only when no argument, account or output of the call is called `tokens`.
+- The `tokens` list's order is your claim about the pool. When Aomi verifies the release, an operator compares it with the pool's own order; the automated checks cover each token's deployment and decimals, not the order.
+
+<Warning>
+  Bind an amount only when the token's decimals give its quantity. Some tokens scale their units: Solana's Scaled UI Amount and interest-bearing Token-2022 mints, and share tokens with a multiplier (such as tokenized stocks). Leave those amounts unbound and name only the token: `Swap {tokenIn} for {tokenOut}`. If a contract or tool takes arbitrary mints, any of which may scale, bind none of its amounts. The call keeps its exact base units either way.
+</Warning>
+
+## Addresses and chips
+
+An address in a title or a chip resolves in this order:
+
+1. The person's own wallet: its name (`Rabby`).
+2. A token Aomi vouches for: its symbol and logo (`USDC`).
+3. A contract some package's `[onchain]` names: that name, with the package's icon.
+4. Otherwise a short address (`0x8335…2913`).
+
+The row's icon is already the called contract's package, so the called contract (on Solana, the program and the account read) is never a chip. Other contracts the call names, such as a spender or another protocol's pool, become counterparty chips with their own package's icon. An unknown address is never a chip.
+
+Chips come in this order: amounts of known tokens, amounts of no known token, tokens, counterparty contracts, then the person's wallets, each once. Equal amounts merge into one chip with a count. Aomi adds the chain.
+
+## Contracts, accounts and tokens
+
+| Key on `[onchain.<label>]` | Meaning |
+| --- | --- |
+| `name` | The contract's name in titles and chips: at most 32 characters, no braces or invisible characters (`"Aave V3 Pool"`). |
+| `icon` | A monochrome SVG path ([icons](#icons)). The package icon when unset. |
+| `token = "aomi/tokens"` | A token Aomi's registry holds. Symbol, name, decimals and icon come from there. |
+| `token = { symbol, name, decimals, icon, underlying }` | A token your protocol issues. `symbol`: 1 to 16 ASCII letters, digits or `. _ + $ -`. `name`: at most 40 characters. `decimals`: 0 to 36, one number or one per chain of `address`. Optional: `icon`, and `underlying`, the label of the token this one is a receipt for. |
+| `tokens = ["dai", "usdc"]` | Labels of token entries on every chain of `address`, in the contract's order, for [amounts](#amounts). |
+| `account = true` | Solana: a plain account the agent reads (a market, a state). An address, a name and an icon; no IDL, title or token. |
+
+Under 1.1, no two labels share an address on a chain.
+
+### Shared tokens and your own
+
+`aomi/tokens` is Aomi's token registry: a data-only package that lists the tokens many packages touch (USDC, USDT, WETH, WSOL, mSOL, JUP, …) on EVM chains and Solana, each with its monochrome logo, plus a default coin. The registry holds mints, so Solana's entry is WSOL; native SOL is no mint, and an amount in SOL binds as `amount = "native"`.
+
+- A token someone else issues: reference it with `token = "aomi/tokens"`. The address must be in the registry on that chain. If a shared token is missing, ask Aomi to add it to `aomi/tokens`. Once an operator verifies that release and it is live, every package and the host show it.
+- A token your protocol issues (an aToken, a vault share, a receipt, your governance token): declare it with its own table. It may not sit at a registry token's address (unless its symbol, name and decimals are the registry's), nor have a symbol or name that reads like a registry token's or the native coin's on that chain (`USDC` vs `USDС`, `0`/`O`, `l`/`1`/`I`, `rn`/`m`). Native coins are reserved on every chain.
+- Neither: an entry with only `name` shows as a named contract, not as a ticker.
+
+When two sources describe one address, Aomi's registry wins. A package's own tokens show as tickers once Aomi has verified its release and that release is live.
+
+The host reads the live verified `aomi/tokens` release, and falls back to a registry snapshot built into it. `aomi build` uses only the live release: with none live, Build answers `no_token_registry` and you pass the registry yourself ([check coverage](#token-entries)).
+
+## A Solana package: Kamino
+
+Solana titles name the IDL's arguments and accounts. A program's account types take read titles. A market the agent reads but that has no IDL of its own is a plain account.
+
+```toml packages/kamino/onchain.toml
+[onchain.lending]
+name = "Kamino lending program"
+address = { solana = "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD" }
+write = ["depositReserveLiquidityAndObligationCollateralV2", "borrowObligationLiquidityV2"]
+
+[onchain.lending.check]
+depositReserveLiquidityAndObligationCollateralV2 = { owner = "$wallet", userSourceLiquidity = { token_owner = "$wallet" } }
+borrowObligationLiquidityV2 = { owner = "$wallet", userDestinationLiquidity = { token_owner = "$wallet" } }
+
+[onchain.lending.title]
+depositReserveLiquidityAndObligationCollateralV2 = "Deposit {reserveLiquidityMint}"
+borrowObligationLiquidityV2 = "Borrow {borrowReserveLiquidityMint}"
+Reserve = "Check lending reserve"             # an IDL account type
+Obligation = "Check loan position"
+
+[onchain.main-market]
+name = "SOL/BTC Market"
+address = { solana = "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF" }
+account = true
+
+[onchain.kmno]
+name = "Kamino"
+address = { solana = "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS" }
+token = "aomi/tokens"
+```
+
+`reserveLiquidityMint` is an account, so the title shows the mint's symbol. Kamino reserves take arbitrary mints, some of which scale, so the deposit title binds no amount. With one known mint, bind it as Marinade does in the [Solana guide](/build/packages/solana#2-writes-checks-and-titles): `lamports = "native"`, `msol_amount = "msol_mint"`.
+
+## Package tools
+
+A tool's title goes in `[tools.<name>]`. Its fields get a display type from `#[aomi(…)]` attributes under `#[aomi_sdk::fields]`, which the SDK writes into the tool's schema as `x-aomi`. Aomi strips them before the model sees the schema.
+
+```toml packages/swap/aomi.toml
+[tools.quote]
+writes = false
+title = "Quote {from_token} for {to_token}"
+icon = "icon.svg"
+group = "to_token"        # three or more finished reads in a row that differ only in to_token fold into one row
+```
+
+`group` folds only reads: at least three successful calls in one burst. Trace rows show the package's icon even when a tool declares its own `icon`.
+
+```rust packages/swap/src/quote.rs
+#[aomi_sdk::fields]
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct QuoteArgs {
+    /// EVM chain id where the input funds are. Null for the connected wallet's network.
+    #[serde(default)]
+    #[aomi(chain)]
+    chain_id: Option<u64>,
+    /// Input token symbol, native alias such as ETH, or 0x address.
+    #[aomi(token)]
+    from_token: String,
+    /// Output token symbol, native alias such as ETH, or 0x address.
+    #[aomi(token)]
+    to_token: String,
+    /// Exact input amount in whole tokens, e.g. "100.5". Unbound: some tokens scale.
+    amount: String,
+    #[serde(default)]
+    #[aomi(wallet)]
+    from_address: Option<String>,
+}
+
+/// What `{result.<field>}` and the result chips read.
+#[aomi_sdk::fields]
+#[derive(JsonSchema)]
+struct QuoteDisplay {
+    #[aomi(chain)]
+    chain_id: u64,
+    #[aomi(token = "result.chain_id")]
+    input_token_address: String,
+    #[aomi(amount = "result.input_token_address")]
+    input_display_amount: Option<String>,
+}
+
+impl Tool for QuoteTool {
+    // …
+    fn result_schema() -> Option<schemars::Schema> {
+        aomi_sdk::result_schema::<QuoteDisplay>()
+    }
+}
+```
+
+| Attribute | Field |
+| --- | --- |
+| `#[aomi(chain)]` | a chain id or word: `{chain}` and the chain of the tool's tokens |
+| `#[aomi(token)]` | a token address or symbol; `#[aomi(token = "<chain field>")]` names its chain field |
+| `#[aomi(amount = "<token field>")]` | an amount in whole tokens (`"0.46"`) |
+| `#[aomi(amount_raw = "<token field>")]` | an amount in base units |
+| `#[aomi(wallet)]` | an address shown as the person's wallet name, else a short address |
+
+- Attributes go on top-level fields only. A tool amount is a string or an integer, never a float: a JSON `number` loses digits.
+- A token symbol Aomi does not vouch for shows quoted and cut to 16 characters.
+- A token's chain is the chain field it names, else the tool's one `#[aomi(chain)]` field, else the call's chain. A named chain field with no value shows nothing, never another chain.
+- A tool with two chain fields (a bridge) names one for each token, and takes no `{chain}`, wallet field or `native` amount.
+- `{result.<field>}` needs `Tool::result_schema` and a data outcome; not with `writes = true`.
+- Tool titles are outside the release Aomi verifies, so the host checks that a token a tool title names is one the call touches before it shows the title.
+
+## Icons
+
+Every icon of a 1.1 release (package, contract, token, tool) is a square, monochrome SVG drawn in `currentColor`, made of static shapes only: `svg g defs symbol use path rect circle ellipse line polyline polygon clipPath mask linearGradient radialGradient stop title desc`. No animation, filter, text, script or foreign element; `mask` and `clip-path` take only `none` or `url(#id)`. A token icon is at most 8 KB, any other 32 KB.
+
+Draw a faithful monochrome version of the real mark, not a new glyph. Leave `icon` out rather than inventing one: a contract then shows the package icon, a token the default coin.
+
+## Verification
+
+When Aomi verifies a release, an operator reviews its contract and token lists, their names, the `tokens` list order, and the bytes of every icon a contract or owned-token entry references. A later release that changes one of those icon files needs approval again; package and tool icons do not. See [Publishing](/build/publishing#who-gets-a-release).
+
+## Check coverage
+
+`aomi build doctor` warns `no title: …` for every `[onchain]` write without a title and every read or Solana account type a skill names without one. It does not build, so it cannot see your Rust tools.
+
+The full check runs on the packed release, compiled tools included. `aomi build pack` builds, packs and checks each package, then prints a `Titles` line:
+
+```sh
+aomi build pack --package aave --out dist
+```
+
+```text
+aave  dist/aave.tar  sha256:…
+Titles  all titled
+```
+
+A package is done when it prints `Titles  all titled`. Otherwise the line reads `Titles  no title: …` and names each write, read, account type or model tool still without one. For the list as JSON, check the bundle: `aomi build check dist/aave.tar --json` and read `untitled`.
+
+`aomi build check` and `aomi build publish` print the same line. Coverage counts every tool the compiled component lists, so `aomi build check` takes a Rust package as its bundle, or as its folder with `--wasm <component>`; a Rust folder without its component is refused (`component_missing`). `aomi build test` prints no `Titles` line.
+
+### Token entries
+
+A package with token entries is checked against Aomi's `aomi/tokens` registry. The first time `check`, `pack`, `test` or `publish` needs it, the CLI fetches the live verified release from Build (`GET /api/build/tokens`), once per run, with your [builder key](/build/keys#builder-keys): set `AOMI_BUILDER_KEY` or pass `--key-file <path>`. Offline, pass the registry yourself, as a bundle or a folder:
+
+```sh
+aomi build pack --package aave --out dist --tokens ./tokens.tar
+```
+
+A package without token entries fetches nothing.
