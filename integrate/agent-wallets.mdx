@@ -1,0 +1,158 @@
+---
+title: "Agent wallets"
+description: "Give each of your agents its own Aomi agent wallet. Create it from the SDK, fund it, start threads on it, and know when the owner has to approve."
+---
+
+An agent wallet is a wallet Aomi holds for a person. It has one key per chain family (EVM and Solana). Aomi signs with it inside the rules the owner sets. Your app never sees a key.
+
+Use agent wallets when your app runs agents for a person and each agent should trade from its own funds. Your app signs in with device OAuth, makes the wallet and starts threads on it. The person stays the owner. They fund it, decide which trades need their approval, and can withdraw or pause at any time.
+
+## What your app can do
+
+| Your app (OAuth, `aomi:act`) | Only the owner (Aomi portal) |
+| --- | --- |
+| Create an agent wallet | Withdraw funds |
+| Rename or archive it | Pause, resume or restore it |
+| Read wallets, balances and rules | Change rules or approve a rule change |
+| Start threads that trade from it | Set your app to **Instant** on a wallet |
+| Propose a rule change for the owner | |
+
+Withdraw skips the wallet's rules and works while the wallet is paused. That is the owner's way out, so no app can call it. Rules limit what an agent may do, so an agent cannot loosen its own rules. It can ask, and the owner decides.
+
+## Before you start
+
+Register a public device client for the Agent resource with `aomi:act`. See [Get an OAuth client ID](/integrate/authentication#get-an-oauth-client-id).
+
+```bash
+curl -sS -X POST https://aomi.chat/api/auth/oauth2/register \
+  -H "content-type: application/json" \
+  -d '{
+    "client_name": "My agents",
+    "token_endpoint_auth_method": "none",
+    "grant_types": ["urn:ietf:params:oauth:grant-type:device_code", "refresh_token"],
+    "resources": ["https://aomi.chat/v1/agent"],
+    "scope": "aomi:read aomi:act aomi:execute offline_access"
+  }'
+```
+
+`aomi:execute` is only needed if your app approves its own trades (see [When a trade waits](#when-a-trade-waits)). Leave it out otherwise.
+
+## Sign in
+
+```ts
+import { Aomi, oauth } from "@aomi-labs/client";
+
+const aomi = new Aomi({
+  baseUrl: "https://aomi.chat",
+  auth: oauth({
+    clientId: process.env.AOMI_OAUTH_CLIENT_ID!,
+    store: grantStore, // see Persist device grants
+    onVerification({ verificationUriComplete, verificationUri, userCode }) {
+      console.log(`Open ${verificationUriComplete ?? verificationUri} and confirm ${userCode}`);
+    },
+  }),
+});
+
+await aomi.auth.login({ for: "agent" });
+```
+
+The person approves your app once on Aomi. The approval page lists their agent wallets and lets them choose how your app trades on each one. See [Persist device grants](/integrate/authentication#persist-device-grants) to keep the sign-in across restarts.
+
+## Create a wallet for each agent
+
+```ts
+const wallet = await aomi.account.wallets.createAgentWallet({ name: "Research bot" });
+
+// Store wallet.id next to your agent. Find it again later by id.
+const { wallets } = await aomi.account.wallets.agentWallets();
+const mine = wallets.find((entry) => entry.id === storedWalletId);
+```
+
+The wallet comes back with its keys. `families` narrows it to one family, for example `{ name, families: ["evm"] }`. Creating twice makes two wallets, so store the id and look it up before you create.
+
+## Fund it
+
+Show the person the deposit addresses. A Solana key with on-chain limits takes deposits at its `operating_address`.
+
+```ts
+for (const key of wallet.addresses) {
+  console.log(key.family, key.operating_address ?? key.address);
+}
+
+const { networks } = await aomi.account.wallets.balance(wallet.addresses[0].wallet_id);
+```
+
+## Trade from it
+
+Start a thread on the wallet. The thread trades from the wallet's EVM and Solana keys.
+
+```ts
+const thread = aomi.agent.thread(undefined, { wallet });
+const turn = await thread.send("Swap 10 USDC to ETH on Base");
+console.log(turn.reply);
+```
+
+To move a thread that already exists, switch every key in one call:
+
+```ts
+await aomi.account.wallets.use(wallet, { thread: existingThreadId });
+```
+
+Start new threads with `thread(id, { wallet })`, not `use()`. The thread's wallet is the agent's default, not a lock. When the account has more than one wallet in a family, the agent names the wallet on each trade.
+
+## When a trade waits
+
+Each app has an **ask mode** on each agent wallet. A wallet your app creates starts in **Ask on Aomi** for every app, yours included.
+
+| Ask mode | What happens to a trade |
+| --- | --- |
+| **Ask on Aomi** | The owner approves it on Aomi. Your app waits. |
+| **Ask in your app** | Your app approves it with `commit.approve()`. Needs `aomi:execute`. |
+| **Instant** | Aomi signs at once, inside the wallet's rules. |
+
+The owner sets your app's ask mode on the approval page when they sign in, or later under **Settings** > **Connections** > your app. A wallet created after sign-in starts in **Ask on Aomi**, so tell the person to set it there.
+
+A turn that staged a trade ends with `state: "awaiting_approval"`. Each commit says whether it waits for approval and until when:
+
+```ts
+for (const commit of turn.commits) {
+  const { state, approval } = commit.view;
+  if (approval?.state === "pending") {
+    console.log(`Waiting for approval until ${new Date(approval.expires_at * 1000).toISOString()}`);
+  }
+  const settled = await commit.settled();
+  console.log(settled.state, settled.transaction_url);
+}
+```
+
+With **Ask in your app**, call `await commit.approve()` instead of waiting for the owner.
+
+The wallet's rules apply in every mode. A trade over a limit is refused, even with **Instant**.
+
+## Archive a wallet
+
+```ts
+await aomi.account.wallets.updateAgentWallet(wallet.id, { archived: true });
+```
+
+An archived wallet is hidden from chats and apps, and its funds stay in it. The owner can restore it or withdraw. Archiving a wallet with a trade in flight returns `409 agent_wallet_busy`.
+
+## Errors
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `insufficient_scope` | 403 | The grant lacks `aomi:act`. Register the client with it and sign in again. |
+| `scope_denied` | 403 | Your app asked to pause, resume or restore. Only the owner can. |
+| `invalid_token` | 401 | Your app called an owner-only route, such as withdraw or a rule change. |
+| `agent_wallet_not_found` | 404 | No usable agent wallet with that id on this account. |
+| `wallet_switch_pending` | 409 | The thread has pending work in that family. Retry after it settles. |
+| `thread_busy` | 409 | A turn is running on the thread. |
+| `agent_wallet_busy` | 409 | Archive refused while a trade is in flight. |
+
+## Runnable example
+
+[`examples/headless/src/oauth/agent-wallet.ts`](https://github.com/aomi-labs/aomi/blob/main/examples/headless/src/oauth/agent-wallet.ts) signs in, finds or creates a wallet, prints its deposit addresses, starts a thread on it and reports what waits for approval.
+
+```bash
+AOMI_OAUTH_CLIENT_ID=<client_id> pnpm example:oauth:agent-wallet
+```
