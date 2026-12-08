@@ -137,7 +137,7 @@ curl -sS -X POST https://aomi.chat/api/auth/oauth2/register \
     "token_endpoint_auth_method": "none",
     "grant_types": ["urn:ietf:params:oauth:grant-type:device_code", "refresh_token"],
     "resources": ["https://aomi.chat/v1/agent"],
-    "scope": "agent:read agent:write agent:actions:resolve offline_access"
+    "scope": "aomi:read aomi:act aomi:execute offline_access"
   }'
 ```
 
@@ -150,8 +150,8 @@ The response contains your `client_id`. Registration enforces these rules:
 
 | Resource | Scopes to request |
 | --- | --- |
-| `https://aomi.chat/v1/agent` | `agent:read agent:write agent:actions:resolve offline_access` |
-| `https://aomi.chat/v1/pipeline` | `pipeline:catalog pipeline:execute offline_access` |
+| `https://aomi.chat/v1/agent` | `aomi:read aomi:act aomi:execute offline_access`. Leave out `aomi:execute` unless your app approves its own trades. |
+| `https://aomi.chat/v1/pipeline` | `aomi:read aomi:act aomi:execute offline_access` |
 | `https://aomi.chat/v1/account` | Only the `account:*` scopes you need, such as `account:packages:read account:credentials:write` |
 
 <Warning>

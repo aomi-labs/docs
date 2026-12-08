@@ -58,6 +58,7 @@
               "integrate/pipeline",
               "integrate/task-api",
               "integrate/authentication",
+              "integrate/agent-wallets",
               "integrate/actions-and-signing",
               "integrate/recipes",
               {
