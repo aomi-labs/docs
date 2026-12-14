@@ -6,6 +6,7 @@ This repository owns the canonical [Aomi documentation](https://aomi.dev/docs), 
 
 | Area | Start here |
 | --- | --- |
+| Public HTTP execution | [Code mode](integrate/code-mode.mdx) |
 | TypeScript client | [Client SDK](integrate/client-sdk.mdx) |
 | Agent turns and events | [Agent](integrate/agent.mdx) |
 | Portable transaction Builds | [Pipeline](integrate/pipeline.mdx) |

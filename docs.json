@@ -52,11 +52,11 @@
             "group": "Integrate Aomi",
             "icon": "code",
             "pages": [
+              "integrate/code-mode",
               "integrate/client-sdk",
               "integrate/choose-surface",
               "integrate/agent",
               "integrate/pipeline",
-              "integrate/task-api",
               "integrate/authentication",
               "integrate/agent-wallets",
               "integrate/actions-and-signing",
@@ -215,6 +215,19 @@
             ]
           },
           {
+            "group": "Code mode",
+            "pages": [
+              "GET /v1/catalog",
+              "GET /v1/catalog/{id}",
+              "GET /v1/catalog/{publisher}/{name}",
+              "GET /v1/catalog/{publisher}/{name}/{tool}",
+              "POST /v1/run",
+              "GET /v1/builds/{id}",
+              "POST /v1/builds/{id}/retrieve",
+              "POST /v1/builds/{id}/commit"
+            ]
+          },
+          {
             "group": "Agent",
             "pages": [
               "api-reference/agent",
@@ -224,8 +237,6 @@
               "POST /v1/agent/chat/{sessionId}/interrupt",
               "POST /v1/agent/chat/{sessionId}/steer",
               "POST /v1/agent/chat/{sessionId}/actions/{actionId}/result",
-              "POST /v1/agent/mcp",
-              "POST /v1/agents/{agent}/mcp",
               "GET /v1/agent/sessions",
               "GET /v1/agent/sessions/{sessionId}",
               "PATCH /v1/agent/sessions/{sessionId}",
@@ -264,7 +275,6 @@
               "GET /v1/pipeline/packages/{package}/operations",
               "GET /v1/pipeline/packages/{package}/operations/{operation}",
               "POST /v1/pipeline/packages/{package}/operations/{operation}",
-              "POST /v1/pipeline/mcp",
               {
                 "group": "EVM",
                 "pages": [
@@ -333,17 +343,6 @@
               "POST /v1/commits/{ref}/renew",
               "POST /v1/commits/{ref}/approve"
             ]
-          },
-          {
-            "group": "Task API",
-            "openapi": "https://api.aomi.dev/v1/task/openapi.json",
-            "pages": [
-              "api-reference/task",
-              "api-reference/task-payment-metadata",
-              "api-reference/task-status",
-              "api-reference/task-result",
-              "api-reference/task-signing-keys"
-            ]
           }
         ]
       },
@@ -380,6 +379,30 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/integrate/task-api",
+      "destination": "/integrate/code-mode"
+    },
+    {
+      "source": "/api-reference/task-payment-metadata",
+      "destination": "/integrate/code-mode"
+    },
+    {
+      "source": "/api-reference/task-result",
+      "destination": "/integrate/code-mode"
+    },
+    {
+      "source": "/api-reference/task-signing-keys",
+      "destination": "/integrate/code-mode"
+    },
+    {
+      "source": "/api-reference/task-status",
+      "destination": "/integrate/code-mode"
+    },
+    {
+      "source": "/api-reference/task",
+      "destination": "/integrate/code-mode"
+    },
     {
       "source": "/integrate/typescript/agent",
       "destination": "/integrate/agent"

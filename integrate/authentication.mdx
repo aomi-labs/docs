@@ -3,6 +3,8 @@ title: "Authentication"
 description: "Choose guest, OAuth, widget, or host-managed access for an Aomi integration."
 ---
 
+For public catalog access, programs and unsigned transactions without an account, start with [code mode](/integrate/code-mode).
+
 Aomi keeps caller identity, Agent sessions, agent access, and wallet authority separate:
 
 ```mermaid
@@ -61,7 +63,7 @@ Choose the caller authentication path that matches where your code runs.
 | Same-origin browser | First-party session | The browser sends the host session cookie |
 | Cross-origin browser | Widget/provider authentication | Origin-bound widget session |
 | Existing token broker | Low-level token provider | Advanced escape hatch |
-| MCP client | OAuth with PKCE | Exact Agent or Pipeline MCP resource |
+| MCP client | OAuth with PKCE | The [unified MCP server](/guides/mcp) at `https://mcp.aomi.dev/` |
 
 The two paths most integrations start with — automatic guest and device OAuth — acquire their credential like this:
 

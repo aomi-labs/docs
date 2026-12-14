@@ -3,6 +3,7 @@
 > Aomi is the execution harness for onchain AI. Plain-language instructions become real transactions — EVM and Solana behind one interface — through one pipeline: build, simulate, sign, broadcast. Non-custodial: the agent proposes, the user's own key signs. Aomi is also a hosted platform ("Vercel for crypto agents"): you compose your APIs, skills, and prompt as a plugin, the runtime loads it dynamically, and your users reach the agent via widget, Telegram, or Discord.
 
 ## Use Aomi
+- [Code mode](https://aomi.dev/docs/integrate/code-mode): run a program, inspect a Build and choose how to sign.
 - [Introduction](https://aomi.dev/docs/index): what Aomi is, demo clips, and the architecture.
 - [Portal](https://aomi.dev/docs/trade/portal): the hosted chat at aomi.chat — connect a wallet and trade by chat.
 - [Agents with MCP](https://aomi.dev/docs/guides/mcp): connect Claude Code, Cursor, or any MCP client to the Aomi server.

@@ -1,0 +1,87 @@
+---
+title: "Run a program"
+sidebarTitle: "Code mode"
+description: "Use HTTP to simulate transactions on EVM or Solana, inspect a Build and choose who signs."
+---
+
+Use your own code or model to choose the steps. Aomi runs the program and returns a value and zero or more Builds. Each Build describes proposed transactions for one sender on one chain. Searching, running and reading are free.
+
+If you want Aomi to choose the steps, [start a conversation](/integrate/agent). If you use an MCP client, [connect the Aomi server](/guides/mcp).
+
+## Find a tool
+
+Use `https://api.aomi.dev` for production or `https://api-staging.aomi.dev` for staging. The public catalog and anonymous runs need no account.
+
+```bash
+curl -sS 'https://api.aomi.dev/v1/catalog?q=swap&limit=5'
+curl -sS https://api.aomi.dev/v1/catalog/evm_stage_tx
+curl -sS https://api.aomi.dev/v1/catalog/dsl
+```
+
+Search returns separate tool and package lists. Read the selected tool's input schema before calling it. The DSL guide describes argument types, references, assertions and loops.
+
+## Simulate a transaction
+
+This example uses Node.js with built-in fetch. Set `SENDER` to an external EVM address you control. The program stages a zero-value Base transaction, then simulates it. It does not sign, broadcast or pay.
+
+```js
+const api = "https://api-staging.aomi.dev";
+const sender = process.env.SENDER;
+if (!sender) throw new Error("Set SENDER to your wallet address");
+
+const program = `
+a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD value="0" data="0x" description="Zero-value transfer")
+evm_simulate steps=$a.steps
+`;
+
+const response = await fetch(api + "/v1/run", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ program, sender }),
+});
+const run = await response.json();
+if (!response.ok || run.error) throw new Error(run.reason ?? run.error);
+if (run.builds.length !== 1) throw new Error("Expected one Build");
+const [build] = run.builds;
+console.log(build.effects, build.fees, build.price, build.policy);
+```
+
+A read-only program can return just `run.value`. For staged work, include all steps in order in the final `evm_simulate` or `svm_simulate` call. Omitting the sender uses a simulation account. Run again with the real sender before requesting unsigned transactions.
+
+Keep `run.cap` private. It grants access to the Builds from this run. A review URL carries a different credential for a single Build. Preserve its fragment and share it only with the intended reviewer.
+
+## Inspect and finish
+
+Read the Build with `GET /v1/builds/{id}` and `Authorization: Bearer <cap>`. Check the sender, network, effects, expiry, policy and price. Follow `policy.fix` if a rule blocks the Build.
+
+- **Human review.** Give the reviewer `build.review_url` when available. They review the effects and approve payment and signing.
+- **Your wallet.** Request the unsigned transactions for an external sender. Your wallet signs and sends them.
+- **Aomi-managed wallet.** The account holding that wallet uses commit within its wallet policy. An anonymous capability cannot commit. See [MCP permissions](/guides/mcp).
+
+To request retrieval, continue the example with the same variables.
+
+```js
+const url = api + "/v1/builds/" + build.id + "/retrieve";
+const responseTx = await fetch(url, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: "Bearer " + run.cap,
+  },
+  body: JSON.stringify({ digest: build.digest }),
+});
+if (responseTx.status === 402) {
+  console.log("Review the x402 offer before paying", build.price);
+} else if (responseTx.ok) {
+  const { txs, receipt } = await responseTx.json();
+  console.log(txs.length, receipt.price);
+} else {
+  throw new Error((await responseTx.json()).reason);
+}
+```
+
+For a priced Build, read the `Payment-Required` header. Verify the network, asset, amount and recipient before approving a proof. Staging can offer mainnet payments. Send the same request with the x402 proof in `Payment-Signature`. See [payment discovery](https://api.aomi.dev/.well-known/x402).
+
+The checkout price uses metered EVM gas or Solana compute units. Read `price.amount_atomic` in USDC base units. A value of `21000` means 0.021 USDC. Network fees and any hosted model costs are separate. Aomi charges once per Build and digest. A later Solana retrieval may refresh the blockhash.
+
+A `409` indicates a conflict. Read the error code and fix before retrying. For `429`, respect `Retry-After`. After a lost checkout response, read the same Build to check purchase status before attempting another payment.

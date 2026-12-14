@@ -102,11 +102,11 @@ The skill never invents or echoes a credential value. `aomi secrets add` sends a
 
 |                    | Skills                                                                       | [Aomi MCP](/guides/mcp)                                               |
 | ------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Control plane      | Instructions drive local CLI or build tools.                                 | A Streamable HTTP client calls the hosted Agent or Pipeline resource. |
-| Installation       | Install the repository or Codex plugin bundle.                               | Add one MCP URL and complete OAuth.                                   |
-| Transaction review | `aomi-transact` reviews and executes a local CLI Action with a local signer. | Agent MCP hands a pending Action to a human wallet surface.           |
-| State              | Local CLI records plus backend Agent sessions.                               | Account-owned Agent sessions or stateless Pipeline calls.             |
-| Best fit           | Guided transaction procedures and package authoring.                         | Hosted Agent turns or direct Pipeline discovery from any MCP client.  |
+| Control plane      | Instructions drive local CLI or build tools.                                 | A Streamable HTTP client connects to one Aomi server. |
+| Installation       | Install the repository or Codex plugin bundle.                               | Add one URL. Use OAuth for account tools.                                   |
+| Transaction review | `aomi-transact` reviews and executes a local CLI Action with a local signer. | Review a Build, retrieve transactions or commit with Aomi.           |
+| State              | Local CLI records plus backend Agent sessions.                               | Hosted sessions or direct programs.             |
+| Best fit           | Guided transaction procedures and package authoring.                         | Hosted turns or custom programs from any MCP client.  |
 
 You can install both. Their credentials and execution boundaries remain separate.
 

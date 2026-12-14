@@ -10,13 +10,15 @@ Aomi reaches people through several surfaces. They differ in what you build, whe
 
 | Surface | Best for | Your own agent? | Agent id | End-user auth | Effort |
 | --- | --- | --- | --- | --- | --- |
+| [HTTP code mode](/integrate/code-mode) | Run your program and retrieve unsigned transactions | Optional | Optional | Anonymous with a capability | Low |
+| [MCP](/guides/mcp) | Give an AI client access to the same tools | Optional | Optional | Public tools or OAuth | Low |
 | [Web app](/trade/portal) at aomi.chat | Trying Aomi, demos, people who just want to transact | No. `aomi/main` and the Library are ready | No | Wallet sign-in on aomi.chat | None |
 | [Widget](/guides/widget/quickstart) on your site | Chat, threads and wallet approval in a React app | Optional | `agent="publisher/name"`, default `aomi/main` | Browser wallet, Para or Privy; origin-bound session | Low |
 | [Custom UI](/integrate/ui/headless-library) with the client SDK | Your own design on Aomi threads and actions | Optional | `agent` on the provider | Guest, host account session, or OAuth | Medium |
 | [SDK only](/integrate/client-sdk): server, CLI, bot | Scripts, backends, bots and automation | Optional | `target: { agent }` | Guest by default; [OAuth](/integrate/authentication#get-an-oauth-client-id) for an account | Low |
 | [Build a package or agent](/build) | Your own APIs, tools, protocol knowledge or persona | Yes | Yours, `publisher/name` | Whatever surface you ship it through | Medium to high |
 
-Every surface keeps the same execution model: Aomi builds and simulates, the person reviews, and their wallet signs. See [Wallet and signing](/integrate/actions-and-signing).
+For onchain work, inspect the simulation and choose who signs. You can hand off a review link, retrieve transactions for an external wallet or authorize an Aomi-managed wallet to commit.
 
 ## Decide in four questions
 
