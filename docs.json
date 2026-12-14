@@ -53,6 +53,7 @@
             "icon": "code",
             "pages": [
               "integrate/code-mode",
+              "integrate/build-sdk",
               "integrate/client-sdk",
               "integrate/choose-surface",
               "integrate/agent",

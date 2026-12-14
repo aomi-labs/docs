@@ -1,8 +1,9 @@
 # Aomi
 
-> Aomi is the execution harness for onchain AI. Plain-language instructions become real transactions — EVM and Solana behind one interface — through one pipeline: build, simulate, sign, broadcast. Non-custodial: the agent proposes, the user's own key signs. Aomi is also a hosted platform ("Vercel for crypto agents"): you compose your APIs, skills, and prompt as a plugin, the runtime loads it dynamically, and your users reach the agent via widget, Telegram, or Discord.
+> Use Aomi to discover tools, run a program and simulate transactions on EVM or Solana. A program returns a value and zero or more Builds. Inspect each Build before paying for unsigned transactions or authorizing a managed wallet. Connect an MCP client, call HTTP from your own code, or publish a package for an agent.
 
 ## Use Aomi
+- [Build SDK](https://aomi.dev/docs/integrate/build-sdk): use TypeScript to simulate, choose a payer and retrieve unsigned transactions.
 - [Code mode](https://aomi.dev/docs/integrate/code-mode): run a program, inspect a Build and choose how to sign.
 - [Introduction](https://aomi.dev/docs/index): what Aomi is, demo clips, and the architecture.
 - [Portal](https://aomi.dev/docs/trade/portal): the hosted chat at aomi.chat — connect a wallet and trade by chat.
@@ -33,7 +34,6 @@
 - [Common errors](https://aomi.dev/docs/build/common-errors): the errors a builder hits and the fixes.
 
 ## Widget library
-- [Widget or headless](https://aomi.dev/docs/guides/widget/widget-library): decide between the bundled widget and the headless React library.
 - [Widget installation](https://aomi.dev/docs/guides/widget/installation): props, the agent prop, compound API, and theming.
 - [Headless library](https://aomi.dev/docs/guides/widget/customization#build-a-headless-ui): the @aomi-labs/react library and the AomiClient.
 - [Hooks](https://aomi.dev/docs/guides/widget/customization#hooks): the headless hooks.
@@ -46,7 +46,6 @@
 ## Concepts
 - [How it works](https://aomi.dev/docs/concepts/transaction-pipeline): the request flow.
 - [Architecture](https://aomi.dev/docs/concepts/architecture): the public App and runtime model.
-- [Permission model](https://aomi.dev/docs/concepts/permission-model): signing modes, the permit ceremony, guards — fail-closed everywhere.
 - [Accounts and wallets](https://aomi.dev/docs/concepts/accounts-and-wallets): one user, many wallets; delegation as data.
 - [Multi-threading](https://aomi.dev/docs/concepts/multi-threading): durable parent and child threads with controlled authority.
 - [Asynchronous tasks](https://aomi.dev/docs/concepts/asynchronous-tasks): detached, scheduled, recurring, and condition-triggered runs.

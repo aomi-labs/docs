@@ -753,12 +753,12 @@
           {
             "name": "wait",
             "in": "query",
+            "description": "Milliseconds to hold the poll open until something new arrives (capped at 25000).",
             "schema": {
               "type": "integer",
               "minimum": 0,
               "maximum": 25000
-            },
-            "description": "Milliseconds to hold the poll open until something new arrives (capped at 25000)."
+            }
           },
           {
             "name": "wait_ms",
@@ -3167,7 +3167,7 @@
       "post": {
         "operationId": "run",
         "summary": "Run a program in simulation",
-        "description": "Public. A signed-in run needs Idempotency-Key and its Builds belong to the account; an anonymous run is rate-limited per caller and its Builds open only with the returned cap. An anonymous retry with the same Idempotency-Key replays the run only with its cap (Authorization: Bearer cap_…, or `cap` in the body); a key reused for a different request is 409 idempotency_conflict.",
+        "description": "Public. A server-side project bearer needs a sender and Idempotency-Key. It can only read and retrieve its own Builds. A signed-in run needs Idempotency-Key and its Builds belong to the account; an anonymous run is rate-limited per caller and its Builds open only with the returned cap. An anonymous retry with the same Idempotency-Key replays the run only with its cap (Authorization: Bearer cap_…, or `cap` in the body); a key reused for a different request is 409 idempotency_conflict.",
         "parameters": [
           {
             "in": "header",
@@ -3209,7 +3209,17 @@
                   },
                   "sender": {
                     "type": "string",
-                    "description": "Anonymous runs only: the EVM address or Solana public key to simulate as. Without it the run simulates as Aomi's simulation account and its Builds are previews that retrieve refuses."
+                    "description": "An EVM address or Solana public key for simulation only. Omit for the account wallet or an anonymous simulation account."
+                  },
+                  "intent": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Optional one-line summary of what the caller asked for; attested with the Build and shown as the opening user turn and title if committed."
+                  },
+                  "session": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "description": "Signed-in runs only: optional session id (ses_… or thread id) to group this run's commit with an existing session's runs and chats."
                   }
                 }
               }
@@ -3273,7 +3283,7 @@
       "get": {
         "operationId": "readBuild",
         "summary": "Read a Build or a session",
-        "description": "Authorization: an account token, Bearer cap_… from the run, or Bearer rcap_… from the Build's review link. A cap may instead go in its own Aomi-Cap header.",
+        "description": "Authorization: a project key, an account token, Bearer cap_… from the run, or Bearer rcap_… from the Build's review link. A cap may instead go in its own Aomi-Cap header.",
         "parameters": [
           {
             "in": "path",
@@ -3344,7 +3354,7 @@
     "/v1/builds/{id}/retrieve": {
       "post": {
         "operationId": "retrieveBuild",
-        "description": "An x402 proof in Payment-Signature wins; a signed-in account otherwise pays from credits; else 402 with Payment-Required and next. Retrieving a paid Build again is free.",
+        "description": "A project bearer requires max_price_atomic and spends project credits only. Otherwise an x402 proof in Payment-Signature wins; a signed-in account otherwise pays from credits; else 402 with Payment-Required and next. Retrieving a paid Build again is free.",
         "parameters": [
           {
             "in": "path",
@@ -3358,10 +3368,10 @@
           {
             "in": "header",
             "name": "Aomi-Cap",
+            "description": "The Build cap from the run (cap_…); Authorization: Bearer cap_… also works.",
             "schema": {
               "type": "string"
-            },
-            "description": "The Build cap from the run (cap_…); Authorization: Bearer cap_… also works."
+            }
           },
           {
             "in": "header",
@@ -3399,8 +3409,10 @@
                     "type": "string",
                     "pattern": "^[0-9a-f]{64}$"
                   },
-                  "wallet": {
-                    "type": "string"
+                  "max_price_atomic": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$",
+                    "description": "Maximum new charge in USDC base units."
                   }
                 }
               }
@@ -3493,8 +3505,10 @@
                     "type": "string",
                     "pattern": "^[0-9a-f]{64}$"
                   },
-                  "wallet": {
-                    "type": "string"
+                  "max_price_atomic": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$",
+                    "description": "Maximum new charge in USDC base units."
                   }
                 }
               }
@@ -3503,7 +3517,7 @@
         },
         "responses": {
           "200": {
-            "description": "The source transaction; follow delivery with GET /v1/builds/{id}"
+            "description": "Original submission. Follow each commit through GET /v1/pipeline/{family}/commits/{commitId} with X-Thread-Id."
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -3641,48 +3655,6 @@
         ]
       }
     },
-    "/v1/catalog/{publisher}/{name}": {
-      "get": {
-        "operationId": "describePackage",
-        "summary": "Describe a package: its skills and tools",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "publisher",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The package"
-          },
-          "default": {
-            "$ref": "#/components/responses/ToolError"
-          }
-        },
-        "servers": [
-          {
-            "url": "https://api.aomi.dev",
-            "description": "Production"
-          },
-          {
-            "url": "https://api-staging.aomi.dev",
-            "description": "Staging"
-          }
-        ]
-      }
-    },
     "/v1/catalog/{publisher}/{name}/{tool}": {
       "get": {
         "operationId": "describeQualifiedTool",
@@ -3716,6 +3688,48 @@
         "responses": {
           "200": {
             "description": "The tool"
+          },
+          "default": {
+            "$ref": "#/components/responses/ToolError"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.aomi.dev",
+            "description": "Production"
+          },
+          {
+            "url": "https://api-staging.aomi.dev",
+            "description": "Staging"
+          }
+        ]
+      }
+    },
+    "/v1/catalog/{publisher}/{name}": {
+      "get": {
+        "operationId": "describePackage",
+        "summary": "Describe a package: its skills and tools",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publisher",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The package"
           },
           "default": {
             "$ref": "#/components/responses/ToolError"
@@ -6171,6 +6185,13 @@
               "null"
             ]
           },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Alias of sessionId, the name the chat reply uses. Send one of them."
+          },
           "message": {
             "type": "string",
             "minLength": 1,
@@ -6239,6 +6260,13 @@
             },
             "description": "Packages (publisher/name) active from this turn's first pass. Each must be on for the caller in the session's agent, else 422 package_not_on."
           },
+          "sender": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The wallet a headless caller acts as: an EVM address or a Solana public key. Fills userState's address for that family when userState names none, so the agent can stage for it."
+          },
           "wallet": {
             "type": [
               "string",
@@ -6246,20 +6274,6 @@
             ],
             "pattern": "^w_[1-9][0-9]*$",
             "description": "Switch the session's active wallet for that wallet's chain family to this account wallet before the turn runs, with the same checks as PUT /api/thread/wallet: 404 wallet_not_found for an id that is not the caller's, 409 wallet_switch_pending while the family has pending work, 422 wallet_switch_unavailable where the signer is fixed."
-          },
-          "session_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Alias of sessionId, the name the chat reply uses. Send one of them."
-          },
-          "sender": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "The wallet a headless caller acts as: an EVM address or a Solana public key. Fills userState's address for that family when userState names none, so the agent can stage for it."
           }
         }
       },
@@ -7436,7 +7450,7 @@
           "builds": {
             "type": "array",
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/BuildPreview"
             },
             "description": "On the poll page that reports a turn complete: the Builds of what that turn staged and did not commit, as POST /v1/run previews them. Pay and take each with POST /v1/builds/{id}/retrieve."
           },
@@ -10145,6 +10159,13 @@
           "attestation"
         ],
         "properties": {
+          "family": {
+            "enum": [
+              "evm",
+              "svm"
+            ],
+            "description": "The chain family of every action. A family route refuses another family's Build."
+          },
           "version": {
             "const": 4
           },
@@ -10155,11 +10176,22 @@
             ]
           },
           "actions": {
-            "type": "array"
+            "type": "array",
+            "description": "The staged actions. Each may carry `guard_evidence`: server-authored evidence for that action, sealed with it. Preserve it unchanged.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "guard_evidence": {
+                  "type": "object",
+                  "readOnly": true,
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "origin": {
             "type": "object",
-            "description": "Where the actions were staged: the agent, the thread (a chat thread, or run:<id> for a stateless run) and the packages active there. Commit runs on that thread.",
+            "description": "Where the actions were staged: the agent, the thread (a chat thread, or run:<id> for a stateless run), the packages active there and the agent's guard scope. Commit runs on that thread. `releases` is every package release whose guards judged the actions when they were staged. Simulate and commit judge under the same scope. When the agent's releases change, the Build is refused with 409 stale_pipeline_build. Verification is read fresh at each step and is not sealed.",
             "required": [
               "agent",
               "thread"
@@ -10168,14 +10200,35 @@
               "agent": {
                 "type": "string"
               },
+              "thread": {
+                "type": "string"
+              },
               "packages": {
                 "type": "array",
                 "items": {
                   "type": "string"
                 }
               },
-              "thread": {
-                "type": "string"
+              "releases": {
+                "description": "The agent's guard scope at stage time.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "package",
+                    "digest"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "package": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  }
+                }
               }
             }
           },
@@ -10198,19 +10251,6 @@
           "transactionSafetyMode": {
             "$ref": "#/components/schemas/TransactionSafetyMode",
             "description": "Transaction safety selection sealed into this Build digest and attestation."
-          },
-          "guardEvidence": {
-            "type": "object",
-            "readOnly": true,
-            "additionalProperties": true,
-            "description": "Server-authored exact operation evidence carried unchanged with the sealed EVM Build."
-          },
-          "family": {
-            "enum": [
-              "evm",
-              "svm"
-            ],
-            "description": "The chain family of every action. A family route refuses another family's Build."
           }
         }
       },
@@ -10327,6 +10367,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "guardDecision": {
+            "$ref": "#/components/schemas/TransactionSafetyDecision"
           },
           "guards": {
             "type": "array",
@@ -10738,9 +10781,50 @@
             "type": "string",
             "pattern": "^bld_[0-9a-f]{32}$"
           },
+          "sender": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signer": {
+            "type": "object",
+            "required": [
+              "address",
+              "custody"
+            ],
+            "properties": {
+              "address": {
+                "type": "string"
+              },
+              "custody": {
+                "enum": [
+                  "external",
+                  "aomi"
+                ]
+              },
+              "yours": {
+                "type": "boolean"
+              },
+              "label": {
+                "type": "string"
+              },
+              "approve_url": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
           "chain": {
             "type": "string",
             "description": "evm:<chain id> or solana"
+          },
+          "network": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The exact CAIP-2 network: eip155:<chain id>, or solana:<genesis> per cluster (devnet is never mainnet); null for an unknown cluster."
           },
           "digest": {
             "type": "string",
@@ -10814,6 +10898,31 @@
               "passes"
             ],
             "properties": {
+              "guard": {
+                "type": "object",
+                "description": "Simulation-time signing decision. Commit rechecks the transaction.",
+                "required": [
+                  "mode",
+                  "eligibility",
+                  "reason_code"
+                ],
+                "properties": {
+                  "mode": {
+                    "$ref": "#/components/schemas/TransactionSafetyMode"
+                  },
+                  "eligibility": {
+                    "enum": [
+                      "eligible",
+                      "blocked",
+                      "waiting",
+                      "unavailable"
+                    ]
+                  },
+                  "reason_code": {
+                    "type": "string"
+                  }
+                }
+              },
               "passes": {
                 "type": "boolean"
               },
@@ -10925,10 +11034,8 @@
           "state": {
             "type": "string",
             "enum": [
-              "checking",
               "complete",
-              "unavailable",
-              "stale"
+              "unavailable"
             ]
           },
           "evidenceIds": {
@@ -11048,10 +11155,8 @@
           "state": {
             "type": "string",
             "enum": [
-              "checking",
               "complete",
-              "unavailable",
-              "stale"
+              "unavailable"
             ]
           },
           "supportedOperationCount": {

@@ -3,7 +3,7 @@ title: "Client SDK"
 description: "Install @aomi-labs/client, run your first Agent turns, choose a client layer, and handle errors — the TypeScript entry point for integrating Aomi."
 ---
 
-For public catalog access, programs and unsigned transactions without an account, start with [code mode](/integrate/code-mode).
+For the TypeScript equivalent of `aomi_run`, see [Build SDK](/integrate/build-sdk). For public catalog access, programs and unsigned transactions without an account, start with [code mode](/integrate/code-mode).
 
 Use **Integrate Aomi** when you want to call Aomi from an existing product or service with TypeScript or raw HTTP. Use [Try Aomi](/trade/portal) for the no-code surfaces (Portal, skills, MCP, CLI), and [Build](/build) when you want to publish your own package or agent. Not sure which fits? Compare the options in [Choose a surface](/integrate/choose-surface).
 
@@ -25,10 +25,8 @@ aomi.raw;      // wire-close client for advanced control
 
 <Note>
   `@aomi-labs/client` is the TypeScript SDK. The `aomi` terminal command ships
-  separately in `@aomi-labs/cli`. On October 30, 2026, npm `latest` was SDK
-  `0.11.2` and CLI `0.2.0`. Package versions have separate release histories.
-  A package's availability does not establish support for every API in a
-  deployment; verify the environment's contract before using a newer feature.
+  separately in `@aomi-labs/cli`. Check the package version and the API
+  environment independently before using a new feature.
 </Note>
 
 ## Check compatibility
