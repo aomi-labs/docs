@@ -61,14 +61,18 @@ The person approves your app once on Aomi. The approval page lists their agent w
 ## Create a wallet for each agent
 
 ```ts
-const wallet = await aomi.account.wallets.createAgentWallet({ name: "Research bot" });
+// Choose a UUID once and persist it before making the request.
+const wallet = await aomi.account.wallets.createAgentWallet({
+  id: storedWalletId,
+  name: "Research bot",
+});
 
 // Store wallet.id next to your agent. Find it again later by id.
 const { wallets } = await aomi.account.wallets.agentWallets();
 const mine = wallets.find((entry) => entry.id === storedWalletId);
 ```
 
-The wallet comes back with its keys. `families` narrows it to one family, for example `{ name, families: ["evm"] }`. Creating twice makes two wallets, so store the id and look it up before you create.
+The wallet comes back with its keys. `families` narrows it to one family, for example `{ name, families: ["evm"] }`. Retry with the same UUID to recover the wallet after a lost response.
 
 ## Fund it
 
@@ -87,7 +91,7 @@ const { networks } = await aomi.account.wallets.balance(wallet.addresses[0].wall
 Start a thread on the wallet. The thread trades from the wallet's EVM and Solana keys.
 
 ```ts
-const thread = aomi.agent.thread(undefined, { wallet });
+const thread = aomi.withWallet(wallet).thread();
 const turn = await thread.send("Swap 10 USDC to ETH on Base");
 console.log(turn.reply);
 ```
@@ -98,7 +102,7 @@ To move a thread that already exists, switch every key in one call:
 await aomi.account.wallets.use(wallet, { thread: existingThreadId });
 ```
 
-Start new threads with `thread(id, { wallet })`, not `use()`. The thread's wallet is the agent's default, not a lock. When the account has more than one wallet in a family, the agent names the wallet on each trade.
+Changing the thread default lets the agent choose among the account's wallets. To require this particular wallet, reopen the thread with `aomi.withWallet(wallet).thread(existingThreadId)`. Conflicting wallet selections fail. You can also use `thread.run({ program })` for deterministic steps under the same wallet selection.
 
 ## When a trade waits
 

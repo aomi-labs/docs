@@ -3,7 +3,7 @@ title: "Authentication"
 description: "Choose guest, OAuth, widget, or host-managed access for an Aomi integration."
 ---
 
-Use a [project key](/integrate/build-sdk) when your backend pays for customers to sign with their own wallets. Keep it on your server. For public catalog access, programs and unsigned transactions without an account, start with [code mode](/integrate/code-mode).
+Use a [project key](/integrate/client-sdk) when your backend pays for customers to sign with their own wallets. Keep it on your server. For public catalog access, programs and unsigned transactions without an account, start with [code mode](/integrate/code-mode).
 
 Aomi keeps caller identity, Agent sessions, agent access, and wallet authority separate:
 
@@ -14,7 +14,7 @@ flowchart LR
         WAL["<b>Wallet authority</b><br/>adapter + user approval<br/><i>keys never leave here</i>"]
     end
     subgraph aomi["Aomi"]
-        GATE["<b>Resource gate</b><br/>exact audience + scopes<br/><code>/v1/agent</code> · <code>/v1/pipeline</code>"]
+        GATE["<b>Resource gate</b><br/>exact audience + scopes<br/><code>/v1</code> REST grant"]
         APPACC["<b>Agent access</b><br/>which agent, its audience"]
         WORK["<b>Sessions and Builds</b><br/>owned by the caller"]
     end
@@ -40,6 +40,7 @@ Most integrations need no key at all. Start from the top row and move down only 
 | **Guest session** (default) | You evaluate Aomi, run scripts, or call `aomi/main` and other public agents | Nothing to obtain. `new Aomi({ baseUrl })` creates an anonymous session on the first protected call | `Authorization: Bearer`, managed by the SDK |
 | **OAuth client ID** | A CLI, bot, or service needs a signed-in account: Pipeline execution, account credits, or package secrets | Self-register a public client with one request ([below](#get-an-oauth-client-id)), or let `aomi account login` register one for you | Not a secret. The SDK exchanges it for resource-bound tokens |
 | **Partner user token or agent key** | You call a `partner` agent. Public agents never need one | Your backend signs a user token with the agent's `user_token_key`, or the agent's builder issues an access key ([below](#partner-agents)) | User token as described below; an agent key in the `Aomi-Agent-Key` header (the `apiKey` client option, CLI `--api-key`, or `AOMI_API_KEY`) |
+| **Project key** | Your backend pays for a customer to sign | [Create a server key](/integrate/client-sdk#pay-for-customer-builds-from-your-backend) | `auth: projectKey(key)`, server only |
 | **Account bearer** | Your host already holds a signed-in Aomi account session, such as the widget or a same-origin app | Minted by the host session. The widget does this for you | `Authorization: Bearer`, supplied through `getAccountBearer` |
 
 <Tip>
@@ -129,7 +130,7 @@ aomi account login
 aomi account whoami
 ```
 
-For your own service or bot, register a public device client with one request. Registration is self-serve and needs no account:
+Omit `clientId` in `oauth({ onCode })` to let the SDK register a device client on first use. To reuse a public client ID across installations, register it once for the Portal origin in your environment.
 
 ```bash
 curl -sS -X POST https://aomi.chat/api/auth/oauth2/register \
@@ -138,7 +139,7 @@ curl -sS -X POST https://aomi.chat/api/auth/oauth2/register \
     "client_name": "my-aomi-service",
     "token_endpoint_auth_method": "none",
     "grant_types": ["urn:ietf:params:oauth:grant-type:device_code", "refresh_token"],
-    "resources": ["https://aomi.chat/v1/agent"],
+    "resources": ["https://aomi.chat/v1"],
     "scope": "aomi:read aomi:act aomi:execute offline_access"
   }'
 ```
@@ -147,18 +148,9 @@ The response contains your `client_id`. Registration enforces these rules:
 
 - `token_endpoint_auth_method` must be `none`. Only public clients can self-register.
 - `grant_types` must be exactly the device-code grant plus `refresh_token`.
-- `resources` must contain exactly one REST resource: `/v1/agent`, `/v1/pipeline`, or `/v1/account` on the environment's origin.
-- Every scope must belong to that resource. `openid`, `profile`, and `email` are rejected.
-
-| Resource | Scopes to request |
-| --- | --- |
-| `https://aomi.chat/v1/agent` | `aomi:read aomi:act aomi:execute offline_access`. Leave out `aomi:execute` unless your app approves its own trades. |
-| `https://aomi.chat/v1/pipeline` | `aomi:read aomi:act aomi:execute offline_access` |
-| `https://aomi.chat/v1/account` | Only the `account:*` scopes you need, such as `account:packages:read account:credentials:write` |
-
-<Warning>
-  A self-registered client is bound to the one resource it was registered for. Using it for another resource fails with `invalid_target` ("OAuth client is bound to another Aomi resource"). Register one client per resource, and request only that resource from the SDK, for example `aomi.auth.login({ for: "agent" })`. For one SDK client that covers both Agent and Pipeline, ask the Aomi team for a provisioned client ID.
-</Warning>
+- Use one REST resource, such as `https://aomi.chat/v1` or `https://staging.aomi.chat/v1`. The SDK uses this grant across chat, code mode and account operations.
+- The SDK requests `aomi:read`, `aomi:act`, `aomi:execute` and `offline_access` at device sign-in. Each route still enforces its required scopes. Add any needed `account:*` permissions to the registration and the SDK's `scopes` option.
+- If an existing registration is bound to an individual resource such as `/v1/agent`, register a new client for `/v1` before using the combined flow. A narrower token can only authorize its own routes.
 
 MCP clients such as Claude Code and Cursor register their own authorization-code clients. See [MCP setup](/guides/mcp).
 
@@ -180,18 +172,16 @@ const aomi = new Aomi({
   }),
 });
 
-// A self-registered client covers one resource. Request "pipeline" as well
-// only with a client authorized for both.
+// One sign-in covers chat and code mode.
 await aomi.auth.login({ for: "agent" });
 console.log(await aomi.auth.status());
 ```
 
-Calling `login()` is optional. Agent and Pipeline calls can acquire or refresh their exact grants lazily.
+Calling `login()` is optional. The first signed-in call can acquire the grant lazily.
 
 The SDK manages:
 
-- Separate Agent and Pipeline resource audiences.
-- Least-privilege scopes for the requested operation.
+- One REST grant with route-specific authorization checks.
 - `offline_access` for refreshable device grants.
 - Refresh rotation and one retry after an expired credential.
 - Revocation and local clearing during `logout()`.
@@ -277,7 +267,7 @@ await aomi.account.packages.setSecret(packageId, "EXCHANGE_API_KEY", value);
 await aomi.account.packages.clearSecret(packageId, "EXCHANGE_API_KEY");
 ```
 
-`packageId` is the numeric id from `list`. Signed in with a session, the SDK calls `/api/account/packages` on its `baseUrl`; with an OAuth grant (as the CLI after `aomi login`) it calls the public API's `/v1/account/packages`. An OAuth client calls the public API's `/v1/account/packages` (`/activate`, `/{packageId}`, `/{packageId}/choice`, `/{packageId}/secrets/{slot}`) with an exact Account resource grant (`account:packages:read`, `account:packages:write`, `account:credentials:write`). Agent and Pipeline grants do not authorize them, and guests cannot keep package secrets.
+`packageId` is the numeric id from `list`. Signed in with a session, the SDK calls `/api/account/packages` on its `baseUrl`; with an OAuth grant (as the CLI after `aomi login`) it calls the public API's `/v1/account/packages`. An OAuth client calls the public API's `/v1/account/packages` (`/activate`, `/{packageId}`, `/{packageId}/choice`, `/{packageId}/secrets/{slot}`) with a unified REST or Account grant carrying the required permissions (`account:packages:read`, `account:packages:write`, `account:credentials:write`). Agent and Pipeline grants do not authorize them, and guests cannot keep package secrets.
 
 From the CLI:
 

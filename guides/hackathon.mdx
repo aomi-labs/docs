@@ -52,7 +52,7 @@ Aomi is the execution layer: it builds transactions, simulates them on a fork of
 
 | Track | Idea | Where Aomi plugs in |
 | --- | --- | --- |
-| Static analysis and auditing | Turn an analyzer finding into evidence: does this path actually move funds? | Build the candidate calls and [simulate](/integrate/pipeline) them on a fork. Report balance changes, reverts, and logs |
+| Static analysis and auditing | Turn an analyzer finding into evidence: does this path actually move funds? | Build the candidate calls and [simulate](/integrate/client-sdk) them on a fork. Report balance changes, reverts, and logs |
 | Exploit proving | Reproduce a reported bug against real state without touching mainnet | Iterate on calls and simulate until the repro holds. Nothing is signed. See the [exploit harness pattern](/concepts/patterns#exploit-and-repro-harness-on-a-fork) |
 | Off-chain provenance | Anchor logs, model outputs, or documents on chain so anyone can verify them later | Hash into a Merkle root, encode `registerRoot(bytes32)`, simulate, [verify before signing](/integrate/actions-and-signing#verify-before-you-sign). See [Provenance anchoring](/examples/guardrail) |
 | Payments and trading | Natural-language swaps, transfers, bridges, or a trading bot | Use the [Agent](/integrate/agent) with a [wallet adapter](/integrate/actions-and-signing), or the hosted portal for a demo |

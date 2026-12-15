@@ -3,7 +3,7 @@
 > Use Aomi to discover tools, run a program and simulate transactions on EVM or Solana. A program returns a value and zero or more Builds. Inspect each Build before paying for unsigned transactions or authorizing a managed wallet. Connect an MCP client, call HTTP from your own code, or publish a package for an agent.
 
 ## Use Aomi
-- [Build SDK](https://aomi.dev/docs/integrate/build-sdk): use TypeScript to simulate, choose a payer and retrieve unsigned transactions.
+- [TypeScript client](https://aomi.dev/docs/integrate/client-sdk): use TypeScript to simulate, choose a payer and retrieve unsigned transactions.
 - [Code mode](https://aomi.dev/docs/integrate/code-mode): run a program, inspect a Build and choose how to sign.
 - [Introduction](https://aomi.dev/docs/index): what Aomi is, demo clips, and the architecture.
 - [Portal](https://aomi.dev/docs/trade/portal): the hosted chat at aomi.chat — connect a wallet and trade by chat.

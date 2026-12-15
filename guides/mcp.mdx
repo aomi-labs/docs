@@ -45,12 +45,12 @@ The account scopes are cumulative. Sign in through your MCP client and request t
 | `aomi_retrieve` | Obtain unsigned transactions for an external wallet | `aomi:act` or a Build capability |
 | `aomi_commit` | Have Aomi sign and broadcast within wallet policy | `aomi:execute` |
 
-For an anonymous run, provide the external wallet's address as `sender`. Keep the returned `cap` private. Pass it to read or retrieve. A signed-in run uses the account wallet. For a hosted turn, follow the returned session with `aomi_read` and use `aomi_chat` with `stop` and the turn identifier to interrupt it.
+For an anonymous run, provide the external wallet's address as `sender`. Keep the returned `cap` private. Pass it to read or retrieve. A signed-in run defaults to the account wallet. An explicit external sender is for unsigned retrieval. For a hosted turn, follow the returned session with `aomi_read` and use `aomi_chat` with `stop` and the turn identifier to interrupt it.
 
 ## Approve checkout
 
 Inspect the Build's effects, policy, price and expiry. To let a human finish, share the review URL privately with its fragment intact. To retrieve or commit, pass the Build ID and digest. Aomi-managed senders require the holding account to commit.
 
-An explicit x402 proof in `_meta["x402/payment"]` pays first. Otherwise a signed-in account can pay from available credits within its grant budget. Signing in does not waive the price. If you receive `payment_required`, inspect the available options before authorizing payment. Retrieving the same purchased Build again incurs no second checkout charge.
+An explicit x402 proof in `_meta["x402/payment"]` pays first. Otherwise a signed-in account can pay from available credits within its grant budget. Without a grant budget, you can still inspect an offer, pay with x402 or recover a paid Build. Signing in does not waive the price. If you receive `payment_required`, inspect the available options before authorizing payment. Retrieving the same purchased Build again incurs no second checkout charge.
 
 Track confirmation and any bridge delivery with `aomi_read`. Hosted chat can incur model usage separately.

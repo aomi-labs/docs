@@ -4,7 +4,7 @@ sidebarTitle: "Code mode"
 description: "Use HTTP to simulate transactions on EVM or Solana, inspect a Build and choose who signs."
 ---
 
-Prefer TypeScript? Start with the [Build SDK](/integrate/build-sdk).
+Prefer TypeScript? Start with the [TypeScript client](/integrate/client-sdk).
 
 Use your own code or model to choose the steps. Aomi runs the program and returns a value and zero or more Builds. Each Build describes proposed transactions for one sender on one chain. Searching, running and reading are free. Signing in identifies the caller. A priced Build still requires payment or an authorized credit balance. An MCP access token belongs to the MCP connection. Use the capability from your HTTP run for the anonymous flow below.
 
@@ -21,6 +21,20 @@ curl -sS https://api.aomi.dev/v1/catalog/dsl
 ```
 
 Search returns separate tool and package lists. Read the selected tool's input schema before calling it. The DSL guide describes argument types, references, assertions and loops.
+
+## Choose a caller
+
+The same `POST /v1/run` accepts a program or a JSON plan. Keep the same identity when reading or finishing the resulting Builds.
+
+| Caller | Authorization for the run | How to finish |
+| --- | --- | --- |
+| Anonymous application | Omit authorization and supply an external `sender` for transactions | Use the returned capability as a bearer and pay with x402 for priced retrieval |
+| Signed-in application | Use a [REST OAuth grant](/integrate/authentication) for the environment's `/v1` or `/v1/pipeline` resource | Use a grant for the same account. Retrieve for an external sender or commit for an eligible managed wallet |
+| Customer-facing backend | Send a [project key](/integrate/client-sdk#pay-for-customer-builds-from-your-backend) as a bearer from your server with an external `sender` | Retrieve with the project key. The customer signs |
+
+For OAuth, request `aomi:read` for runs and reads, `aomi:act` for retrieval or `aomi:execute` for commit. To select a managed wallet, include `agent_wallet_id` and omit `sender`. When a program belongs to a conversation, include its thread ID as `session`.
+
+For credit checkout, set an approved spending limit in USDC base units. For example, send `{"digest": "<reviewed digest>", "max_price_atomic": "50000"}` to `POST /v1/builds/{id}/retrieve` or `POST /v1/builds/{id}/commit` to cap a purchase at 0.05 USDC. The OAuth grant or project must also have sufficient budget. A commit can authorize immediate execution under wallet policy.
 
 ## Simulate a transaction
 
