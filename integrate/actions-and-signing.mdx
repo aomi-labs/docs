@@ -151,7 +151,7 @@ const result = await aomi.tx(
 );
 const build = result.singleBuild();
 renderReview(build.effects, build.price, build.policy);
-if (build.can.retrieve && await userApproved()) {
+if (build.actions.retrieve.available && await userApproved()) {
   const purchase = await build.retrieve({ payment });
   await verifyAndSign(purchase.transactions);
 }

@@ -7,7 +7,7 @@ description: "Sign in, run code or chat with an agent wallet, simulate anonymous
 Use one client for conversation and code. Choose `chat` when you want Aomi to plan the steps. Choose `run` when your application already has a program. Both can return Builds to inspect before paying or signing. For another language, start with [HTTP code mode](/integrate/code-mode).
 
 ```bash
-npm install @aomi-labs/client@^4
+npm install @aomi-labs/client
 npm install -D tsx @types/node
 ```
 
@@ -103,7 +103,7 @@ For an eligible managed Build, get the user's approval of the reviewed terms bef
 
 ```ts
 const payment = { method: "credits", maxPrice: "0.05" } as const;
-if (build.can.commit && approved) {
+if (build.actions.commit.available && approved) {
   const commit = await build.commit({ payment });
   try {
     await saveCommitRef(commit.ref);
@@ -136,7 +136,7 @@ const result = await backend.tx(
   { sender: order.customerAddress, idempotencyKey: order.id },
 );
 const build = result.singleBuild();
-if (!build.can.retrieve) throw new Error(build.actions.retrieve.reason);
+if (!build.actions.retrieve.available) throw new Error(build.actions.retrieve.reason);
 await verifyEffectsAgainstOrder(build.effects, order);
 const purchase = await build.retrieve({
   payment: { method: "project", maxPrice: "0.05" },
