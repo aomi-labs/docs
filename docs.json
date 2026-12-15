@@ -53,11 +53,9 @@
             "icon": "code",
             "pages": [
               "integrate/code-mode",
-              "integrate/build-sdk",
               "integrate/client-sdk",
               "integrate/choose-surface",
               "integrate/agent",
-              "integrate/pipeline",
               "integrate/authentication",
               "integrate/agent-wallets",
               "integrate/actions-and-signing",
@@ -381,6 +379,14 @@
   },
   "redirects": [
     {
+      "source": "/integrate/pipeline",
+      "destination": "/integrate/client-sdk"
+    },
+    {
+      "source": "/integrate/build-sdk",
+      "destination": "/integrate/client-sdk"
+    },
+    {
       "source": "/integrate/task-api",
       "destination": "/integrate/code-mode"
     },
@@ -410,7 +416,7 @@
     },
     {
       "source": "/integrate/typescript/pipeline",
-      "destination": "/integrate/pipeline"
+      "destination": "/integrate/client-sdk"
     },
     {
       "source": "/integrate/typescript/quickstart",
@@ -434,7 +440,7 @@
     },
     {
       "source": "/integrate/api/pipeline",
-      "destination": "/integrate/pipeline"
+      "destination": "/integrate/client-sdk"
     },
     {
       "source": "/integrate/api/overview",

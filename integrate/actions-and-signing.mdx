@@ -140,46 +140,24 @@ The controller follows the server's action and validates the expected signer. A 
 
 Persist recovery records before opening the wallet and after it returns a transaction hash. An unresolved wallet attempt needs reconciliation, not another send. `submitted` is a Commit lifecycle state, while `confirmed` is its successful terminal state. These states are separate from Pipeline's `status: "committed"` response.
 
-## Review a Pipeline Build
+## Review a Build
 
-Pipeline keeps review and commit separate. This example registers a Merkle root on your own contract:
+Simulate using the address that will sign. Your app supplies the approved order, encoded calldata and a payment method. Check the Build before buying the unsigned transactions, then verify the exact bytes before submitting them to the wallet.
 
 ```ts
-import { encodeFunctionData, parseAbi, type Address, type Hex } from "viem";
-
-const registryAbi = parseAbi(["function registerRoot(bytes32 root)"]);
-const contract: Address = "0xYourRegistryAddress";
-
-const calldata = encodeFunctionData({
-  abi: registryAbi,
-  functionName: "registerRoot",
-  args: [root],
-});
-
-const build = await aomi.pipeline.evm.stage({
-  chainId: 8453,
-  calls: [{ to: contract, data: calldata, value: 0n }],
-});
-
-const simulated = await build.simulate();
-
-renderReview({
-  summary: simulated.summary,
-  actions: simulated.actions,
-  simulation: simulated.simulation,
-});
-
-if (await userApproved()) {
-  const result = await simulated.commit();
-  renderResult(result);
+const result = await aomi.tx(
+  { chain: 8453, to: contract, data: calldata, value: "0" },
+  { sender },
+);
+const build = result.singleBuild();
+renderReview(build.effects, build.price, build.policy);
+if (build.can.retrieve && await userApproved()) {
+  const purchase = await build.retrieve({ payment });
+  await verifyAndSign(purchase.transactions);
 }
 ```
 
-Pipeline commit does not automatically use the wallet configured on `Aomi`. It returns `status: "committed"`, `digest`, operation output (`result` for EVM or `results` for SVM), and `requests: ActionRequest[]`. These requests have no durable Agent Action IDs. Your application owns their wallet execution and receipt tracking; `committed` does not mean confirmed on chain.
-
-<Warning>
-  Catalog access does not grant execution permission. Use a credential authorized for `pipeline:execute` on your selected environment before testing stage, simulate, build, or commit.
-</Warning>
+Implement `verifyAndSign` in your application. For managed signing, follow the [agent wallet flow](/integrate/client-sdk#choose-who-pays-and-signs).
 
 ## Verify before you sign
 
