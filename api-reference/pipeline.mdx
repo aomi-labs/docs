@@ -43,12 +43,14 @@ simulated portable Build
 
 A Build is versioned and carries `status`, `actions`, `origin`, `expiresAt`, `digest`, and a server attestation. A simulated Build also carries typed simulation evidence: balance and approval changes, fees, warnings, guard results, gas, and logs. Treat the Build as opaque between lifecycle calls; do not edit its actions, digest, or attestation.
 
-Successful EVM and SVM commit responses use `status: "committed"`. EVM returns `digest`, `result`, and `requests`; SVM returns `digest`, `results`, and `requests`. Each item in `requests` is an `ActionRequest` for the application to resolve through its signing or execution boundary. Commit does not return `submitted` or `awaiting_wallet` as Pipeline status values.
+Both EVM and SVM return `status: "committed"`, the reviewed `digest`, a `thread_id` and an array of `commits`. Each `CommitView` describes one member of the batch. Commit Service tracks signing, submission and confirmation. A successful commit response alone does not mean the transaction has confirmed.
+
+Keep the thread ID and follow every commit in the batch. In TypeScript, `aomi.commits.fromPipeline(build, result)` checks the response against the portable Build and opens a handle for review and local signing. Close the handle when finished.
 
 Commit requires an idempotency key. Reuse the same key only when retrying the same Build.
 
 <Note>
-  Staging guest sessions can read the catalog, including operation descriptors and package skills, but Pipeline execution requires a grant with `pipeline:execute`.
+  Staging guest sessions can read the catalog, including operation descriptors and package skills, but Pipeline execution requires a REST grant with `aomi:act`.
 </Note>
 
 <Warning>

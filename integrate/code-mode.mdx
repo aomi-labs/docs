@@ -32,6 +32,10 @@ The same `POST /v1/run` accepts a program or a JSON plan. Keep the same identity
 | Signed-in application | Use a [REST OAuth grant](/integrate/authentication) for the environment's `/v1` or `/v1/pipeline` resource | Use a grant for the same account. Retrieve for an external sender or commit for an eligible managed wallet |
 | Customer-facing backend | Send a [project key](/integrate/client-sdk#pay-for-customer-builds-from-your-backend) as a bearer from your server with an external `sender` | Retrieve with the project key. The customer signs |
 
+Send an `Idempotency-Key` header on every OAuth or project-key run. Generate one key per logical run and save it before sending the request. Retry with the same key, identity and input. For changed input, generate a new key.
+
+Anonymous runs can omit the key. To replay a stored run, send its original key and `Authorization: Bearer <run.cap>` from the same caller. The key alone cannot recover a lost capability. A replay returns the stored Builds, so save the original `value` separately if you need it.
+
 For OAuth, request `aomi:read` for runs and reads, `aomi:act` for retrieval or `aomi:execute` for commit. To select a managed wallet, include `agent_wallet_id` and omit `sender`. When a program belongs to a conversation, include its thread ID as `session`.
 
 For credit checkout, set an approved spending limit in USDC base units. For example, send `{"digest": "<reviewed digest>", "max_price_atomic": "50000"}` to `POST /v1/builds/{id}/retrieve` or `POST /v1/builds/{id}/commit` to cap a purchase at 0.05 USDC. The OAuth grant or project must also have sufficient budget. A commit can authorize immediate execution under wallet policy.
@@ -50,9 +54,10 @@ a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD val
 evm_simulate steps=$a.steps
 `;
 
+const runKey = crypto.randomUUID();
 const response = await fetch(api + "/v1/run", {
   method: "POST",
-  headers: { "Content-Type": "application/json" },
+  headers: { "Content-Type": "application/json", "Idempotency-Key": runKey },
   body: JSON.stringify({ program, sender }),
 });
 const run = await response.json();
