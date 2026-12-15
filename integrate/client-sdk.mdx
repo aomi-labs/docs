@@ -105,11 +105,20 @@ For an eligible managed Build, get the user's approval of the reviewed terms bef
 const payment = { method: "credits", maxPrice: "0.05" } as const;
 if (build.can.commit && approved) {
   const commit = await build.commit({ payment });
-  console.log(commit.batch, commit.settlement);
+  try {
+    await saveCommitRef(commit.ref);
+    if (commit.state === "awaiting_approval") {
+      if (commit.signUrl) showApprovalLink(commit.signUrl);
+    } else {
+      console.log(await commit.settled());
+    }
+  } finally {
+    commit.close();
+  }
 }
 ```
 
-Use `aomi.commits.get(ref)` to reopen a commit. `commit.settled()` waits for the full source batch, and rejects if a member fails. A bridge destination requires a separate delivery check.
+Supply `saveCommitRef` and `showApprovalLink` in your application. Only show a private approval link to the intended user. Use `aomi.commits.get(ref)` to reopen the same commit after approval. `commit.settled()` waits for the full source batch, and rejects if a member fails. A bridge destination requires a separate delivery check.
 
 ## Pay for customer Builds from your backend
 
@@ -148,4 +157,4 @@ These examples target the 4.x root client and matching service endpoints. Set `b
 
 ## Migrate from 3.x
 
-Use the root import for new code. Replace the former high-level family methods with `tx`, `call` or `run`. Existing portable Pipeline attestations have a separate format. Finish them through [the original protocol](/api-reference/pipeline). Keep [wallet review and signing](/integrate/actions-and-signing) in your application.
+Use the root import for new code. Replace the former high-level family methods with `tx`, `call` or `run`. Remove imports of `AomiPipeline`. Existing local-signing clients can still call `aomi.pipeline.scope()` and `aomi.pipeline.build()` during migration. Existing portable Pipeline attestations have a separate format. Finish them through [the original protocol](/api-reference/pipeline). Keep [wallet review and signing](/integrate/actions-and-signing) in your application.
