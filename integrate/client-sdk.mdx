@@ -154,7 +154,3 @@ After a lost checkout response, refresh the Build before retrying. An authorized
 ## Check compatibility
 
 These examples target the 4.x root client and matching service endpoints. Set `baseUrl` to the Portal origin. Code mode selects the corresponding API host for production and staging. For self-hosted services set `apiBaseUrl` explicitly when the two origins differ. Keep credentials and Build handles in their original environment.
-
-## Migrate from 3.x
-
-Use the root import for new code. Replace the former high-level family methods with `tx`, `call` or `run`. Remove imports of `AomiPipeline`. Existing local-signing clients can still call `aomi.pipeline.scope()` and `aomi.pipeline.build()` during migration. Existing portable Pipeline attestations have a separate format. Finish them through [the original protocol](/api-reference/pipeline). Keep [wallet review and signing](/integrate/actions-and-signing) in your application.
