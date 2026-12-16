@@ -12,17 +12,17 @@ OAuth access tokens are issued for an exact resource and are not interchangeable
 
 | Surface | OAuth resource |
 | --- | --- |
+| Unified SDK and CLI | `/v1` on the Portal origin, with the scopes for each REST route |
 | Agent REST | `/v1/agent` |
 | Pipeline REST | `/v1/pipeline` |
-| Agent MCP | `https://mcp.aomi.dev/` |
-| Pipeline MCP | `https://mcp.aomi.dev/pipeline` |
+| MCP | `https://mcp.aomi.dev/` |
 | Account REST | `/v1/account` |
 
-The SDK chooses the correct OAuth resource. An opaque guest session can cover the guest-safe scopes allowed by the environment, but it does not gain protected OAuth scopes. A host that supplies its own OAuth token must bind it to the exact resource and required scopes.
+Device sign-in uses the unified resource, for example `https://aomi.chat/v1`. The Edge checks the route and forwards only the required permissions. Build HTTP operations accept the unified or Pipeline resource from the matching Portal environment. An opaque guest session can cover the guest-safe scopes allowed by the environment, but it does not gain protected OAuth scopes. A host that supplies its own OAuth token must bind it to the exact resource and required scopes.
 
-The MCP resources require their own scopes — `mcp:agent` for Agent MCP and `mcp:pipeline` for Pipeline MCP. REST tokens exclude the `mcp:*` scopes, so a token minted for `/v1/agent` cannot reach `https://mcp.aomi.dev/`, and the reverse also holds.
+[MCP](/guides/mcp) uses `aomi:read`, `aomi:act` and `aomi:execute`. Each includes the permissions below it. A REST token cannot be reused as an MCP token.
 
-Account app discovery and installation use `account:apps:read` and `account:apps:write`. Credential metadata and write-only credential mutations use `account:credentials:read` and `account:credentials:write`. Account operations require an authenticated user; guest credentials are refused.
+Account package discovery and installation use `account:packages:read` and `account:packages:write`. Credential metadata and write-only credential mutations use `account:credentials:read` and `account:credentials:write`. Account operations require an authenticated user; guest credentials are refused.
 
 ## Authentication failures
 

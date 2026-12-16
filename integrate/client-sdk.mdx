@@ -1,160 +1,156 @@
 ---
-title: "Client SDK"
-description: "Install @aomi-labs/client, run your first Agent turns, choose a client layer, and handle errors — the TypeScript entry point for integrating Aomi."
+title: "TypeScript client"
+sidebarTitle: "Client SDK"
+description: "Sign in, run code or chat with an agent wallet, simulate anonymously and choose how to finish a Build."
 ---
 
-Use **Integrate Aomi** when you want to call Aomi from an existing product or service with TypeScript or raw HTTP. Use [Try Aomi](/trade/portal) for the no-code surfaces (Portal, skills, MCP, CLI), and [Build](/build) when you want to publish your own package or agent. Not sure which fits? Compare the options in [Choose a surface](/integrate/choose-surface).
+Use one client for conversation and code. Choose `chat` when you want Aomi to plan the steps. Choose `run` when your application already has a program. Both can return Builds to inspect before paying or signing. For another language, start with [HTTP code mode](/integrate/code-mode).
 
-`@aomi-labs/client` works in Node.js and browsers. The `Aomi` class gives you five surfaces:
+```bash
+npm install @aomi-labs/client
+npm install -D tsx @types/node
+```
+
+## Sign in with an agent wallet
+
+Use a [device OAuth client](/integrate/authentication) for a CLI or backend that acts for a user. This example assumes the user has an [agent wallet](/integrate/agent-wallets). Set `AOMI_WALLET_ID` to the UUID your application saved when creating it.
+
+```ts
+import { Aomi, oauth } from "@aomi-labs/client";
+
+const aomi = new Aomi({
+  baseUrl: "https://staging.aomi.chat",
+  auth: oauth({
+    clientId: process.env.AOMI_OAUTH_CLIENT_ID,
+    onCode: ({ url, code }) => console.log("Open", url, "and enter", code),
+  }),
+});
+const { wallets, pause_all } = await aomi.account.wallets.agentWallets();
+const wallet = wallets.find(w => w.id === process.env.AOMI_WALLET_ID);
+if (!wallet || pause_all) throw new Error("Agent wallet unavailable");
+
+const trader = aomi.withWallet(wallet);
+const thread = trader.thread();
+const answer = await thread.send("Which chains do you support?");
+console.log(answer.reply);
+const result = await thread.run({ program: 'r={"ok":true}\nreturn $r' });
+console.log(result.value);
+```
+
+A pinned client shares the original login and selects the same wallet for `chat`, `run`, `call`, `tx` and threads. A paused or archived wallet, a conflicting selection or an explicit sender override fails. To change an existing thread's default wallet, call `aomi.account.wallets.use(wallet, { thread: threadId })` outside the pinned client and reopen the thread.
+
+For a one-off conversation, call `const turn = trader.chat(message)`. Iterate `turn.steps()` for progress, or call `turn.interrupt()` to stop. Await the turn for its reply, Builds and pending commits. A pending commit already exists. Review it directly instead of starting another checkout.
+
+### Bring existing credentials
+
+| What you have | What to pass |
+| --- | --- |
+| Saved device grants | `auth: oauth({ clientId, initial: grants, store, onCode })` for SDK-managed refresh |
+| A browser integration | Use the [browser OAuth flow](/integrate/authentication) with a registered redirect URI |
+| An externally issued REST bearer | `auth: bearer(token)` on your server. It must cover the requested resource and does not refresh |
+| An EVM or Solana sign-in wallet | `auth: wallet(signer)` for session sign-in. Use REST OAuth for account-funded code mode |
+| A private Agent key | `apiKey` for that Agent |
+| A server project key | `auth: projectKey(key)` for customer Builds |
+
+Keep MCP credentials in the MCP client. An OAuth scope permits a request. The grant's budget limits payment, and wallet policy controls signing. These are separate decisions.
+
+## Quickstart
+
+To try two guest turns, run this script with `npx tsx example.mts`. Guest chat uses the environment's model allowance.
 
 ```ts
 import { Aomi } from "@aomi-labs/client";
 
-const aomi = new Aomi({
-  baseUrl: process.env.AOMI_BASE_URL!,
-});
-
-aomi.agent;    // stateful Agent turns
-aomi.pipeline; // stateless Build flows
-aomi.auth;     // guest or OAuth lifecycle
-aomi.account;  // account credit balance and activity
-aomi.raw;      // wire-close client for advanced control
+const aomi = new Aomi();
+const thread = aomi.thread();
+const first = await thread.send("Which chains do you support?");
+console.log(first.reply);
+const second = await thread.send("Which of those use an EVM wallet?");
+console.log(second.reply);
 ```
 
-<Note>
-  `@aomi-labs/client` is the TypeScript SDK. The `aomi` terminal command ships
-  separately in `@aomi-labs/cli`. On October 30, 2026, npm `latest` was SDK
-  `0.11.2` and CLI `0.2.0`. Package versions have separate release histories.
-  A package's availability does not establish support for every API in a
-  deployment; verify the environment's contract before using a newer feature.
-</Note>
+## Simulate anonymously
 
-## Check compatibility
-
-Keep the installed package and API environment aligned:
-
-```bash
-npm view @aomi-labs/client version
-npm ls @aomi-labs/client
-curl --fail "$AOMI_BASE_URL/openapi.json" -o openapi.json
-```
-
-The production origin is `https://aomi.chat`. Its published OpenAPI lists the versioned Agent and Pipeline routes, but a listed route does not guarantee that the environment implements every contract on `main`. The newer account credential and durable Commit APIs require a matching package and deployment. Select an environment that explicitly supports the feature you use; do not combine portable Builds from incompatible versions.
-
-These guides describe merged contracts only. Open pull requests are not part of the supported examples.
-
-## Quickstart
-
-Create a working Node.js integration in one file. Guest mode does not need an API key or OAuth client.
-
-<Tabs>
-  <Tab title="npm">
-    ```bash
-    npm install @aomi-labs/client
-    ```
-  </Tab>
-  <Tab title="pnpm">
-    ```bash
-    pnpm add @aomi-labs/client
-    ```
-  </Tab>
-  <Tab title="yarn">
-    ```bash
-    yarn add @aomi-labs/client
-    ```
-  </Tab>
-</Tabs>
-
-Add a TypeScript runner if your project does not already have one:
-
-```bash
-npm install --save-dev tsx @types/node
-```
-
-Set the API origin supplied for your environment:
-
-```bash
-export AOMI_BASE_URL="https://aomi.chat"
-```
-
-### Run two Agent turns
+Run this as `npx tsx example.mts` with `SENDER` set to an EVM address. It simulates a zero-value transfer on Base and stops before checkout.
 
 ```ts
-// example.ts
-import { Aomi, type MessageEvent } from "@aomi-labs/client";
+import { Aomi } from "@aomi-labs/client";
 
-const baseUrl = process.env.AOMI_BASE_URL!;
-const aomi = new Aomi({ baseUrl });
+const sender = process.env.SENDER;
+if (!sender) throw new Error("Set SENDER");
+const client = new Aomi({ baseUrl: "https://staging.aomi.chat" });
+const result = await client.tx(
+  { chain: 8453, to: "0x000000000000000000000000000000000000dEaD", value: "0" },
+  { sender },
+);
+const build = result.singleBuild();
+console.log(build.effects, build.price, build.actions);
+```
 
-const sessionId = crypto.randomUUID();
+Use `client.tools.search("swap")`, `client.tools.get(name)` and `client.tools.dsl()` for discovery. Pass the descriptor to `client.call(tool, args)` to check its input schema. Core stage tools simulate automatically. For a package returning staged steps, specify `{ simulate: "evm" }` or `{ simulate: "svm" }`. Include the simulation step yourself in a [program](/integrate/code-mode) or JSON plan passed to `run`.
 
-await aomi.agent.run("Remember that my demo color is cobalt.", {
-  sessionId,
-});
+A read can return just `result.value`. Check `result.builds` for multiple proposals. `singleBuild()` throws unless there is exactly one.
 
-const result = await aomi.agent.run("Reply with only my demo color.", {
-  sessionId,
-});
+## Choose who pays and signs
 
-console.log(lastAgentText(result.messages));
+Check the sender, network, effects, price and expiry against the user's order. Read `build.actions` for reasons an action is unavailable. The server checks authorization and wallet policy again at checkout.
 
-function lastAgentText(messages: readonly MessageEvent[]) {
-  return [...messages]
-    .reverse()
-    .find((message) => message.sender === "agent")?.content;
+- **Anonymous**. Inspect the `PaymentRequired.x402` challenge. Verify the payment network, asset and recipient independently before passing `x402(wallet, { network, asset, payTo })` as the payment method. Staging can offer mainnet payments. You can also send the private review URL to the intended reviewer.
+- **Signed-in user**. Use `{ method: "credits", maxPrice: "0.05" }` under a budgeted REST grant. Read requires `aomi:read`, retrieve requires `aomi:act` and commit requires `aomi:execute`.
+- **Your service**. Use a project key on your backend to retrieve unsigned transactions for an external wallet.
+
+For an eligible managed Build, get the user's approval of the reviewed terms before calling commit. An Instant connection may sign and broadcast immediately. An Ask connection waits for approval. Approve only the exact version the user reviewed and only if that client is permitted to approve it.
+
+```ts
+const payment = { method: "credits", maxPrice: "0.05" } as const;
+if (build.actions.commit.available && approved) {
+  const commit = await build.commit({ payment });
+  try {
+    await saveCommitRef(commit.ref);
+    if (commit.state === "awaiting_approval") {
+      if (commit.signUrl) showApprovalLink(commit.signUrl);
+    } else {
+      console.log(await commit.settled());
+    }
+  } finally {
+    commit.close();
+  }
 }
 ```
 
-Reusing `sessionId` continues the same conversation. Persist that ID with your application's conversation record.
+Supply `saveCommitRef` and `showApprovalLink` in your application. Only show a private approval link to the intended user. Use `aomi.commits.get(ref)` to reopen the same commit after approval. `commit.settled()` waits for the full source batch, and rejects if a member fails. A bridge destination requires a separate delivery check.
 
-Run it with your TypeScript runner:
+## Pay for customer Builds from your backend
 
-```bash
-npx tsx example.ts
+Create a key in [production](https://aomi.chat/settings/projects) or [staging](https://staging.aomi.chat/settings/projects). Set the daily USDC limit and save the one-time secret in server storage. Rotation preserves the project, purchases and usage. Revocation disables the key.
+
+```ts
+import { Aomi, projectKey } from "@aomi-labs/client";
+
+const backend = new Aomi({
+  baseUrl: "https://staging.aomi.chat",
+  auth: projectKey(process.env.AOMI_PROJECT_KEY!),
+});
+const result = await backend.tx(
+  { chain: 8453, to: order.recipient, value: order.valueWei },
+  { sender: order.customerAddress, idempotencyKey: order.id },
+);
+const build = result.singleBuild();
+if (!build.actions.retrieve.available) throw new Error(build.actions.retrieve.reason);
+await verifyEffectsAgainstOrder(build.effects, order);
+const purchase = await build.retrieve({
+  payment: { method: "project", maxPrice: "0.05" },
+});
 ```
 
-No API key is needed — the SDK starts in [guest mode](/integrate/authentication#guest-mode), creating an anonymous session on the first request.
+Your application supplies the authenticated customer's order and `verifyEffectsAgainstOrder`. Reject unexpected recipients, amounts, networks or approvals. Bind each Build ID to its order and return `purchase.transactions` only to that customer. Their wallet signs. Keep `purchase.receipt` for reconciliation.
 
-<Warning>
-  Guest mode is useful for evaluation, not a substitute for service authentication. For account-owned sessions or protected actions, use the [OAuth device flow](/integrate/authentication#oauth-for-a-service-or-cli). For a browser product, use [Widget authentication](/integrate/ui/widget) or your provisioned browser OAuth flow.
-</Warning>
+## Recover after a disconnect
 
-## Integration layer
+Keep `build.exportHandle()` in secret storage. An anonymous capability grants access to the entire run. Restore with `client.builds.restore(handle)`. To replay a run, pass the original inputs and idempotency key with `replay: handle`. The key alone cannot recover a lost anonymous capability. A replay restores Builds and may omit the original value.
 
-The `Aomi` facade is the product-level layer: it manages guest or OAuth state, validates arguments against live schemas, wires your wallet capabilities into Agent runs, and shapes responses into typed product objects like `AgentRun` and `Build`. Beneath it sits `AomiClient`, the wire-close layer: one typed method per versioned API operation, with errors normalized and mutation headers applied, but no product behavior added. Both layers share authentication state — `aomi.raw` is the same `AomiClient` with the same guest session or OAuth grants — so you can drop down for a single direct call without constructing a second client or authenticating twice.
+After a lost checkout response, refresh the Build before retrying. An authorized owner can recover a purchase without paying twice. For an account or project, use `client.builds.get(id)` with the original identity.
 
-```mermaid
-flowchart TD
-    A["<b>Aomi</b><br/>agent · pipeline · auth · account<br/><i>product flows, schema validation, wallet wiring</i>"]
-    C["<b>AomiClient</b><br/><i>typed wire-close transports, shared auth state</i>"]
-    S["<b>Session</b><br/><i>compatibility surface for older integrations</i>"]
-    A -->|"aomi.raw"| C
-    S --> C
-    C --> R1["<code>/v1/agent</code>"]
-    C --> R2["<code>/v1/pipeline</code>"]
-    C --> R3["<code>/v1/account</code>"]
-```
+## Check compatibility
 
-| Layer | Use it for |
-| --- | --- |
-| `Aomi` | Product-oriented Agent, Pipeline, authentication, and wallet flows. Recommended for new integrations. |
-| `aomi.raw` | Direct Agent sessions, Pipeline directories, account state, and other wire-close calls without a second client. |
-| `AomiClient` | Advanced integrations that want to construct only the low-level transport. Prefer its typed Agent and Pipeline transports over the generic request escape hatch — they normalize errors, encode parameters, and apply mutation headers consistently. |
-| `Session` | Compatibility surface for applications already using the older session-oriented client. |
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Agent API" icon="robot" href="/integrate/agent">
-    Observe progress, manage sessions, interrupt work, and handle actions.
-  </Card>
-  <Card title="Pipeline API" icon="diagram-project" href="/integrate/pipeline">
-    Discover live operations and keep simulation separate from commit.
-  </Card>
-  <Card title="Authentication" icon="key" href="/integrate/authentication">
-    Start as a guest or add OAuth for account-owned access.
-  </Card>
-  <Card title="Wallet and signing" icon="signature" href="/integrate/actions-and-signing">
-    Keep wallet review and execution inside your application.
-  </Card>
-</CardGroup>
+These examples target the 4.x root client and matching service endpoints. Set `baseUrl` to the Portal origin. Code mode selects the corresponding API host for production and staging. For self-hosted services set `apiBaseUrl` explicitly when the two origins differ. Keep credentials and Build handles in their original environment.

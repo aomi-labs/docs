@@ -1,182 +1,56 @@
 ---
-title: "MCP"
-description: "Connect an MCP client to Aomi's exact-resource Agent or Pipeline server with OAuth."
+title: "Connect Aomi over MCP"
+sidebarTitle: "MCP"
+description: "Use one Streamable HTTP server to run programs, chat, inspect Builds and choose how to sign."
 ---
 
-Aomi exposes two Streamable HTTP MCP resources. Choose the resource that matches the work:
-
-| Resource     | Production URL                          | Use it for                                                                                        |
-| ------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Agent MCP    | `https://mcp.aomi.dev/`    | Start or continue Agent turns, read progress, interrupt work, and find account-owned sessions.    |
-| Pipeline MCP | `https://mcp.aomi.dev/pipeline` | Discover packages and operation schemas, then execute one operation or a multi-step program directly. |
-
-For staging, use `https://mcp-staging.aomi.dev/` and `https://mcp-staging.aomi.dev/pipeline`. Accounts, OAuth grants, sessions, and published packages and agents are environment-specific.
-
-<Warning>
-  `/api/mcp` and `/api/mcp/direct` are removed. They are not aliases for the
-  versioned resources.
-</Warning>
-
-<Note>
-  When switching from a versioned Chat endpoint, add the new MCP URL and authorize it again. OAuth credentials are bound to the exact MCP resource
-  URL; credentials for the old origin do not authorize the new one.
-</Note>
-
-## Connect Agent MCP
+Connect your MCP client to `https://mcp.aomi.dev/`. Use `https://mcp-staging.aomi.dev/` for staging. Remove any separate Pipeline server and refresh tool discovery.
 
 <Tabs>
   <Tab title="Codex">
     ```bash
-    codex mcp add aomi-agent --url https://mcp.aomi.dev/
+    codex mcp add aomi --url https://mcp.aomi.dev/
     ```
   </Tab>
-
   <Tab title="Claude Code">
-    If this scope already contains an `aomi-agent` entry, choose a fresh name such as `aomi-agent-mcp` in the command below. Select that name in `/mcp` to authenticate it.
-
     ```bash
-    claude mcp add --transport http aomi-agent \
-      https://mcp.aomi.dev/
-    ```
-
-    Run `/mcp` and authenticate the server you added if the browser flow does not start automatically.
-
-  </Tab>
-
-  <Tab title="Cursor">
-    ```json
-    {
-      "mcpServers": {
-        "aomi-agent": {
-          "url": "https://mcp.aomi.dev/"
-        }
-      }
-    }
+    claude mcp add --transport http aomi https://mcp.aomi.dev/
     ```
   </Tab>
-
   <Tab title="Other clients">
-    Configure a Streamable HTTP server at `https://mcp.aomi.dev/`. The MCP host publishes protected-resource metadata pointing to the authorization server on `aomi.chat`.
+    Choose Streamable HTTP and enter the server URL. Use your client's OAuth flow for account access.
   </Tab>
 </Tabs>
 
-Codex starts browser authorization when it discovers OAuth. Do not add
-`--oauth-resource`: Codex derives the resource from the MCP URL. Adding it can
-send the parameter twice, which Aomi rejects.
+## Try a read-only program
 
-If Codex reports `Failed to fetch metadata document (network error or redirect blocked)`,
-use dynamic client registration for that login:
+Ask your agent to run the following check.
 
-```bash
-codex mcp login aomi-agent --oauth-client-registration dcr
-```
+> Use aomi_search with id "dsl". Then use aomi_run to bind a JSON object with ok set to true and return it. Show the value. Do not pay or sign.
 
-Use the same option for `aomi-pipeline`. This is a workaround for the CIMD metadata
-fetch failure; it does not change the token's exact resource audience.
+A successful run returns a value. A program that stages and simulates transactions can also return Builds. See [code mode](/integrate/code-mode) for a complete example.
 
-Then ask your MCP client to use Aomi, for example:
+## Permissions
 
-```text
-Use Aomi to read my USDC balance on Base, then explain the result.
-```
+The account scopes are cumulative. Sign in through your MCP client and request the lowest scope that covers your work.
 
-## Verify the connection
+| Tool | Purpose | Minimum access |
+| --- | --- | --- |
+| `aomi_search` | Search with `q` or inspect a schema with `id` | Public |
+| `aomi_run` | Run a DSL program or a JSON plan | Public |
+| `aomi_read` | Inspect a session or Build and follow progress | `aomi:read` or a Build capability for that Build |
+| `aomi_wallet` | Check wallets, credits and rules | `aomi:read` |
+| `aomi_wallet_set` | Request a wallet policy change | `aomi:act` |
+| `aomi_chat` | Start, continue or stop a hosted turn | `aomi:act` |
+| `aomi_retrieve` | Obtain unsigned transactions for an external wallet | `aomi:act` or a Build capability |
+| `aomi_commit` | Have Aomi sign and broadcast within wallet policy | `aomi:execute` |
 
-After authorizing each resource, check its configuration:
+For an anonymous run, provide the external wallet's address as `sender`. Keep the returned `cap` private. Pass it to read or retrieve. A signed-in run defaults to the account wallet. An explicit external sender is for unsigned retrieval. For a hosted turn, follow the returned session with `aomi_read` and use `aomi_chat` with `stop` and the turn identifier to interrupt it.
 
-```bash
-codex mcp get aomi-agent
-codex mcp get aomi-pipeline
-```
+## Approve checkout
 
-Open a fresh client session to reload tool discovery. Use `aomi_list_sessions`
-for an Agent read and `aomi_list_packages` for Pipeline discovery. OAuth credentials
-must be issued for the exact URL you connected; do not copy tokens between resources.
+Inspect the Build's effects, policy, price and expiry. To let a human finish, share the review URL privately with its fragment intact. To retrieve or commit, pass the Build ID and digest. Aomi-managed senders require the holding account to commit.
 
-The MCP endpoints accept POST and OPTIONS. A plain browser GET can return `404`
-without indicating a missing server. Check OAuth discovery and an MCP request.
+An explicit x402 proof in `_meta["x402/payment"]` pays first. Otherwise a signed-in account can pay from available credits within its grant budget. Without a grant budget, you can still inspect an offer, pay with x402 or recover a paid Build. Signing in does not waive the price. If you receive `payment_required`, inspect the available options before authorizing payment. Retrieving the same purchased Build again incurs no second checkout charge.
 
-## Agent MCP tools
-
-| Tool                 | Purpose                                                                                                                          |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `aomi_chat`          | Start a new Agent turn or continue a named session. Auto routing is the default; an Application selector chooses Direct routing. |
-| `aomi_check`         | Long-poll for new events using the prior opaque cursor.                                                                          |
-| `aomi_interrupt`     | Interrupt a specific active turn.                                                                                                |
-| `aomi_list_sessions` | List recent sessions owned by the authenticated account.                                                                         |
-
-### Follow a turn
-
-1. Call `aomi_chat`. Omit `session` to start a conversation, or use an ID returned by `aomi_list_sessions`.
-2. Keep the returned `session` and cursor exactly as returned.
-3. Call `aomi_check` with the same session and prior cursor while the turn is active or more events remain.
-4. Apply events in order. Treat message, tool, task, error, Action, and turn-state events as one event stream.
-5. Stop when the turn reaches a terminal state or needs a human Action.
-
-When the response includes a pending Action, send the user to the Aomi portal or an authenticated wallet client. Call `aomi_check` again after approval or rejection. A local signature, submitted transaction, or nonterminal event is not a confirmed result.
-
-## Connect Pipeline MCP
-
-```bash
-codex mcp add aomi-pipeline \
-  --url https://mcp.aomi.dev/pipeline
-codex mcp login aomi-pipeline
-```
-
-Pipeline MCP currently exposes:
-
-| Tool                     | Purpose                                                                          |
-| ------------------------ | -------------------------------------------------------------------------------- |
-| `aomi_get_agent_context` | Resolve the account's deterministic Pipeline thread and initial catalog context. |
-| `aomi_list_packages`     | List the packages on for the agent.                                              |
-| `aomi_describe_package`  | Read one package: what it may do and its tools.                                  |
-| `aomi_search_tools`      | Search tools, optionally within a package.                                       |
-| `aomi_list_tools`        | List tools, optionally for one package.                                          |
-| `aomi_describe_tool`     | Read the exact input schema for one tool.                                        |
-| `aomi_call_tool`         | Validate and execute one tool call.                                              |
-| `aomi_run`               | Execute a multi-step program whose intermediate values feed later calls.         |
-| `aomi_commit`            | Read one commit by ref: state, summary, `sign_url` and reviewed transactions.    |
-| `aomi_wallets`           | List the account's wallets.                                                      |
-| `aomi_policy`            | Read one agent wallet's policies: what Aomi lets it sign.                        |
-
-Use a broad-to-narrow workflow:
-
-1. List the packages.
-2. Describe the package.
-3. Search or list its tools.
-4. Describe the exact tool to obtain its live schema.
-5. Use `aomi_call_tool` for one operation or `aomi_run` for a dependent multi-step flow.
-
-Calls run as `aomi/main` unless you name an agent. To connect to one agent only, use its own endpoint, `https://aomi.chat/v1/agents/{agent}/mcp`, with the agent id as one encoded path segment (`alice%2Fsaver`). That endpoint is on the API host only: `mcp.aomi.dev` serves the gateway at `/` and Pipeline at `/pipeline`, and has no per-agent path. The authenticated resource's live `tools/list` response is the final authority if the inventory changes.
-
-## OAuth and wallet authority
-
-Each MCP URL is an exact OAuth resource:
-
-- Agent MCP requires `mcp:agent` plus the Agent read or write scope needed by the selected tool.
-- Pipeline discovery requires `mcp:pipeline` and `pipeline:catalog`.
-- Pipeline execution requires `mcp:pipeline` and `pipeline:execute`.
-
-Your MCP client completes OAuth with PKCE and receives credentials for that exact URL. Agent MCP and Pipeline MCP grants are not interchangeable. REST, guest, and MCP credentials are also distinct audiences.
-
-OAuth authorizes the caller. It does not give an MCP client a private key or reusable wallet signature. A pending wallet Action still follows the account's wallet and approval policy.
-
-<Warning>
-  Authorize only MCP clients you trust. A client with an Agent or Pipeline grant
-  can use the operations covered by that grant until it expires or you revoke
-  it.
-</Warning>
-
-## Troubleshooting
-
-| Symptom                 | Check                                                                                                       |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `401 Unauthorized`      | Complete the browser login for this exact MCP server.                                                       |
-| `403 Forbidden`         | Re-authenticate this resource; do not reuse an Agent, Pipeline, REST, or guest token from another audience. |
-| `404` on `/api/mcp*`    | Replace the retired path with `https://mcp.aomi.dev/` or `https://mcp.aomi.dev/pipeline`.                                        |
-| Browser does not open   | Use the client's explicit login command or its MCP status UI.                                               |
-| Session not found       | Confirm the environment and account own that session.                                                       |
-| Action remains pending  | Complete review through the portal or authenticated wallet client, then call `aomi_check` again.            |
-| Pipeline input rejected | Call `aomi_describe_tool` again and validate against the current schema.                                    |
-
-See [Authentication](/integrate/authentication) and the [authentication reference](/api-reference/authentication) for exact resource and scope behavior.
+Track confirmation and any bridge delivery with `aomi_read`. Hosted chat can incur model usage separately.
