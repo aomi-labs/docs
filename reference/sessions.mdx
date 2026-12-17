@@ -1,43 +1,40 @@
 ---
-title: Sessions
-description: Create, resume, and manage conversations through the versioned Agent API.
+title: Threads
+description: Create a thread and resume it by ID. Read conversation history through the client or the Agent REST API.
 ---
 
-An Agent session is a persisted conversation. Its ID is not an account credential or permission to sign a transaction.
+The TypeScript client calls a persisted conversation a thread. The Agent REST API calls it a session. A thread ID identifies the conversation. You still need the caller's credentials.
 
 ## Create and continue a conversation
 
 ```ts
 import { Aomi } from "@aomi-labs/client";
 
-const aomi = new Aomi({ baseUrl: process.env.AOMI_BASE_URL! });
-const sessionId = crypto.randomUUID();
-
-await aomi.agent.run("Remember that I prefer Base.", { sessionId });
-const result = await aomi.agent.run("Which chain do I prefer?", { sessionId });
-console.log(result.messages);
+const aomi = new Aomi();
+const thread = aomi.thread();
+const turn = thread.send("Remember that I prefer Base.");
+const first = await turn;
+const resumed = aomi.thread(first.threadId);
+const result = await resumed.send("Which chain do I prefer?");
+console.log(result.reply);
 ```
 
-For raw HTTP, send `sessionId` and `message` in the JSON body of `POST /v1/agent/chat`, with a caller credential and `Idempotency-Key`. Do not put messages or secrets in URL query parameters. See the [Agent reference](/api-reference/agent).
+Save `thread.id` to resume later with the same identity. A guest credential lasts only for the life of the client. Use [OAuth](/integrate/authentication) for account history across restarts.
 
 ## Restore history and progress
 
-Read `GET /v1/agent/chat/{sessionId}` to hydrate the ordered event ledger. Continue with the returned opaque cursor; never construct or decode one yourself. The stream at `/v1/agent/chat/{sessionId}/stream` delivers progress. Keep provisional text separate from durable events and recover an invalid cursor by hydrating without it.
-
-Current source can also return durable Commit views in `EventPage.commits`. Render their latest review and status separately from typed Actions. See [wallet and signing](/integrate/actions-and-signing).
-
-## Manage session metadata
-
 ```ts
-const sessions = aomi.raw.agent.sessions;
-const page = await sessions.list({ limit: 20 });
-console.log(page);
-await sessions.update(sessionId, { title: "Base research" });
-await sessions.update(sessionId, { archived: true });
+const history = await resumed.history({ includeEvents: true });
+console.log(history.messages, history.turns);
+await resumed.rename("Base research");
 ```
 
-Session list records contain metadata, not a second transcript. Use pagination for long lists. Account-owned history and mutations require the scopes accepted by your environment. Guest identity is limited by the client lifetime and host policy.
+Use `turn.steps()` during a live turn. Call `await turn.interrupt()` to stop it. Review pending [commits](/integrate/actions-and-signing#durable-transaction-reviews) separately.
 
-To stop active work, use `run.interrupt()`. Archiving hides a conversation from normal lists; it does not grant or revoke wallet authority.
+## Use HTTP
 
-See [Client SDK compatibility](/integrate/client-sdk#check-compatibility) before using current-source features with a published package or hosted environment.
+Send `sessionId` and `message` in the body of `POST /v1/agent/chat`. Supply a caller credential and an `Idempotency-Key`. Keep messages and credentials out of query parameters.
+
+Read `GET /v1/agent/chat/{sessionId}` for ordered events. Pass the returned cursor unchanged to `/v1/agent/chat/{sessionId}/stream`. Keep provisional text separate from durable events. If the cursor expires, reload history without it.
+
+Use the [Agent REST API](/api-reference/agent) to list, archive or delete sessions. Archiving hides a conversation from normal lists. It leaves wallet permissions unchanged.

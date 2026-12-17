@@ -27,22 +27,20 @@ This page gets a hackathon team from zero to a working Aomi call fast, then sugg
     export AOMI_BASE_URL="https://aomi.chat"
     ```
 
-    ```ts first-call.ts
+    ```ts first-call.mts
     import { Aomi } from "@aomi-labs/client";
 
     const aomi = new Aomi({ baseUrl: process.env.AOMI_BASE_URL! });
-    const result = await aomi.agent.run("What can you do on Base?");
-    const reply = [...result.messages].reverse().find((m) => m.sender === "agent");
-    console.log(reply?.content);
+    const result = await aomi.chat("What can you do on Base?");
+    console.log(result.reply);
     ```
 
     ```bash
-    npx tsx first-call.ts
+    npx tsx first-call.mts
     ```
 
-    Prefer the terminal? After the CLI release described in the
-    [CLI reference](/reference/client-cli) is published, run
-    `npx @aomi-labs/cli@next chat "what can you do on Base?"`.
+    To try the [CLI](/reference/client-cli), run
+    `npx @aomi-labs/cli chat "what can you do on Base?"`.
   </Step>
 </Steps>
 

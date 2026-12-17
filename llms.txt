@@ -35,7 +35,7 @@
 
 ## Widget library
 - [Widget installation](https://aomi.dev/docs/guides/widget/installation): props, the agent prop, compound API, and theming.
-- [Headless library](https://aomi.dev/docs/guides/widget/customization#build-a-headless-ui): the @aomi-labs/react library and the AomiClient.
+- [Headless library](https://aomi.dev/docs/guides/widget/customization#build-a-headless-ui): custom chat interfaces with @aomi-labs/react.
 - [Hooks](https://aomi.dev/docs/guides/widget/customization#hooks): the headless hooks.
 - [Build custom UI](https://aomi.dev/docs/guides/widget/customization#complete-custom-ui-example): composers, message lists, tool views.
 - [Ship on Vercel](https://aomi.dev/docs/guides/widget/deploy/ship-on-vercel): give your widget frontend a public URL.
@@ -56,5 +56,5 @@
 ## Reference
 - [HTTP API](https://aomi.dev/docs/reference/api-reference): the backend HTTP surface.
 - [Simulation](https://aomi.dev/docs/reference/simulation-reference): simulate-before-sign.
-- [Sessions](https://aomi.dev/docs/reference/sessions): session and thread handling.
+- [Threads](https://aomi.dev/docs/reference/sessions): resume a conversation and read its history.
 - [Authentication](https://aomi.dev/docs/integrate/authentication): credentials, agent access and package secrets.

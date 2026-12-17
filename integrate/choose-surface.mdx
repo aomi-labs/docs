@@ -35,7 +35,7 @@ flowchart TD
     Q4 -->|No| CUSTOM["Custom UI<br/>client SDK or headless library"]
 ```
 
-You do not need a package to call your own smart contract once: the SDK and Pipeline accept raw calls with your calldata. Build a package when you want the agent to know your protocol, with [money checks](/build/packages/text-only#money-checks) the host enforces, or to load your own off-chain APIs as tools. Build an agent when you want your own voice, chain set or package selection; `extends = "aomi/main"` keeps everything people get from Aomi's agent. See [Where Aomi fits](/concepts/patterns).
+You do not need a package to call your own smart contract once: use `aomi.tx()` with your calldata. Build a package when you want the agent to know your protocol, with [money checks](/build/packages/text-only#money-checks) the host enforces, or to load your own off-chain APIs as tools. Build an agent when you want your own voice, chain set or package selection; `extends = "aomi/main"` keeps everything people get from Aomi's agent. See [Where Aomi fits](/concepts/patterns).
 
 ## Worked example: your agent in a widget
 
@@ -60,9 +60,11 @@ export default function Assistant() {
 From a server, the same agent is one option away:
 
 ```ts
+import { Aomi } from "@aomi-labs/client";
+
 const aomi = new Aomi({ baseUrl: "https://aomi.chat" });
 
-await aomi.agent.run("Where should I put 500 USDC?", {
+await aomi.chat("Where should I put 500 USDC?", {
   target: { agent: "alice/saver" },
 });
 ```
