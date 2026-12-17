@@ -6,19 +6,21 @@ description: "Install the aomi CLI: chat with an agent, manage threads, wallets 
 
 The `aomi` command ships in the [`@aomi-labs/cli`](https://www.npmjs.com/package/@aomi-labs/cli) npm package. It gives terminal users and coding agents the same agent, Pipeline, account and wallet surfaces as the TypeScript client, plus `aomi build` for builders.
 
-These pages describe `@aomi-labs/cli` 2.x. Check `aomi --version` and `aomi <command> --help` against your installed release.
+Check `aomi --version` and `aomi <command> --help` against your installed release.
 
 By default the CLI calls `https://aomi.chat`. Override it for one command with `--backend-url`, or persist it with `aomi config set-backend <url>`.
 
 ## Install
 
+Use version 3.2.1 or later of `@aomi-labs/cli`.
+
 ```bash
-npm install -g @aomi-labs/cli@next
+npm install -g @aomi-labs/cli
 aomi --version
 aomi --help
 ```
 
-Or run it once without installing: `npx @aomi-labs/cli@next --help`.
+Or run it once without installing: `npx @aomi-labs/cli --help`.
 
 ## Chat
 

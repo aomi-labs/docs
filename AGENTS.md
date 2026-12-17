@@ -10,7 +10,7 @@
 ## Terminology
 
 - The builder surface uses **package** (what a builder writes and publishes: skills, `[onchain]` rules and, optionally, a Rust crate compiled to a WebAssembly component) and **agent** (a voice, chains and packages people chat with). "Plugin" and "App" are SDK 7 words; use them only on the migration page
-- Pin `aomi-sdk` to the git revision shown on `build/packages/rust.mdx` until 8.x is on crates.io, and install the CLI as `@aomi-labs/cli@next` (or an exact 2.x version) until 2.x is npm `latest`
+- Pin `aomi-sdk` to the git revision shown on `build/packages/rust.mdx` until 8.x is on crates.io. Use untagged npm installs for the client and CLI.
 - Use **non-custodial** not "trustless" or "decentralized"
 - Use **widget** not "chat widget" on first reference, then "widget"
 - Use **headless library** not "SDK" for `@aomi-labs/react`

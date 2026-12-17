@@ -5,7 +5,7 @@ description: "Choose guest, OAuth, widget, or host-managed access for an Aomi in
 
 Use a [project key](/integrate/client-sdk) when your backend pays for customers to sign with their own wallets. Keep it on your server. For public catalog access, programs and unsigned transactions without an account, start with [code mode](/integrate/code-mode).
 
-Aomi keeps caller identity, Agent sessions, agent access, and wallet authority separate:
+Aomi keeps caller identity, threads, agent access, and wallet authority separate:
 
 ```mermaid
 flowchart LR
@@ -16,7 +16,7 @@ flowchart LR
     subgraph aomi["Aomi"]
         GATE["<b>Resource gate</b><br/>exact audience + scopes<br/><code>/v1</code> REST grant"]
         APPACC["<b>Agent access</b><br/>which agent, its audience"]
-        WORK["<b>Sessions and Builds</b><br/>owned by the caller"]
+        WORK["<b>Threads and Builds</b><br/>owned by the caller"]
     end
     CRED -->|"Authorization: Bearer"| GATE
     GATE --> APPACC
@@ -100,13 +100,14 @@ import { Aomi } from "@aomi-labs/client";
 const aomi = new Aomi({ baseUrl: process.env.AOMI_BASE_URL! });
 
 console.log(aomi.auth.mode); // "guest"
-await aomi.agent.run("Introduce Aomi in one sentence.");
+const result = await aomi.chat("Introduce Aomi in one sentence.");
+console.log(result.reply);
 ```
 
 The first protected call creates an anonymous session. Guest mode is not a request with no identity.
 
 - The SDK keeps the guest credential with the client.
-- Reuse an Agent `sessionId` to continue a conversation.
+- Reuse a thread or call `aomi.thread(result.threadId)` to continue a conversation.
 - Guest-safe Agent calls and Pipeline catalog reads depend on environment policy.
 - Guest action resolution and Pipeline execution can be restricted.
 - A connected wallet does not silently upgrade a guest into an account.
@@ -231,7 +232,7 @@ Supplying your own OAuth tokens? The exact resource audiences, required scopes, 
 Agent calls go to `aomi/main` unless you name another agent, as `publisher/name`:
 
 ```ts
-await aomi.agent.run("Where should I put 500 USDC?", {
+await aomi.chat("Where should I put 500 USDC?", {
   target: { agent: "alice/saver" },
 });
 ```
@@ -288,12 +289,12 @@ Two other stores are separate from agent access and package secrets:
 
 ## Account credits
 
-The same client exposes account credit balance and activity:
+Read the account credit balance with the same client.
 
 ```ts
-const position = await aomi.account.credits.get({ limit: 20 });
+const position = await aomi.account.credits.get();
 console.log(position.included.remaining_microusd);
-console.log(position.bank.balance_microusd);
+console.log(position.balance_microusd);
 ```
 
 This read requires an account credential accepted by the selected environment. The [runnable account example](https://github.com/aomi-labs/aomi/blob/main/examples/headless/src/account/credits.ts) also covers explicit, idempotent top-up and recovery; it does not make purchases unless you opt in.

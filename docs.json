@@ -600,7 +600,7 @@
     },
     {
       "source": "/reference/sessions",
-      "destination": "/integrate/agent#manage-sessions"
+      "destination": "/integrate/agent#manage-threads"
     },
     {
       "source": "/reference/simulation",

@@ -1,51 +1,35 @@
 ---
 title: "Transactions and signing"
 sidebarTitle: "Transactions and signing"
-description: "Review, simulate, export, and execute EVM and SVM Agent Actions with the aomi client CLI."
+description: "Review a commit and choose how to sign it with the aomi CLI."
 ---
 
 ## Durable Commits
 
-Use CLI `0.2.0` or newer from `@aomi-labs/cli`. An Agent turn can produce a
+An Agent turn can produce a
 durable Commit containing the prepared transaction and review evidence:
 
 ```bash
 aomi tx list --json
-aomi tx export <commit-id> --format commit
+aomi tx review <commit-id>
 ```
 
-Review the exact sender, chain, token, amount, recipient, calldata, fees, and
-simulation results. A Commit's simulation belongs to its durable review;
-`tx simulate` accepts legacy EVM execution Actions, not Commit IDs.
+Check the sender, chain, token, amount, recipient, calldata, fees and simulation. Review each member of a batch. Choose the command that matches the request.
 
-Execute only the exact reviewed Commit with your authorized signer:
+- Use `aomi tx sign <commit-id>` to sign with your configured local signer.
+- Use `aomi tx approve <commit-id>` to approve a managed wallet request when permitted.
+- Use `aomi tx reject <commit-id>` to decline the request.
+- Use `aomi tx export <commit-id>` to export the reviewed commit as an `aomi.commit.v1` envelope for an external signer.
 
-```bash
-aomi tx sign <commit-id>
-```
-
-For external signing, preserve the exported `aomi.commit.v1` envelope and report
-the signed payloads or exact prepared broadcast hash:
-
-```bash
-aomi tx submit <commit-id> --signed-file <signed-export-file>
-aomi tx submit <commit-id> --tx-hash <prepared-broadcast-hash>
-```
-
-Refresh the same Commit with `tx list --json` before retrying. An outstanding
-wallet attempt or known hash needs reconciliation. Confirmation requires a
-successful receipt; a bridge also requires spendable funds at the destination.
+If the CLI cannot show the full request, use the private signing page. After a disconnect, review the same commit before retrying. Check bridge delivery separately.
 
 ## Legacy Actions
 
-The following commands apply to sessions containing legacy Actions.
+<Note>
+  The rest of this page describes older CLI releases that used Action IDs. Use the commit commands above with CLI 3.x.
+</Note>
 
 An Agent turn can produce a durable Action that needs your wallet. The CLI fetches those Actions from the active Agent session and exposes them through the historically named `tx` command group.
-
-These commands target `@aomi-labs/cli` 0.1.0 in merged frontend source
-`d888c04fe`. Install the [CLI package](/reference/client-cli#install) after the
-matching npm release is published, and use a backend that supports the Action
-lifecycle. The TypeScript client package is not the canonical CLI installation.
 
 An Action can request:
 

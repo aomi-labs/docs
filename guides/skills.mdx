@@ -43,39 +43,26 @@ Skills are markdown instructions and supporting references. Your coding agent re
 
 The skills and client CLI update independently. Installing or refreshing a skill does not upgrade a globally installed `aomi` binary.
 
-For transaction work, install or update the CLI separately after the matching
-release described in the [CLI reference](/reference/client-cli) is published:
+For transaction work, install the [CLI](/reference/client-cli#install) separately.
 
 ```bash
-npm install -g @aomi-labs/cli@next
+npm install -g @aomi-labs/cli
 aomi --version
 ```
 
-The older `aomi-transact` procedure targets the client-packaged CLI: it requires
-client `0.6.0` or newer and can use `npx @aomi-labs/client@latest` when no global
-binary is available. Those version numbers do not describe the new
-`@aomi-labs/cli` package, now at 2.x. Check your
-installed skill's `SKILL.md` before using its fallback command or interpreting
-its version check. Client 0.10.0 contains only a deprecated CLI shim and needs
-the separate CLI package installed.
+Use `npx @aomi-labs/cli` if you need to run the CLI without a global install. Check that the installed skill permits this command.
 
 ## Transaction workflow
 
-Ask your coding agent for a read or transaction in plain language. The skill turns that request into explicit CLI steps:
+Ask your coding agent to prepare a transaction. Review the commit it returns.
 
 ```bash
-aomi chat "swap 1 ETH for USDC" \
-  --new-session \
-  --public-key 0xYourAddress \
-  --chain 1
+aomi chat --new "Prepare a swap of 1 ETH for USDC on Ethereum"
 aomi tx list
-aomi tx simulate <action-id>
-aomi tx sign <action-id>
+aomi tx review <commit-id>
 ```
 
-The skill treats a quote or chat answer as different from a pending Action. It lists the current Action before signing and simulates dependent EVM execution Actions together.
-
-Local CLI execution uses the configured wallet key. Account abstraction is prepared in the backend lane. The `--aa` and `--eoa` flags only assert the kind of the pending Action; the skill does not select an AA provider or implementation from the signing command.
+Check the sender, chain, recipient, fees and simulated effects. A quote alone gives you nothing to sign. If you have a local signer and approve the exact request, run `aomi tx sign <commit-id>`. See [Transactions and signing](/reference/client-cli/transactions-and-signing).
 
 ## Security boundary
 
@@ -83,18 +70,14 @@ The older client-packaged `aomi-transact` manifest declares `risk_tier: L2`
 because it can sign and broadcast onchain transactions. Its documented default
 permissions are narrow:
 
-- shell commands are limited to `aomi` and `npx @aomi-labs/client@latest`;
+- shell commands are limited to the commands listed in the installed manifest.
 - file reads and writes are limited to `~/.aomi/`, with identity files denied;
 - network access is limited to `aomi.chat` in the manifest;
 - no MCP tools are granted by the skill;
 - credential setup and transaction signing require an explicit user request;
 - the procedure lists a pending Action and simulates dependent EVM steps before signing.
 
-The CLI package move does not change an installed skill's allowlist. Use its
-current manifest as the authority; do not assume its old `npx` permission also
-permits `npx @aomi-labs/cli@next`.
-
-The CLI can also contact a user-supplied `--rpc-url` during wallet execution. Review that endpoint and the prepared Action before authorizing a signing run.
+The CLI can also contact a user-supplied `--rpc-url` during wallet execution. Review that endpoint and the prepared transaction before authorizing a signing run.
 
 The skill never invents or echoes a credential value. `aomi secrets add` sends a temporary secret value to the Aomi backend and stores only its handle locally, so the backend becomes part of the credential's trust boundary. Persistent person secrets for a package use a separate Account API and never return saved values.
 
@@ -104,7 +87,7 @@ The skill never invents or echoes a credential value. `aomi secrets add` sends a
 | ------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Control plane      | Instructions drive local CLI or build tools.                                 | A Streamable HTTP client connects to one Aomi server. |
 | Installation       | Install the repository or Codex plugin bundle.                               | Add one URL. Use OAuth for account tools.                                   |
-| Transaction review | `aomi-transact` reviews and executes a local CLI Action with a local signer. | Review a Build, retrieve transactions or commit with Aomi.           |
+| Transaction review | `aomi-transact` guides local transaction review and signing. | Review a Build, retrieve transactions or commit with Aomi.           |
 | State              | Local CLI records plus backend Agent sessions.                               | Hosted sessions or direct programs.             |
 | Best fit           | Guided transaction procedures and package authoring.                         | Hosted turns or custom programs from any MCP client.  |
 
@@ -122,7 +105,7 @@ npx skills add aomi-labs/aomi-sdk --skill package-builder
 Then update the CLI independently if you use `aomi-transact`:
 
 ```bash
-npm install -g @aomi-labs/cli@next
+npm install -g @aomi-labs/cli
 aomi --help
 ```
 
