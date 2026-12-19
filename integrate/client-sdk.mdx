@@ -1,158 +1,231 @@
 ---
-title: "TypeScript client"
-sidebarTitle: "Client SDK"
-description: "Sign in, run code or chat with an agent wallet, simulate anonymously and choose how to finish a Build."
+title: "Client SDK"
+description: "Install @aomi-labs/client, configure authentication, produce and inspect Builds, and finish with reviewUrl, retrieve, or commit."
 ---
 
-Use one client for conversation and code. Choose `chat` when you want Aomi to plan the steps. Choose `run` when your application already has a program. Both can return Builds to inspect before paying or signing. For another language, start with [HTTP code mode](/integrate/code-mode).
-
-Use version 5.0.4 or later of `@aomi-labs/client`.
+`@aomi-labs/client` is the unified TypeScript client for chat, threads, direct tool calls, programs, Builds, agent wallets, and commits.
 
 ```bash
 npm install @aomi-labs/client
-npm install -D tsx @types/node
 ```
 
-## Sign in with an agent wallet
+For full runnable scripts covering every flow below, see [`aomi-labs/example`](https://github.com/aomi-labs/example).
 
-Use a [device OAuth client](/integrate/authentication) for a CLI or backend that acts for a user. This example assumes the user has an [agent wallet](/integrate/agent-wallets). Set `AOMI_WALLET_ID` to the UUID your application saved when creating it.
+## One client, five auth modes
+
+Create a single `Aomi` instance and pass the `auth` strategy that matches your caller. Omit `baseUrl` to target production (`https://aomi.chat`).
 
 ```ts
-import { Aomi, oauth } from "@aomi-labs/client";
+import { Aomi, bearer, oauth, projectKey, wallet } from "@aomi-labs/client";
 
-const aomi = new Aomi({
-  baseUrl: "https://staging.aomi.chat",
+// 1. Anonymous guest — search, simulate, chat, and pay with x402
+const guest = new Aomi();
+
+// 2. OAuth device flow (CLI / bot / backend) — or browser OAuth with redirectUri
+const cli = new Aomi({
   auth: oauth({
-    clientId: process.env.AOMI_OAUTH_CLIENT_ID,
-    onCode: ({ url, code }) => console.log("Open", url, "and enter", code),
+    onVerification: ({ verificationUriComplete, userCode }) =>
+      console.log(`Open ${verificationUriComplete} (${userCode})`),
   }),
 });
-const { wallets, pause_all } = await aomi.account.wallets.agentWallets();
-const wallet = wallets.find(w => w.id === process.env.AOMI_WALLET_ID);
-if (!wallet || pause_all) throw new Error("Agent wallet unavailable");
 
-const trader = aomi.withWallet(wallet);
-const thread = trader.thread();
-const answer = await thread.send("Which chains do you support?");
-console.log(answer.reply);
-const result = await thread.run({ program: 'r={"ok":true}\nreturn $r' });
-console.log(result.value);
+// 3. Wallet sign-in (SIWE / SIWS) — proves identity only
+const siwe = new Aomi({ auth: wallet(signer) });
+
+// 4. Existing bearer token
+const svc = new Aomi({ auth: bearer(process.env.AOMI_TOKEN!) });
+
+// 5. Server project key — backend pays for customer Builds (server only)
+const backend = new Aomi({ auth: projectKey(process.env.AOMI_PROJECT_KEY!) });
 ```
 
-A pinned client shares the original login and selects the same wallet for `chat`, `run`, `call`, `tx` and threads. A paused or archived wallet, a conflicting selection or an explicit sender override fails. To change an existing thread's default wallet, call `aomi.account.wallets.use(wallet, { thread: threadId })` outside the pinned client and reopen the thread.
+| Auth mode | Identity | Typical use |
+| --- | --- | --- |
+| `new Aomi()` | Anonymous guest | Trying Aomi, public chat, simulations, `x402` checkout |
+| `oauth(...)` | Signed-in user account | CLIs, bots, services (device flow) or provisioned web apps (browser PKCE) |
+| `wallet(signer)` | Signed-in user account | Wallet-native sign-in (SIWE / SIWS); sign-in only, not tx signing |
+| `bearer(token)` | Caller's existing token | Services receiving an already-issued `/v1` bearer |
+| `projectKey(key)` | Developer project | Server backends paying for customer Builds (`method: "project"`) |
 
-For a one-off conversation, call `const turn = trader.chat(message)`. Iterate `turn.steps()` for progress, or call `turn.interrupt()` to stop. Await the turn for its reply, Builds and pending commits. A pending commit already exists. Review it directly instead of starting another checkout.
+See [Authentication](/integrate/authentication) for grant persistence (`AomiOAuthGrantStore`), partner agents, and account credits.
 
-### Bring existing credentials
+## Three ways to produce a Build
 
-| What you have | What to pass |
-| --- | --- |
-| Saved device grants | `auth: oauth({ clientId, initial: grants, store, onCode })` for SDK-managed refresh |
-| A browser integration | Use the [browser OAuth flow](/integrate/authentication) with a registered redirect URI |
-| An externally issued REST bearer | `auth: bearer(token)` on your server. It must cover the requested resource and does not refresh |
-| An EVM or Solana sign-in wallet | `auth: wallet(signer)` for session sign-in. Use REST OAuth for account-funded code mode |
-| A private Agent key | `apiKey` for that Agent |
-| A server project key | `auth: projectKey(key)` for customer Builds |
+Every entry point returns a result carrying zero or more `Build` objects (`result.builds` or `result.singleBuild()`):
 
-Keep MCP credentials in the MCP client. An OAuth scope permits a request. The grant's budget limits payment, and wallet policy controls signing. These are separate decisions.
+<Tabs>
+  <Tab title="Intent (chat & threads)">
+    Let Aomi choose the tools and assemble the transactions:
 
-## Quickstart
+    ```ts
+    const result = await aomi.chat("Swap 10 USDC to ETH on Base");
+    const build = result.singleBuild();
+    ```
 
-To try two guest turns, run this script with `npx tsx example.mts`. Guest chat uses the environment's model allowance.
+    Use `aomi.thread()` for multi-turn conversations. See [Chat and threads](/integrate/chat-and-threads).
+  </Tab>
+  <Tab title="Direct call or raw tx">
+    Call one catalog tool or simulate raw calldata directly:
+
+    ```ts
+    const result = await aomi.tx(
+      { chain: 8453, to: contract, data: calldata, value: "0" },
+      { sender },
+    );
+    const build = result.singleBuild();
+    ```
+
+    Or call a named catalog tool with `aomi.call("evm_stage_tx", { ... }, { sender, simulate: "evm" })`.
+  </Tab>
+  <Tab title="Code mode (programs)">
+    Run a multi-step program in Aomi's sandbox:
+
+    ```ts
+    const result = await aomi.run({
+      sender,
+      program: `
+        a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD value="0" data="0x" description="Zero-value transfer")
+        evm_simulate steps=$a.steps
+      `,
+    });
+    const build = result.singleBuild();
+    ```
+
+    See [Code mode](/integrate/code-mode) for catalog search, DSL details, and direct HTTP usage.
+  </Tab>
+</Tabs>
+
+Scope any of these to an Aomi-managed wallet with `aomi.withWallet(wallet)`:
 
 ```ts
-import { Aomi } from "@aomi-labs/client";
-
-const aomi = new Aomi();
-const thread = aomi.thread();
-const first = await thread.send("Which chains do you support?");
-console.log(first.reply);
-const second = await thread.send("Which of those use an EVM wallet?");
-console.log(second.reply);
+const scoped = aomi.withWallet(agentWallet);
+const result = await scoped.chat("Swap 10 USDC to ETH on Base");
 ```
 
-## Simulate anonymously
+## Inspect a Build (free)
 
-Run this as `npx tsx example.mts` with `SENDER` set to an EVM address. It simulates a zero-value transfer on Base and stops before checkout.
+Inspecting a `Build` never charges a fee, signs, or broadcasts. Always check `effects`, `fees`, `price`, `policy`, and `actions` before checking out:
 
 ```ts
-import { Aomi } from "@aomi-labs/client";
-
-const sender = process.env.SENDER;
-if (!sender) throw new Error("Set SENDER");
-const client = new Aomi({ baseUrl: "https://staging.aomi.chat" });
-const result = await client.tx(
-  { chain: 8453, to: "0x000000000000000000000000000000000000dEaD", value: "0" },
-  { sender },
-);
-const build = result.singleBuild();
-console.log(build.effects, build.price, build.actions);
+console.log({
+  state: build.state,         // "ready" | "purchased" | "committed" | "expired"
+  chain: build.chain,
+  sender: build.sender,
+  signer: build.signer,       // { address, custody: "external" | "aomi", ... }
+  effects: build.effects,     // simulated balance & approval diffs
+  fees: build.fees,           // estimated gas & protocol fees
+  price: build.price,         // { asset: "USDC", amount, amountAtomic }
+  policy: build.policy,       // { passes, blocked_by, fix, guard }
+  actions: build.actions,     // { retrieve, review, commit } — each { available, reason }
+});
 ```
 
-Use `client.tools.search("swap")`, `client.tools.get(name)` and `client.tools.dsl()` for discovery. Pass the descriptor to `client.call(tool, args)` to check its input schema. Core stage tools simulate automatically. For a package returning staged steps, specify `{ simulate: "evm" }` or `{ simulate: "svm" }`. Include the simulation step yourself in a [program](/integrate/code-mode) or JSON plan passed to `run`.
-
-A read can return just `result.value`. Check `result.builds` for multiple proposals. `singleBuild()` throws unless there is exactly one.
-
-## Choose who pays and signs
-
-Check the sender, network, effects, price and expiry against the user's order. Read `build.actions` for reasons an action is unavailable. The server checks authorization and wallet policy again at checkout.
-
-- **Anonymous**. Inspect the `PaymentRequired.x402` challenge. Verify the payment network, asset and recipient independently before passing `x402(wallet, { network, asset, payTo })` as the payment method. Staging can offer mainnet payments. You can also send the private review URL to the intended reviewer.
-- **Signed-in user**. Use `{ method: "credits", maxPrice: "0.05" }` under a budgeted REST grant. Read requires `aomi:read`, retrieve requires `aomi:act` and commit requires `aomi:execute`.
-- **Your service**. Use a project key on your backend to retrieve unsigned transactions for an external wallet.
-
-For an eligible managed Build, get the user's approval of the reviewed terms before calling commit. An Instant connection may sign and broadcast immediately. An Ask connection waits for approval. Approve only the exact version the user reviewed and only if that client is permitted to approve it.
+Use `build.actions` to check what is allowed before calling a finish method:
 
 ```ts
-const payment = { method: "credits", maxPrice: "0.05" } as const;
-if (build.actions.commit.available && approved) {
-  const commit = await build.commit({ payment });
-  try {
-    await saveCommitRef(commit.ref);
-    if (commit.state === "awaiting_approval") {
-      if (commit.signUrl) showApprovalLink(commit.signUrl);
-    } else {
-      console.log(await commit.settled());
-    }
-  } finally {
-    commit.close();
-  }
+if (!build.actions.retrieve.available) {
+  throw new Error(build.actions.retrieve.reason);
 }
 ```
 
-Supply `saveCommitRef` and `showApprovalLink` in your application. Only show a private approval link to the intended user. Use `aomi.commits.get(ref)` to reopen the same commit after approval. `commit.settled()` waits for the full source batch, and rejects if a member fails. A bridge destination requires a separate delivery check.
+## Finish a Build (three paths)
 
-## Pay for customer Builds from your backend
+### 1. Human review (`build.reviewUrl`)
 
-Create a key in [production](https://aomi.chat/settings/projects) or [staging](https://staging.aomi.chat/settings/projects). Set the daily USDC limit and save the one-time secret in server storage. Rotation preserves the project, purchases and usage. Revocation disables the key.
+When a human should inspect effects and approve payment/signing in Aomi's UI, hand them `build.reviewUrl` (keep its URL fragment intact; share only with the intended reviewer):
 
 ```ts
-import { Aomi, projectKey } from "@aomi-labs/client";
-
-const backend = new Aomi({
-  baseUrl: "https://staging.aomi.chat",
-  auth: projectKey(process.env.AOMI_PROJECT_KEY!),
-});
-const result = await backend.tx(
-  { chain: 8453, to: order.recipient, value: order.valueWei },
-  { sender: order.customerAddress, idempotencyKey: order.id },
-);
-const build = result.singleBuild();
-if (!build.actions.retrieve.available) throw new Error(build.actions.retrieve.reason);
-await verifyEffectsAgainstOrder(build.effects, order);
-const purchase = await build.retrieve({
-  payment: { method: "project", maxPrice: "0.05" },
-});
+if (build.actions.review.available && build.reviewUrl) {
+  console.log("Review and sign:", build.reviewUrl);
+}
 ```
 
-Your application supplies the authenticated customer's order and `verifyEffectsAgainstOrder`. Reject unexpected recipients, amounts, networks or approvals. Bind each Build ID to its order and return `purchase.transactions` only to that customer. Their wallet signs. Keep `purchase.receipt` for reconciliation.
+### 2. External wallet (`build.retrieve()`)
 
-## Recover after a disconnect
+Buy the unsigned transactions so your user's external wallet can verify, sign, and broadcast them. Always pass an explicit `payment` with a hard `maxPrice` cap in USDC:
 
-Keep `build.exportHandle()` in secret storage. An anonymous capability grants access to the entire run. Restore with `client.builds.restore(handle)`. To replay a run, pass the original inputs and idempotency key with `replay: handle`. The key alone cannot recover a lost anonymous capability. A replay restores Builds and may omit the original value.
+```ts
+import { x402 } from "@aomi-labs/client";
 
-After a lost checkout response, refresh the Build before retrying. An authorized owner can recover a purchase without paying twice. For an account or project, use `client.builds.get(id)` with the original identity.
+// Paid by signed-in user credits
+const purchase = await build.retrieve({
+  payment: { method: "credits", maxPrice: "0.05" },
+});
 
-## Check compatibility
+// Paid by your server's projectKey
+const backendPurchase = await build.retrieve({
+  payment: { method: "project", maxPrice: "0.05" },
+});
 
-Set `baseUrl` to the Portal origin. Code mode selects the corresponding API host for production and staging. For self-hosted services set `apiBaseUrl` explicitly when the two origins differ. Keep credentials and Build handles in their original environment.
+// Paid via x402 (works anonymously)
+const x402Purchase = await build.retrieve({
+  payment: {
+    method: x402(payerWallet, { network: "base", asset: "USDC" }),
+    maxPrice: "0.05",
+  },
+});
+
+console.log(purchase.transactions, purchase.receipt);
+```
+
+### 3. Aomi-managed agent wallet (`build.commit()`)
+
+When the Build targets an Aomi-managed wallet (`aomi.withWallet(wallet)`), commit executes it under that wallet's Ask/Instant policy:
+
+```ts
+const commit = await build.commit({
+  payment: { method: "credits", maxPrice: "0.05" },
+});
+
+try {
+  const settled = await commit.settled();
+  console.log(settled.state, settled.transaction_url);
+} finally {
+  commit.close();
+}
+```
+
+See [Agent wallets](/integrate/agent-wallets) and [Signing and commits](/integrate/signing-and-commits) for Ask vs Instant approvals, persisting `commit.ref`, and `ExpectedCalls` verification.
+
+## Commit lifecycle (six stages)
+
+A managed commit moves through six distinct stages:
+
+| Stage | What happens |
+| --- | --- |
+| **1. Payment** | Build checkout price is paid once per `(build.id, build.digest)` |
+| **2. Approval** | Satisfied immediately in **Instant** mode, via `commit.approve()` in **Ask in your app**, or by the owner in **Ask on Aomi** |
+| **3. Signature** | Aomi signs with the agent wallet key inside its policy rules |
+| **4. Submission** | Signed transaction(s) are broadcast to the source network |
+| **5. Settlement** | `await commit.settled()` resolves once every member of the source batch confirms onchain |
+| **6. Delivery** | Cross-chain bridge or protocol destination delivery completes separately after source settlement |
+
+<Note>
+  `commit.settled()` confirms source-chain settlement only. For cross-chain bridges, track destination delivery separately.
+</Note>
+
+## Handle errors
+
+SDK operations reject with typed `AomiError` instances (and subclasses such as `AomiOAuthError`, `CommitSettleError`, and `AomiApiError`). Match on `err.code`:
+
+| `err.code` | When | Next step |
+| --- | --- | --- |
+| `payment_required` | Priced Build checked out without an accepted `payment` | Inspect `build.price` and retry with `payment: { method, maxPrice }` |
+| `price_exceeds_max` | Build price is above your `maxPrice` | Show the quoted `build.price.amount` to the user before raising `maxPrice` |
+| `policy_blocked` | Wallet rule or transaction guard blocked the Build | Read `build.policy.blocked_by` and `build.policy.fix` |
+| `build_expired` | Build TTL elapsed before checkout | Re-run the simulation to get a fresh Build |
+| `commit_stale` | Commit changed since you read `commit.review` | Re-read `commit.view` / `commit.review` and re-confirm with the user |
+| `insufficient_scope` | Guest or OAuth token lacks required permission (`aomi:act` / `aomi:execute`) | Sign in with OAuth carrying the required scope |
+| `turn_failed` | Agent turn failed before completing | Inspect `err.message`; retry or start a new turn |
+| `rate_limited` | HTTP `429` | Respect `Retry-After` before retrying |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Chat and threads" icon="comments" href="/integrate/chat-and-threads">
+    Run single turns, stream tool steps, continue threads, and inspect proposed Builds.
+  </Card>
+  <Card title="Integration recipes" icon="book-open" href="/integrate/recipes">
+    Six end-to-end journeys for agent wallets, anonymous runs, x402, human review, browser apps, and funded backends.
+  </Card>
+</CardGroup>

@@ -1,59 +1,173 @@
 ---
 title: "Integration recipes"
-description: "Copy practical Agent, Pipeline, OAuth, wallet, React, and widget patterns into an Aomi integration."
+description: "Six end-to-end journeys covering every combination of identity, payer, and signer with @aomi-labs/client."
 ---
 
-Recipes are runnable developer integrations. For examples of products already built with Aomi, see [Case studies](/examples/overview).
+Every journey below uses the same `@aomi-labs/client` (`npm install @aomi-labs/client`) and varies only **Identity**, **Payer**, and **Signer**.
 
-## Headless TypeScript
+For full runnable scripts with environment setup, see [`aomi-labs/example`](https://github.com/aomi-labs/example).
 
-<CardGroup cols={2}>
-  <Card title="Guest Agent" icon="message" href="/integrate/client-sdk#quickstart">
-    Make two stateful Node.js turns without configuring OAuth.
-  </Card>
-  <Card title="Agent events" icon="wave-square" href="/integrate/agent#observe-a-run">
-    Follow tool calls and read the agent's reply.
-  </Card>
-  <Card title="Simulate a transfer" icon="diagram-project" href="/integrate/client-sdk#simulate-anonymously">
-    Simulate a transfer and review the effects before checkout.
-  </Card>
-  <Card title="Device OAuth" icon="key" href="/integrate/authentication#oauth-for-a-service-or-cli">
-    Authorize a CLI, bot, or server process with a public client.
-  </Card>
-  <Card title="Agent wallets" icon="wallet" href="/integrate/agent-wallets">
-    Give each agent its own wallet, fund it and trade from it.
-  </Card>
-</CardGroup>
+## 1. Signed-in agent wallet
 
-## Signing and UI
+- **Identity:** User account (`oauth` device flow)
+- **Payer:** User credits (`method: "credits"`)
+- **Signer:** Aomi-managed agent wallet (`build.commit()`)
 
-<CardGroup cols={2}>
-  <Card title="Manual wallet approval" icon="signature" href="/integrate/actions-and-signing#review-an-agent-request">
-    Keep the request visible and resolve it only after user approval.
-  </Card>
-  <Card title="Custom React UI" icon="react" href="/integrate/ui/headless-library">
-    Compose your own chat, thread, and action components.
-  </Card>
-  <Card title="Widget integration" icon="window" href="/integrate/ui/widget">
-    Embed the complete interface with origin-bound authentication.
-  </Card>
-  <Card title="Raw HTTP" icon="code" href="/api-reference/agent">
-    Use exact-resource OAuth from a non-TypeScript service.
-  </Card>
-</CardGroup>
+```ts
+import { Aomi, oauth } from "@aomi-labs/client";
 
-## Runnable source
+const aomi = new Aomi({
+  auth: oauth({
+    onVerification: ({ verificationUriComplete, userCode }) =>
+      console.log(`Open ${verificationUriComplete} (${userCode})`),
+  }),
+});
 
-The Aomi repository contains complete examples under [`examples/headless`](https://github.com/aomi-labs/aomi/tree/main/examples/headless):
+const { wallets } = await aomi.account.wallets.agentWallets();
+const scoped = aomi.withWallet(wallets[0]);
 
-- `src/agent/guest.ts`
-- `src/pipeline/guest.ts`
-- `src/walkthrough.ts`
-- `src/oauth/device.ts`
-- `src/oauth/supplied-token.ts`
-- `src/oauth/agent-wallet.ts`
-- `src/wallet-terminal.ts`
+const result = await scoped.chat("Swap 10 USDC to ETH on Base");
+const build = result.singleBuild();
 
-Runnable embeds live at [`examples/embed-vite`](https://github.com/aomi-labs/aomi/tree/main/examples/embed-vite) and [`examples/embed-next`](https://github.com/aomi-labs/aomi/tree/main/examples/embed-next).
+const commit = await build.commit({
+  payment: { method: "credits", maxPrice: "0.05" },
+});
+const settled = await commit.settled();
+console.log(settled.state, settled.transaction_url);
+commit.close();
+```
 
-Use the tag matching your installed `@aomi-labs/client` version. Avoid copying examples from an unreleased branch into production code.
+## 2. Try it anonymously
+
+- **Identity:** Anonymous guest (`new Aomi()`)
+- **Payer:** None (free to simulate and inspect)
+- **Signer:** Human reviewer via `build.reviewUrl`
+
+```ts
+import { Aomi } from "@aomi-labs/client";
+
+const aomi = new Aomi();
+const result = await aomi.chat("Prepare a supply of 100 USDC to Aave on Base");
+const build = result.singleBuild();
+
+console.log(build.effects, build.price);
+if (build.actions.review.available && build.reviewUrl) {
+  console.log("Review and sign:", build.reviewUrl);
+}
+```
+
+## 3. Own AI, own wallet (x402)
+
+- **Identity:** Anonymous guest (`new Aomi()`)
+- **Payer:** Onchain `x402` payer (`x402(payerWallet, ...)`)
+- **Signer:** External wallet (`build.retrieve()`)
+
+```ts
+import { Aomi, x402 } from "@aomi-labs/client";
+
+const aomi = new Aomi();
+const run = await aomi.run({
+  sender: userAddress,
+  program: `
+    a=$(evm_stage_tx chain_id=8453 to=${contract} value="0" data="${calldata}" description="Contract call")
+    evm_simulate steps=$a.steps
+  `,
+});
+
+const build = run.singleBuild();
+const purchase = await build.retrieve({
+  payment: {
+    method: x402(payerWallet, { network: "base", asset: "USDC" }),
+    maxPrice: "0.05",
+  },
+});
+
+// Verify calldata, then sign & broadcast purchase.transactions with your wallet
+console.log(purchase.transactions, purchase.receipt);
+```
+
+## 4. Human review handoff
+
+- **Identity:** Guest or OAuth
+- **Payer:** Reviewer pays at checkout if priced
+- **Signer:** Human reviewer in Aomi (`build.reviewUrl`)
+
+```ts
+import { Aomi } from "@aomi-labs/client";
+
+const aomi = new Aomi();
+const run = await aomi.tx(
+  { chain: 8453, to: contract, data: calldata, value: "0" },
+  { sender: reviewerAddress },
+);
+
+const build = run.singleBuild();
+if (build.actions.review.available && build.reviewUrl) {
+  // Preserve the URL fragment; share only with the intended reviewer
+  await notifyReviewer(build.reviewUrl, build.effects);
+}
+```
+
+## 5. Web app for a user's own wallet
+
+- **Identity:** Signed-in user (browser OAuth PKCE or [Widget](/integrate/ui/widget))
+- **Payer:** User credits (`method: "credits"`)
+- **Signer:** User's browser wallet (`build.retrieve()` → Wagmi / Viem)
+
+```ts
+import { Aomi, oauth } from "@aomi-labs/client";
+
+const aomi = new Aomi({
+  auth: oauth({
+    clientId: import.meta.env.VITE_AOMI_CLIENT_ID,
+    redirectUri: `${window.location.origin}/auth/callback`,
+  }),
+});
+
+const result = await aomi.chat("Swap 25 USDC to ETH on Base", {
+  userState: { address: connectedAddress, chain_id: 8453, is_connected: true },
+});
+
+const build = result.singleBuild();
+const purchase = await build.retrieve({
+  payment: { method: "credits", maxPrice: "0.05" },
+});
+await sendWithBrowserWallet(purchase.transactions);
+```
+
+## 6. Funded backend for customers
+
+- **Identity:** Developer project (`projectKey`, server only)
+- **Payer:** Developer project budget (`method: "project"`)
+- **Signer:** Customer's external wallet (`build.retrieve()`)
+
+```ts
+import { Aomi, projectKey } from "@aomi-labs/client";
+
+// Server-side only — never expose AOMI_PROJECT_KEY in browser code
+const aomi = new Aomi({
+  auth: projectKey(process.env.AOMI_PROJECT_KEY!),
+});
+
+const run = await aomi.tx(
+  { chain: 8453, to: contract, data: calldata, value: "0" },
+  { sender: customerAddress },
+);
+
+const build = run.singleBuild();
+const purchase = await build.retrieve({
+  payment: { method: "project", maxPrice: "0.05" },
+});
+
+// Return purchase.transactions to your frontend for the customer to verify & sign
+return { transactions: purchase.transactions, effects: build.effects };
+```
+
+## UI & MCP guides
+
+| If you need… | Go to |
+| --- | --- |
+| Drop-in React widget | [Widget](/integrate/ui/widget) |
+| Custom React UI hooks | [Headless React library](/integrate/ui/headless-library) |
+| Claude Code, Cursor, or Codex | [MCP setup](/guides/mcp) |
+| Terminal CLI | [Client CLI](/reference/client-cli) |
