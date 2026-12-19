@@ -1,0 +1,131 @@
+---
+title: "Signing and commits"
+description: "Sign with an external wallet, send a human reviewUrl, or commit through an Aomi-managed wallet — and verify calldata before signing."
+---
+
+Every `Build` finishes in one of three ways depending on who holds the signing key:
+
+| Signing path | Method | When to use |
+| --- | --- | --- |
+| **Human review** | `build.reviewUrl` | Hand a reviewer a link to inspect effects and approve payment/signing in Aomi |
+| **External wallet** | `build.retrieve({ payment })` | Your user's wallet (Viem, Wagmi, Solana wallet) verifies, signs, and broadcasts |
+| **Aomi-managed wallet** | `build.commit({ payment })` | An [agent wallet](/integrate/agent-wallets) signs inside its Ask/Instant policy rules |
+
+## External wallet (`build.retrieve()`)
+
+Simulate with the external address that will sign, inspect the `Build` (free), check `build.actions.retrieve.available`, and retrieve unsigned transactions with an explicit `payment`:
+
+```ts
+const simulation = await aomi.tx(
+  { chain: 8453, to: contract, data: calldata, value: "0" },
+  { sender },
+);
+const build = simulation.singleBuild();
+
+if (!build.actions.retrieve.available) {
+  throw new Error(build.actions.retrieve.reason);
+}
+
+renderReview(build.effects, build.price, build.policy);
+
+if (await userApproved()) {
+  const purchase = await build.retrieve({
+    payment: { method: "credits", maxPrice: "0.05" },
+  });
+  await verifyAndSign(purchase.transactions);
+}
+```
+
+Always decode the retrieved transactions and verify the target address, calldata, and value against your application's approved order before prompting the wallet.
+
+### Attach a Viem signer for durable commits
+
+If your app signs durable `CommitHandle` items from chat turns using a connected Viem `WalletClient`, install Viem alongside the client and pass `viemSigner`:
+
+```bash
+npm install @aomi-labs/client viem
+```
+
+```ts
+import { Aomi } from "@aomi-labs/client";
+import { viemSigner } from "@aomi-labs/client/viem";
+
+const aomi = new Aomi({
+  signer: { evm: viemSigner(walletClient) },
+});
+```
+
+<Note>
+  Passing `signer` executes commits locally when you call `commit.sign()`. It is separate from account sign-in (`auth: wallet(signer)`) and does not grant unattended signing.
+</Note>
+
+## Durable commits and recovery
+
+When a turn returns `result.commits` (or when you call `build.commit()`), persist `commit.ref` so your app can recover after a disconnect or restart:
+
+```ts
+for (const commit of result.commits) {
+  try {
+    await saveCommitRef(commit.ref);
+    const current = commit.next;
+    const review = current.review;
+    if (!review || !current.canSign()) continue;
+    if (await showApprovalUI(review)) {
+      await current.sign();
+    }
+  } finally {
+    commit.close();
+  }
+}
+```
+
+- Reading `current.review` records the reviewed version for `sign()` / `approve()`. If the commit changes on the server, the SDK rejects with `commit_stale` instead of signing stale data.
+- Reopen any persisted commit with `await aomi.commits.get(ref)`.
+- Decline a commit on the server with `await commit.reject()`.
+- For ordered batches, review each member via `commit.next` and wait for full source-chain confirmation with `await commit.settled()`. Always call `commit.close()` when finished.
+- Track cross-chain bridge delivery separately — `commit.settled()` confirms source-chain settlement only.
+
+## Verify before you sign
+
+A passing simulation proves what happened against simulated state, not that the calldata matches your app's intent. Use `ExpectedCalls` inside your approval flow to assert the exact contract, ABI function, arguments, and value before signing:
+
+```ts
+import { ExpectedCalls, type CommitHandle } from "@aomi-labs/client";
+import { parseAbi, type Address, type Hex } from "viem";
+
+async function signRegistration(
+  current: CommitHandle,
+  registry: Address,
+  root: Hex,
+) {
+  const expected = new ExpectedCalls({
+    chainId: 8453,
+    to: registry,
+    abi: parseAbi(["function registerRoot(bytes32 root)"]),
+    functionName: "registerRoot",
+    args: [root],
+    value: 0n,
+  });
+
+  const review = current.review;
+  if (review?.type !== "execute_evm" || !current.canSign()) {
+    throw new Error("Expected a signable EVM transaction");
+  }
+
+  expected.assert(review);
+  if (await showApprovalUI(review)) {
+    await current.sign();
+  }
+}
+```
+
+`expected.assert(review)` throws on any mismatch. Even after verification passes, require explicit user approval before signing.
+
+## Security checklist
+
+- Never store a private key in browser code or client bundles.
+- Verify that the active wallet address matches `build.sender`.
+- Treat unattended signing (agent wallet **Instant** mode) as an explicit, owner-approved policy decision.
+- Keep caller identity (`auth`), acting wallet (`withWallet` / `sender`), payer (`payment`), and signing authority separate.
+
+Read [Transaction safety](/security/transaction-safety) for the broader guard and policy model.

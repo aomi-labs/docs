@@ -52,13 +52,13 @@
             "group": "Integrate Aomi",
             "icon": "code",
             "pages": [
-              "integrate/code-mode",
+              "integrate/overview",
               "integrate/client-sdk",
-              "integrate/choose-surface",
-              "integrate/agent",
+              "integrate/chat-and-threads",
+              "integrate/code-mode",
               "integrate/authentication",
               "integrate/agent-wallets",
-              "integrate/actions-and-signing",
+              "integrate/signing-and-commits",
               "integrate/recipes",
               {
                 "group": "UI integrations",
@@ -412,7 +412,7 @@
     },
     {
       "source": "/integrate/typescript/agent",
-      "destination": "/integrate/agent"
+      "destination": "/integrate/chat-and-threads"
     },
     {
       "source": "/integrate/typescript/pipeline",
@@ -436,7 +436,7 @@
     },
     {
       "source": "/integrate/api/agent",
-      "destination": "/integrate/agent"
+      "destination": "/integrate/chat-and-threads"
     },
     {
       "source": "/integrate/api/pipeline",
@@ -451,12 +451,20 @@
       "destination": "/integrate/client-sdk"
     },
     {
-      "source": "/integrate/overview",
-      "destination": "/integrate/client-sdk"
+      "source": "/integrate",
+      "destination": "/integrate/overview"
     },
     {
-      "source": "/integrate",
-      "destination": "/integrate/client-sdk"
+      "source": "/integrate/choose-surface",
+      "destination": "/integrate/overview"
+    },
+    {
+      "source": "/integrate/agent",
+      "destination": "/integrate/chat-and-threads"
+    },
+    {
+      "source": "/integrate/actions-and-signing",
+      "destination": "/integrate/signing-and-commits"
     },
     {
       "source": "/trade",
@@ -600,7 +608,7 @@
     },
     {
       "source": "/reference/sessions",
-      "destination": "/integrate/agent#manage-threads"
+      "destination": "/integrate/chat-and-threads#manage-threads"
     },
     {
       "source": "/reference/simulation",

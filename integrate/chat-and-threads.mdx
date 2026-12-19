@@ -1,0 +1,133 @@
+---
+title: "Chat and threads"
+description: "Send a message with aomi.chat(), continue conversations with aomi.thread(), stream tool steps, and review proposed Builds."
+---
+
+Use `aomi.chat()` for a single turn and `aomi.thread()` when you want multi-turn memory or to mix chat and code mode in the same conversation. Both `aomi.chat()` and `thread.send()` return an awaitable `Turn`.
+
+For direct HTTP endpoints without TypeScript, see the [Agent REST API](/api-reference/agent).
+
+## Run a turn
+
+```ts
+import { Aomi } from "@aomi-labs/client";
+
+const aomi = new Aomi();
+const result = await aomi.chat("Which chains do you support?");
+console.log(result.reply, result.threadId);
+```
+
+Awaiting a `Turn` returns a `TurnResult`:
+
+- `state`: `"completed"`, `"interrupted"`, or `"awaiting_approval"`. A failed turn rejects with `AomiError` (`code: "turn_failed"`).
+- `reply`: the agent's final response text.
+- `builds`: any staged, uncommitted `Build` proposals produced during the turn (use `result.singleBuild()` when you expect exactly one).
+- `commits`: pending `CommitHandle` items waiting for signature or approval.
+- `threadId`: identifier you can pass back to `aomi.thread(threadId)`.
+
+## Stream tool steps
+
+Keep the `Turn` handle before awaiting it and iterate `turn.steps()` to observe each tool call as its result arrives:
+
+```ts
+const turn = aomi.chat("Compare USDC lending markets on Base.");
+for await (const step of turn.steps()) {
+  console.log(step.name, step.status);
+}
+const answer = await turn;
+console.log(answer.reply);
+```
+
+Call `await turn.interrupt()` to cancel an in-flight turn (including one waiting on commits).
+
+## Continue a thread
+
+Create a thread with `aomi.thread()` or reopen an existing one with `aomi.thread(threadId)`. The agent keeps context across turns, and you can also run deterministic programs in the same thread with `thread.run()`:
+
+```ts
+const thread = aomi.thread();
+await thread.send("Check my USDC balance on Base.");
+const followUp = await thread.send("Prepare a swap of half to ETH.");
+
+console.log(followUp.reply);
+```
+
+To bind a thread to an Aomi-managed agent wallet, scope the client first:
+
+```ts
+const thread = aomi.withWallet(agentWallet).thread();
+const result = await thread.send("Swap 10 USDC to ETH on Base.");
+```
+
+## Choose an agent or model
+
+Calls go to `aomi/main` by default. Pass `target: { agent }` to talk to a published or partner agent:
+
+```ts
+const result = await aomi.chat("Where should I put 500 USDC?", {
+  target: { agent: "alice/saver" },
+});
+```
+
+A thread keeps the agent chosen on its first turn; switching agents on an existing thread returns `thread_agent_mismatch`.
+
+## Manage threads
+
+```ts
+const { sessions } = await aomi.agent.sessions.list();
+const thread = aomi.thread(sessions[0].session_id);
+
+const history = await thread.history();
+await thread.rename("Base USDC research");
+await aomi.agent.sessions.remove(thread.id);
+```
+
+## Review proposed transactions
+
+When a turn stages transactions, inspect `result.builds` (free) before checking out or sharing `reviewUrl`:
+
+```ts
+const result = await aomi.chat("Prepare a supply of 100 USDC to Aave on Base.");
+
+if (result.builds.length > 0) {
+  const build = result.singleBuild();
+  console.log(build.effects, build.price, build.policy);
+
+  if (build.actions.review.available && build.reviewUrl) {
+    console.log("Review:", build.reviewUrl);
+  }
+}
+```
+
+When a turn returns `state: "awaiting_approval"`, it has already created durable commits in `result.commits`. Review and sign or approve those commits directly — do not start a second checkout for the same Build.
+
+```ts
+for (const commit of result.commits) {
+  try {
+    const settled = await commit.settled();
+    console.log(settled.state, settled.transaction_url);
+  } finally {
+    commit.close();
+  }
+}
+```
+
+See [Signing and commits](/integrate/signing-and-commits) for external-wallet verification (`ExpectedCalls`) and durable commit recovery (`aomi.commits.get(ref)`).
+
+## Handle errors
+
+```ts
+import { AomiError } from "@aomi-labs/client";
+
+try {
+  const result = await aomi.chat("Swap 10 USDC to ETH on Base");
+  if (result.state === "interrupted") {
+    console.log("Turn was interrupted.");
+  }
+} catch (err) {
+  if (err instanceof AomiError) {
+    console.error(err.code, err.message);
+  }
+  throw err;
+}
+```

@@ -34,7 +34,7 @@ sequenceDiagram
 3. **Verify.** Before showing a wallet prompt, the app checks that the transaction targets the registry address, that the calldata decodes to `registerRoot` with the expected root, that it sends no native value, and that the simulation `passed`. Any mismatch stops the flow.
 4. **Sign locally.** Only then does the user's wallet sign. Aomi never holds the key.
 
-The verification step binds the wallet prompt to the app's stated intent. A passed simulation is evidence from the simulated state, not a guarantee about later chain state. The ABI check confirms that the prepared calldata matches the contract call the app meant to make. The code for this check is in [Verify before you sign](/integrate/actions-and-signing#verify-before-you-sign).
+The verification step binds the wallet prompt to the app's stated intent. A passed simulation is evidence from the simulated state, not a guarantee about later chain state. The ABI check confirms that the prepared calldata matches the contract call the app meant to make. The code for this check is in [Verify before you sign](/integrate/signing-and-commits#verify-before-you-sign).
 
 ## Why it is a useful example
 
