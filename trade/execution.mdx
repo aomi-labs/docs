@@ -38,7 +38,7 @@ flowchart LR
 
 ## Driving a trade from the CLI
 
-The `aomi-transact` skill runs this lifecycle for you, but every step maps to a real command. When you want to see the moves, or run them by hand, here is the flow.
+Use the [Aomi Skill](/guides/skills) for HTTP requests from your assistant. To follow the transaction lifecycle in your terminal, use the CLI steps below.
 
 The CLI is one shot per command. Each `aomi` command starts, runs, and exits. Local state remembers the active Agent session and wallet configuration. Pending Actions remain durable in the backend Agent session and `aomi tx list` fetches their current state.
 

@@ -3,9 +3,12 @@
 > Use Aomi to discover tools, run a program and simulate transactions on EVM or Solana. A program returns a value and zero or more Builds. Inspect each Build before paying for unsigned transactions or authorizing a managed wallet. Connect an MCP client, call HTTP from your own code, or publish a package for an agent.
 
 ## Use Aomi
+- [Quickstart](https://aomi.dev/docs/quickstart): read a token symbol on Base without a wallet.
+- [Choose your integration](https://aomi.dev/docs/integrate/choose): choose chat, Code mode or an embedded UI.
+- [MCP Code mode](https://aomi.dev/docs/guides/mcp/code-mode): simulate a transfer with MCP.
 - [TypeScript client](https://aomi.dev/docs/integrate/client-sdk): use TypeScript to simulate, choose a payer and retrieve unsigned transactions.
 - [Code mode](https://aomi.dev/docs/integrate/code-mode): run a program, inspect a Build and choose how to sign.
-- [Introduction](https://aomi.dev/docs/index): what Aomi is, demo clips, and the architecture.
+- [Introduction](https://aomi.dev/docs/index): what Aomi is, entry points and demo clips.
 - [Portal](https://aomi.dev/docs/trade/portal): the hosted chat at aomi.chat — connect a wallet and trade by chat.
 - [Agents with MCP](https://aomi.dev/docs/guides/mcp): connect Claude Code, Cursor, or any MCP client to the Aomi server.
 - [Client CLI](https://aomi.dev/docs/reference/client-cli): install the aomi command, chat, simulate, and sign from the terminal — every command, flag, and environment variable.
@@ -15,19 +18,20 @@
 - [How execution works](https://aomi.dev/docs/trade/execution): the simulate-before-sign trade flow.
 
 ## Build
-- [Concepts](https://aomi.dev/docs/build): packages, agents, publishers, the root aomi.toml, aomi/main, extends, releases.
-- [Quickstart](https://aomi.dev/docs/build/quickstart): publish a text-only package in ten minutes, no Rust.
-- [Text-only packages](https://aomi.dev/docs/build/packages/text-only): skills, [onchain] entries, money checks, titles.
+- [Build your first agent](https://aomi.dev/docs/build/first-agent)
+- [Build overview](https://aomi.dev/docs/build): packages, agents, publishers, the project manifest, aomi/main, extends, releases.
+- [Build your first package](https://aomi.dev/docs/build/quickstart): check an Aave package locally, then optionally publish it.
+- [Text-only packages](https://aomi.dev/docs/build/packages/text-only): skills, contract calls, money checks and titles.
 - [Rust packages](https://aomi.dev/docs/build/packages/rust): the Tool trait, package!, Outcome, http, secrets, chain reads.
 - [EVM calls](https://aomi.dev/docs/build/packages/evm): onchain!() and chain::evm, example evm-lend.
 - [Solana](https://aomi.dev/docs/build/packages/solana): IDLs, account checks, svm::Transaction, example solana-stake.
 - [OpenAPI-backed tools](https://aomi.dev/docs/build/packages/openapi): aomi-openapi.
 - [Testing](https://aomi.dev/docs/build/testing): doctor, test, fixtures natively and in the sandbox.
 - [Publishing](https://aomi.dev/docs/build/publishing): releases, promote, roll back, publish-packages.yml.
-- [Agents](https://aomi.dev/docs/build/agents): [[agents]], extends aomi/main, embedding with agent="publisher/name".
+- [Agents](https://aomi.dev/docs/build/agents): configure an agent, extend aomi/main and embed it in an app.
 - [Secrets](https://aomi.dev/docs/build/secrets): builder, person and session secrets.
 - [Auth and keys](https://aomi.dev/docs/build/keys): builder keys, model keys, activation codes, partner tokens.
-- [aomi build reference](https://aomi.dev/docs/build/reference/cli), [SDK reference](https://aomi.dev/docs/build/reference/sdk), [aomi.toml reference](https://aomi.dev/docs/build/reference/aomi-toml).
+- [aomi build reference](https://aomi.dev/docs/build/reference/cli), [SDK reference](https://aomi.dev/docs/build/reference/sdk), [Manifest reference](https://aomi.dev/docs/build/reference/aomi-yaml).
 - [Migrating from SDK 7](https://aomi.dev/docs/build/migration-7-to-8): App to package plus agent.
 - [Aomi Build](https://aomi.dev/docs/build/developer-platform): the web console at aomi.build.
 - [Channels: Telegram](https://aomi.dev/docs/build/telegram): put an agent on Telegram.
@@ -40,8 +44,8 @@
 - [Build custom UI](https://aomi.dev/docs/guides/widget/customization#complete-custom-ui-example): composers, message lists, tool views.
 - [Ship on Vercel](https://aomi.dev/docs/guides/widget/deploy/ship-on-vercel): give your widget frontend a public URL.
 
-## Aomi Skills
-- [Coding-assistant skills](https://aomi.dev/docs/guides/skills): the aomi-build and aomi-transact skills for Claude Code and Codex.
+## Aomi Skill
+- [Install the Aomi Skill](https://aomi.dev/docs/guides/skills): use https://aomi.dev/skill with Claude Code or Codex.
 
 ## Concepts
 - [How it works](https://aomi.dev/docs/concepts/transaction-pipeline): the request flow.
