@@ -9,6 +9,8 @@ If you want Aomi to choose the steps from natural language, use [Chat and thread
 
 ## From TypeScript (`@aomi-labs/client`)
 
+[Install the client](/integrate/client-sdk) and set `SENDER` to your public EVM wallet address. This example simulates a zero-value transfer on Base. It does not sign or broadcast.
+
 ```ts
 import { Aomi } from "@aomi-labs/client";
 
@@ -20,7 +22,7 @@ const tool = await aomi.tools.get("evm_stage_tx");
 
 // 2. Run a program (or use aomi.call / aomi.tx for single calls)
 const run = await aomi.run({
-  sender: "0xYourExternalAddress",
+  sender: process.env.SENDER!,
   program: `
     a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD value="0" data="0x" description="Zero-value transfer")
     evm_simulate steps=$a.steps
@@ -90,7 +92,7 @@ Keep `run.cap` private — it grants access to the Builds from that run. A `buil
 
 ### 4. Inspect and retrieve over HTTP
 
-Read any Build with `GET /v1/builds/{id}` and `Authorization: Bearer <cap>` (or your OAuth / project-key bearer). For credit checkout, pass `max_price_atomic` in USDC base units (e.g. `"50000"` = `0.05 USDC`):
+Read any Build with `GET /v1/builds/{id}` and `Authorization: Bearer <cap>` (or your OAuth / project-key bearer). The anonymous example below requests unsigned transactions. A priced Build can return an x402 offer. The price cap uses USDC base units (`"50000"` = `0.05 USDC`).
 
 ```js
 const responseTx = await fetch(`${api}/v1/builds/${build.id}/retrieve`, {

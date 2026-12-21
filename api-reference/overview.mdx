@@ -1,40 +1,43 @@
 ---
 title: "API Reference"
 sidebarTitle: "Overview"
-description: "The versioned Aomi HTTP API: resources, authentication, request conventions, and the interactive endpoint reference."
+description: "Find the base URL and credentials for your first request."
 ---
 
-The Agent, Account, and Pipeline APIs turn natural-language intent and deterministic operations into verified onchain execution. These resources are served from `https://aomi.chat`. Use `https://staging.aomi.chat` when you deliberately target staging.
+## Choose a base URL
 
-Three versioned resources share this host and its bearer-token conventions:
-
-| Resource | Owns | Use it for |
+| I want to | Production host | Start with |
 | --- | --- | --- |
-| [`/v1/agent`](/api-reference/agent) | Conversation state | Stateful turns, progress events, actions, and sessions |
-| [`/v1/pipeline`](/api-reference/pipeline) | Nothing — stateless | Catalog discovery and the build → simulate → commit lifecycle |
-| `/v1/account` | Account configuration | Library packages (on/off, activation codes), write-only person secrets, wallets and transaction safety |
+| Search tools, run programs or inspect Builds | `https://api.aomi.dev` | [Code mode](/integrate/code-mode#direct-http) |
+| Send a message or follow a conversation | `https://aomi.chat` | [Agent API](/api-reference/agent) under `/v1/agent` |
+| Manage packages, credentials or wallets | `https://aomi.chat` | [Account permissions](/api-reference/authentication) for `/v1/account` |
+| Invoke a Pipeline operation or follow its staged lifecycle | `https://aomi.chat` | [Pipeline API](/api-reference/pipeline) under `/v1/pipeline` |
 
-For [code mode](/integrate/code-mode), use `https://api.aomi.dev`. Search and run anonymously. Use the returned capability to read and retrieve Builds. The bearer conventions below apply to the account resources on `aomi.chat`.
+For staging, use `https://api-staging.aomi.dev` for Code mode and `https://staging.aomi.chat` for Agent, Account and Pipeline. Keep credentials and requests in the same environment.
 
-The Agent, Account, and Pipeline endpoints in this tab have an interactive playground. The TypeScript [Client SDK](/integrate/client-sdk) wraps those resources with typed transports, automatic authentication, and schema validation — prefer it when your application is TypeScript.
+Connecting an MCP client? Use [MCP setup](/guides/mcp) with `https://mcp.aomi.dev/`. It has its own authorization flow.
 
-<Info>
-  This reference schema is the backend's committed OpenAPI document (product-mono
-  `aomi/bin/api-server/openapi.json`), given the public production and staging
-  server overlay. Newly released routes, including account package management, can
-  appear here before every deployed environment serves the same OpenAPI
-  revision.
-</Info>
+## Try a public request
+
+Search the catalog without an account or wallet.
+
+```bash
+curl -fsS 'https://api.aomi.dev/v1/catalog?q=swap&limit=5'
+```
+
+Look for the tool names in `tools.tools`. [Inspect its schema and simulate a transaction](/integrate/code-mode#direct-http) before you write any signing code.
 
 ## Authentication
 
-All protected requests carry a bearer credential:
+Public catalog reads and anonymous runs need no token. Keep the returned `run.cap` private. It grants access to the Builds from that run.
+
+For OAuth requests, send your access token in the header.
 
 ```bash
 -H "Authorization: Bearer $AOMI_ACCESS_TOKEN"
 ```
 
-Tokens are bound to an exact resource — an Agent token cannot call Pipeline, and REST tokens cannot call MCP. Guest sessions cover only the guest-safe scopes enabled by the environment. See the [Authentication reference](/api-reference/authentication) for resource audiences, scopes, and failure statuses, and [Authentication](/integrate/authentication) in Integrate for acquiring tokens (guest, device OAuth, widget).
+Check the [resource and scopes](/api-reference/authentication) if a request fails. For example, an Agent-only token cannot call Pipeline. See [sign-in options](/integrate/authentication) to get credentials for your app.
 
 ## Conventions
 
