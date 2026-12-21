@@ -1,50 +1,9 @@
 ---
-title: "Hackathon fast start"
-description: "Pick a surface, get the right credential, and make your first Aomi call in five minutes, plus idea prompts for analysis, exploit, provenance, and payments tracks."
+title: "Hackathon project ideas"
+description: "Pick a project and find the guide that gets you started."
 ---
 
-This page gets a hackathon team from zero to a working Aomi call fast, then suggests where Aomi plugs into common track ideas.
-
-## The five-minute path
-
-<Steps>
-  <Step title="Pick a surface (1 minute)">
-    No UI needed, or a backend, bot, or agent: use the **SDK**. A React app that
-    needs chat and wallet approval: use the **widget**. Just exploring: open
-    [aomi.chat](https://aomi.chat). You do not need to build your own
-    package to call your own contract. See the [Integrate overview](/integrate/overview).
-  </Step>
-  <Step title="Get the right credential (1 minute)">
-    For most projects, you need **nothing**: the SDK and CLI start in guest mode.
-    Sign in with OAuth only when a call returns `403` with `insufficient_scope`,
-    and use an agent key or user token only for a `partner` agent. See
-    [Which credential do I need?](/integrate/authentication#which-credential-do-i-need).
-  </Step>
-  <Step title="Make the first call (3 minutes)">
-    ```bash
-    npm install @aomi-labs/client
-    npm install --save-dev tsx @types/node
-    export AOMI_BASE_URL="https://aomi.chat"
-    ```
-
-    ```ts first-call.mts
-    import { Aomi } from "@aomi-labs/client";
-
-    const aomi = new Aomi({ baseUrl: process.env.AOMI_BASE_URL! });
-    const result = await aomi.chat("What can you do on Base?");
-    console.log(result.reply);
-    ```
-
-    ```bash
-    npx tsx first-call.mts
-    ```
-
-    To try the [CLI](/reference/client-cli), run
-    `npx @aomi-labs/cli chat "what can you do on Base?"`.
-  </Step>
-</Steps>
-
-## Idea prompts by track
+Try the [Quickstart](/quickstart) first to check your connection.
 
 Aomi is the execution layer: it builds transactions, simulates them on a fork of live chain state, and hands them to the user's wallet. That is useful far beyond trading.
 

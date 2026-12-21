@@ -16,7 +16,7 @@ Skills make protocol execution faster, more token-efficient, and more reliable. 
 - specialized tools;
 - protocol-specific hooks and guards.
 
-Every skill ships in a **package**: Aomi's protocol packages (`aomi/aave`, `aomi/jupiter`, …) and the ones builders publish. A package's `[onchain]` section in `aomi.toml` is the source of its guard table: the contracts, writes, approval spenders and money checks described below. See [Text-only packages](/build/packages/text-only) to write one.
+Every skill ships in a **package**: Aomi's protocol packages (`aomi/aave`, `aomi/jupiter`, …) and the ones builders publish. The contract rules in `aomi.yaml` are the source of its guard table: the contracts, writes, approval spenders and money checks described below. See [Text-only packages](/build/packages/text-only) to write one.
 
 Aomi initially sees only a compact index of compatible skills. It activates the relevant one or two skills for the request, then loads their detailed instructions and skill-owned tools. This keeps unrelated protocol context out of the model while preserving Aomi's ability to work with public contracts when no specialized skill is required.
 
@@ -78,15 +78,14 @@ Skill selection changes which context and tools are available to the model. It d
 
 ## What a skill is
 
-A skill is a Markdown file a package ships, listed in its `aomi.toml`:
+A package skill is a Markdown file listed in the [package manifest](/build/reference/aomi-yaml). This excerpt shows how to identify a skill and tell the agent when to load it.
 
-```toml
-[package]
-name = "uniswap"
-version = "1.0.0"
-engine = "^1.0"
-chains = ["ethereum", "base"]
-skills = [{ id = "swap", path = "skills/swap.md", description = "Use when someone wants to swap tokens on Uniswap V3 or V2." }]
+```yaml
+package:
+  skills:
+    - id: swap
+      path: skills/swap.md
+      description: "Use when someone wants to swap tokens on Uniswap V3 or V2."
 ```
 
 The host turns each one into a skill record:
@@ -97,7 +96,7 @@ The host turns each one into a skill record:
 | `name`, `description` | What the model sees in the index to decide whether the skill is relevant. |
 | `instruction_md` | The file's text: the procedure the model follows once the skill is active. |
 | `chains` | The package's chains, as canonical refs (`eip155:8453`, `solana:mainnet`); empty for any chain. |
-| `package` | The package that ships it (`publisher/name`). Its tools and its `[onchain]` guard table come with it. |
+| `package` | The package that ships it (`publisher/name`). Its tools and its contract guard table come with it. |
 
 ## Discovery and activation
 
@@ -141,13 +140,13 @@ Instructions improve planning and calldata construction, but they do not enforce
 
 ## The guard system
 
-Skills do more than tell the model how a protocol works. Their package also binds guard data and named checks to the tools that construct or simulate an action. In a package, you write that data as `[onchain]` entries; `verify = "builtin/evm/<protocol>"` adds one of Aomi's builtin evaluators for calls simple checks cannot express. The instructions help the model plan. The guards enforce what the action may contain.
+Skills do more than tell the model how a protocol works. Their package also binds guard data and named checks to the tools that construct or simulate an action. In a package, you write that data as contract entries; `verify = "builtin/evm/<protocol>"` adds one of Aomi's builtin evaluators for calls simple checks cannot express. The instructions help the model plan. The guards enforce what the action may contain.
 
 A package's guards work in three layers. At runtime only a verified release's checks count (see [Guards fail closed](#guards-fail-closed)):
 
 | Layer | What it checks | What happens on failure |
 | --- | --- | --- |
-| Publish | The package's guard table (its `[onchain]` entries and builtin evaluators) is valid. | The release is refused at publish, so an invalid table never reaches a chat. |
+| Publish | The package's guard table (its contract entries and builtin evaluators) is valid. | The release is refused at publish, so an invalid table never reaches a chat. |
 | Before a tool call | The proposed arguments, chain or cluster, slippage, and other declared limits. | The tool does not run. Aomi returns `hook_blocked` with the reason. |
 | After a tool call | The actual contract or program, selector or discriminator, recipient, spender, and every step in a staged or simulated batch. | Aomi replaces the result with a blocked response before signing. |
 

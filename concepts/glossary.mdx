@@ -23,7 +23,7 @@ The selected, usable signer for one chain family on this device. A connected or 
 
 ### agent
 
-What people chat with: a voice, chains and a set of packages, declared in `[[agents]]` of a project's root `aomi.toml` and named `publisher/name`. `aomi/main` is Aomi's own. See [Agents](/build/agents).
+An assistant with a name, instructions and a set of packages. People chat with it by its published name, such as `aomi/main`. See [Build your first agent](/build/first-agent).
 
 ### Aomi Build
 
@@ -107,11 +107,11 @@ The standard that lets an existing externally-owned account temporarily act as a
 
 ### engine
 
-The range of `aomi:package` host interface versions a package supports, for example `engine = "^1.0"`. See the [manifest reference](/build/reference/aomi-toml#package-version-and-engine).
+The range of host interface versions a package supports. See the [manifest reference](/build/reference/aomi-yaml).
 
 ### extends
 
-An `[[agents]]` field: start from another agent's packages and defaults at its live release when you publish, or at a pinned number (`aomi/main@12`). See [Agents](/build/agents#extends).
+An agent setting that lets you start from another agent's packages and defaults at its live release when you publish, or at a pinned number (`aomi/main@12`). See [Agents](/build/agents#extends).
 
 ### fork
 
@@ -119,7 +119,7 @@ A temporary copy of live chain state used to simulate transactions before signin
 
 ### guards
 
-The layer that decides what may be staged at all, before any signature is in play: package `[onchain]` rules (allowlisted contracts, writes, spenders and money checks), protocol guards (drain-vector checks), per-call value caps, and read-only threads. Anything a guard cannot decode fails closed. See [Transaction safety](/security/transaction-safety).
+The layer that decides what may be staged at all, before any signature is in play: package contract rules (allowlisted contracts, writes, spenders and money checks), protocol guards (drain-vector checks), per-call value caps, and read-only threads. Anything a guard cannot decode fails closed. See [Transaction safety](/security/transaction-safety).
 
 ### harness
 
@@ -167,7 +167,7 @@ A percentage of the value moved by a supported transaction. Aomi adds the fee to
 
 ### package
 
-The unit a builder writes and publishes: an `aomi.toml`, Markdown skills, optional `[onchain]` contracts and, for a Rust package, a WebAssembly component. Named `publisher/name`. A **text-only package** has no code; a **Rust package** adds tools. See [Concepts](/build).
+A set of instructions, optional contract rules and optional tools that you publish under a name like `alice/evm-lend`. See [Build your first package](/build/quickstart).
 
 ### permit
 
@@ -175,11 +175,11 @@ A wallet-signed authorization that changes a wallet's signing mode. EVM uses an 
 
 ### project
 
-The folder that holds a root `aomi.toml`: a publisher, its `[[packages]]` folders and its `[[agents]]`. See [Concepts](/build#project-and-the-root-aomitoml).
+The folder containing your root `aomi.yaml` and the packages or agents it declares. See the [manifest reference](/build/reference/aomi-yaml).
 
 ### publisher
 
-The namespace a builder publishes under: the `alice` in `alice/evm-lend`. See [Concepts](/build#publisher).
+The namespace a builder publishes under: the `alice` in `alice/evm-lend`. See [Concepts](/build).
 
 ### read-only thread
 
@@ -211,7 +211,7 @@ Executing a proposed transaction without changing the live chain. EVM uses a sta
 
 ### skill
 
-A Markdown file in a package (`[package] skills`) that the model loads when its description matches the conversation. Claude Code or Codex skills that teach a coding assistant to use Aomi are called **coding-assistant skills**; see [Coding-assistant skills](/guides/skills).
+A Markdown file that teaches an agent how to use a package. The [Aomi Skill](/guides/skills) serves a different purpose. It teaches your coding assistant how to call Aomi over HTTP.
 
 ### Solana bundle
 
@@ -235,7 +235,7 @@ The record behind the Usage page. It summarizes gross revenue, platform fees, se
 
 ### text-only package
 
-A package with no `src/`: skills and `[onchain]` rules only, using the agent's built-in tools. See [Text-only packages](/build/packages/text-only).
+A package with no `src/`: skills and contract rules only, using the agent's built-in tools. See [Text-only packages](/build/packages/text-only).
 
 ### thread
 

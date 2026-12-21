@@ -11,117 +11,19 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Home",
+        "tab": "Get started",
         "icon": "house",
         "pages": [
           "index",
-          "guides/hackathon",
+          "quickstart",
+          "trade/portal",
+          "guides/accounts-and-wallets",
           {
-            "group": "Try Aomi",
-            "icon": "rocket",
-            "pages": [
-              {
-                "group": "Human",
-                "icon": "user",
-                "pages": [
-                  "trade/portal",
-                  "guides/accounts-and-wallets",
-                  "build/developer-platform"
-                ]
-              },
-              {
-                "group": "Agents",
-                "icon": "robot",
-                "pages": [
-                  "guides/skills",
-                  "guides/mcp",
-                  {
-                    "group": "CLI",
-                    "icon": "terminal",
-                    "pages": [
-                      "reference/client-cli",
-                      "reference/client-cli/commands",
-                      "reference/client-cli/transactions-and-signing"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "group": "Integrate Aomi",
-            "icon": "code",
-            "pages": [
-              "integrate/overview",
-              "integrate/client-sdk",
-              "integrate/chat-and-threads",
-              "integrate/code-mode",
-              "integrate/authentication",
-              "integrate/agent-wallets",
-              "integrate/signing-and-commits",
-              "integrate/recipes",
-              {
-                "group": "UI integrations",
-                "icon": "window",
-                "pages": [
-                  "integrate/ui/widget",
-                  "integrate/ui/headless-library",
-                  "guides/widget/quickstart",
-                  "guides/widget/installation",
-                  "guides/widget/customization",
-                  "guides/widget/deploy/ship-on-vercel",
-                  "guides/widget/troubleshooting"
-                ]
-              }
-            ]
-          },
-          {
-            "group": "Concepts",
-            "icon": "lightbulb",
-            "pages": [
-              "concepts/architecture",
-              "concepts/patterns",
-              "concepts/transaction-pipeline",
-              "concepts/skills-and-guards",
-              "concepts/accounts-and-wallets",
-              "concepts/account-abstraction",
-              "concepts/solana-bundle",
-              "concepts/multi-threading",
-              "concepts/asynchronous-tasks",
-              "concepts/glossary"
-            ]
-          },
-          {
-            "group": "Security",
-            "icon": "shield-halved",
-            "pages": [
-              "security/permission-model",
-              "security/signing",
-              "security/configure-approvals",
-              "security/transaction-safety"
-            ]
-          },
-          {
-            "group": "Payments",
-            "icon": "coins",
-            "pages": [
-              "concepts/payments",
-              "payments/x402"
-            ]
-          },
-          {
-            "group": "Multi-chain Support",
-            "icon": "link",
-            "pages": [
-              "concepts/chains/evm",
-              "concepts/chains/svm"
-            ]
-          },
-          {
-            "group": "Case Studies",
+            "group": "Examples",
             "icon": "rectangle-code",
             "pages": [
               "examples/overview",
+              "guides/hackathon",
               "examples/somm-finance",
               "examples/world-markets",
               "examples/kuroko",
@@ -140,6 +42,61 @@
         ]
       },
       {
+        "tab": "Connect your agent",
+        "icon": "robot",
+        "pages": [
+          "guides/skills",
+          {
+            "group": "MCP",
+            "pages": [
+              "guides/mcp",
+              "guides/mcp/code-mode",
+              "guides/mcp/tools",
+              "guides/mcp/permissions",
+              "guides/mcp/checkout"
+            ]
+          },
+          {
+            "group": "CLI",
+            "icon": "terminal",
+            "pages": [
+              "reference/client-cli",
+              "reference/client-cli/commands",
+              "reference/client-cli/transactions-and-signing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Integrate",
+        "icon": "code",
+        "pages": [
+          "integrate/overview",
+          "integrate/choose",
+          "integrate/client-sdk",
+          "integrate/chat-and-threads",
+          "integrate/code-mode",
+          "integrate/authentication",
+          "integrate/agent-wallets",
+          "integrate/signing-and-commits",
+          "integrate/recipes",
+          {
+            "group": "UI integrations",
+            "icon": "window",
+            "pages": [
+              "integrate/ui/widget",
+              "integrate/ui/headless-library",
+              "guides/widget/quickstart",
+              "getting-started/playground",
+              "guides/widget/installation",
+              "guides/widget/customization",
+              "guides/widget/deploy/ship-on-vercel",
+              "guides/widget/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Build",
         "icon": "hammer",
         "pages": [
@@ -147,11 +104,12 @@
             "group": "Start",
             "pages": [
               "build",
-              "build/quickstart"
+              "build/quickstart",
+              "build/first-agent"
             ]
           },
           {
-            "group": "Building a package",
+            "group": "Packages",
             "icon": "cube",
             "pages": [
               "build/packages/text-only",
@@ -162,14 +120,20 @@
             ]
           },
           {
-            "group": "Ship",
+            "group": "Agents",
+            "pages": [
+              "build/agents",
+              "build/keys",
+              "build/secrets"
+            ]
+          },
+          {
+            "group": "Test and publish",
             "icon": "rocket",
             "pages": [
               "build/testing",
               "build/publishing",
-              "build/agents",
-              "build/secrets",
-              "build/keys"
+              "build/developer-platform"
             ]
           },
           {
@@ -188,6 +152,7 @@
             "pages": [
               "build/reference/cli",
               "build/reference/sdk",
+              "build/reference/aomi-yaml",
               "build/reference/aomi-toml",
               "build/common-errors"
             ]
@@ -346,34 +311,52 @@
         ]
       },
       {
-        "tab": "Portal",
-        "icon": "comments",
-        "href": "https://aomi.chat"
-      },
-      {
-        "tab": "Playground",
-        "icon": "circle-play",
+        "tab": "Concepts",
+        "icon": "lightbulb",
         "pages": [
-          "getting-started/playground"
+          {
+            "group": "How Aomi works",
+            "icon": "lightbulb",
+            "pages": [
+              "concepts/architecture",
+              "concepts/patterns",
+              "concepts/transaction-pipeline",
+              "concepts/skills-and-guards",
+              "concepts/accounts-and-wallets",
+              "concepts/account-abstraction",
+              "concepts/solana-bundle",
+              "concepts/multi-threading",
+              "concepts/asynchronous-tasks",
+              "concepts/glossary"
+            ]
+          },
+          {
+            "group": "Security",
+            "icon": "shield-halved",
+            "pages": [
+              "security/permission-model",
+              "security/signing",
+              "security/configure-approvals",
+              "security/transaction-safety"
+            ]
+          },
+          {
+            "group": "Payments",
+            "icon": "coins",
+            "pages": [
+              "concepts/payments",
+              "payments/x402"
+            ]
+          },
+          {
+            "group": "Supported chains",
+            "icon": "link",
+            "pages": [
+              "concepts/chains/evm",
+              "concepts/chains/svm"
+            ]
+          }
         ]
-      },
-      {
-        "tab": "client cli",
-        "icon": "terminal",
-        "href": "https://github.com/aomi-labs/aomi",
-        "align": "end"
-      },
-      {
-        "tab": "rust sdk",
-        "icon": "rust",
-        "href": "https://github.com/aomi-labs/aomi-sdk",
-        "align": "end"
-      },
-      {
-        "tab": "skills",
-        "icon": "book",
-        "href": "https://github.com/aomi-labs/skills",
-        "align": "end"
       }
     ]
   },
@@ -792,7 +775,17 @@
       "type": "button",
       "label": "Aomi Build",
       "href": "https://aomi.build"
-    }
+    },
+    "links": [
+      {
+        "label": "GitHub ↗",
+        "href": "https://github.com/aomi-labs/aomi"
+      },
+      {
+        "label": "Open app ↗",
+        "href": "https://aomi.chat"
+      }
+    ]
   },
   "contextual": {
     "options": [
