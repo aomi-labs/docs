@@ -7,7 +7,7 @@ description: "The web console for builders: packages, agents, releases, keys, mo
 
 ## Sign in
 
-Sign in with GitHub. Aomi gives you a **publisher** the first time you sign in, or the first time one of your keys is used. You don't choose it: it is your GitHub login in lowercase, or `builder-<id>` if that name is taken or reserved. It is the `alice` in `alice/evm-lend`, and everything you publish lives under it. `aomi build whoami` prints it; use the same slug as `[project] publisher` in your root `aomi.toml`.
+Sign in with GitHub. Aomi gives you a **publisher** the first time you sign in, or the first time one of your keys is used. You don't choose it: it is your GitHub login in lowercase, or `builder-<id>` if that name is taken or reserved. It is the `alice` in `alice/evm-lend`, and everything you publish lives under it. `aomi build whoami` prints it; use the same slug as `project.publisher` in your root `aomi.yaml`.
 
 Aomi Build never sees your source. You build on your machine or in your CI, and Build stores the bundle you upload.
 
@@ -17,7 +17,7 @@ Aomi Build never sees your source. You build on your machine or in your CI, and 
 
 - **Releases**, newest first, with **Promote** and **Roll back**. Each shows its version, engine range and what built it (build-core and SDK versions).
 - A **List publicly** / **Unlist** switch. If Aomi delisted the package, Build shows the reason.
-- What the package may do: its `[onchain]` contracts, the writes it may stage and their checks, its network hosts and tools.
+- What the package may do: its `contracts` contracts, the writes it may stage and their checks, its network hosts and tools.
 - **Secrets**: each `[[secrets]]` slot. Set builder secrets here or with `aomi build secret set`; person slots show "each person adds their own".
 - **Activation codes** for a private package.
 

@@ -3,6 +3,10 @@ title: "Migrating from SDK 7"
 description: "Move an SDK 7 App to SDK 8: App becomes package plus agent, DynAomiTool becomes Tool, aomi-build deploy becomes aomi build publish."
 ---
 
+<Note>
+  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
+</Note>
+
 SDK 8 replaces the native plugin model with WebAssembly packages. An SDK 7 **App** was one thing that held both code and a chat persona; in SDK 8 that splits into a **package** (tools and skills) and an **agent** (voice, chains, which packages). Code now runs in a sandbox, and transactions are checked against the `[onchain]` rules you declare.
 
 ## What maps to what

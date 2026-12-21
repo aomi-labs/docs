@@ -17,9 +17,11 @@ aomi build --help
 | json | `--json`: print one JSON object per result instead of text. |
 | builder | json, plus `--key-file <path>` (or env `AOMI_BUILDER_KEY`): the [builder key](/build/keys#builder-keys). Never printed. |
 | building | `--build` / `--no-build`: build Rust packages first (default on). `--wasm <name>=<path>` (repeatable): use this component instead of building. |
-| project | `--root <dir>`: the folder with the root `aomi.toml` (default `.`). `--package <name>`: a package of that project by its `[package] name` (default: the package of the current folder). |
+| project | `--root <dir>`: the folder with the root `aomi.yaml` (default `.`). `--package <name>`: a package of that project by its `package.name` (default: the package of the current folder). |
 
 ## Make
+
+For a 1.x manifest, [convert the project to YAML](/build/reference/aomi-yaml#convert-a-1x-project) before running these commands.
 
 ### `aomi build init [dir]`
 
@@ -30,7 +32,7 @@ Start a project and its first package.
 | `--publisher <slug>` | Required. Your publisher. |
 | `--name <name>` | The first package's name. Default: the folder's name. |
 
-Writes `aomi.toml` (`[project] publisher`, one `[[packages]]`), `aomi.schema.json` (for editors), `packages/<name>/aomi.toml` and `packages/<name>/skills/<name>.md`, and prints `<name>  packages/<name>  <root aomi.toml>`. Refuses with `project_exists` if `aomi.toml` exists.
+Writes `aomi.yaml` (`project.publisher`, one entry in `packages`), `aomi.schema.json` (for editors), `packages/<name>/aomi.yaml` and `packages/<name>/skills/<name>.md`, and prints `<name>  packages/<name>  <root aomi.yaml>`. Refuses with `project_exists` if `aomi.yaml` exists.
 
 ### `aomi build new package <name>`
 
@@ -38,11 +40,11 @@ A text-only package at `packages/<name>/`, listed in the root. Flags: `--root`.
 
 ### `aomi build new agent <name>`
 
-An `[[agents]]` entry listing every package of the project, with its voice at `agents/<name>.md`. Flags: `--root`.
+An entry in `agents` listing every package of the project, with its voice at `agents/<name>.md`. Flags: `--root`.
 
-### `aomi build onchain add <label> [address]`
+### `aomi build contracts add <label> [address]`
 
-Add an `[onchain.<label>]` entry with its interface: `abi/<label>.json` (EVM) or `idl/<label>.json` (Solana).
+Add a `contracts.<label>` entry with its interface: `abi/<label>.json` (EVM) or `idl/<label>.json` (Solana).
 
 | Flag | Meaning |
 | --- | --- |
@@ -60,7 +62,7 @@ Add a tool stub to `src/lib.rs` and list it in `package!`. A text-only package a
 
 ### `aomi build gen`
 
-Write `generated/descriptor.json` and `generated/onchain.ts` from the package's `[onchain]` sections. `onchain!()` reads the descriptor. Flags: `--package`, `--root`.
+Write `generated/descriptor.json` and `generated/contracts.ts` from the package's `contracts` sections. `onchain!()` reads the descriptor. Flags: `--package`, `--root`.
 
 ## Check
 
@@ -70,7 +72,7 @@ Run publish's checks without building. Prints one line per finding (`level  subj
 
 ### `aomi build test`
 
-Build, pack and check each package as publish will, then run its fixtures against the compiled component in the sandbox and check each staged transaction against its `[onchain]` rows. It does not run `cargo test`. Flags: building, `--root`, `--package` (repeatable), `--case <stem>` (repeatable: only these fixture files), json. The package summary includes its version, build provenance and engine range. Exits 1 if a case fails. See [Testing](/build/testing).
+Build, pack and check each package as publish will, then run its fixtures against the compiled component in the sandbox and check each staged transaction against its `contracts` rows. It does not run `cargo test`. Flags: building, `--root`, `--package` (repeatable), `--case <stem>` (repeatable: only these fixture files), json. The package summary includes its version, build provenance and engine range. Exits 1 if a case fails. See [Testing](/build/testing).
 
 ### `aomi build pack`
 
@@ -94,10 +96,10 @@ Each package prints its version, release, digest and live release, how it was bu
 
 ```text
 published alice/evm-lend 1.0.0 (release 1, sha256:1c3c4260…) · live 1
-built with build-core 8.0.0 · text-only · needs engine ^1.0
+built with build-core 8.0.0 · text-only · needs engine ^2.0
 listing: unlisted
 published alice/prices 1.0.0 (release 1, sha256:fed9821d…) · live 1
-built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^2.0
 listing: listed
 agent alice/saver  release 1  sha256:d2c9eeed…  live 1
 ```
@@ -109,7 +111,7 @@ Without `--promote`, `live` names the release that stays live. Different content
 List releases newest first, with the live one marked. Each package release has a heading line with its version and build provenance, then its number, digest and upload time. Releases from before versioning show `0.0.<release number> · published before versioning`. Agent releases are one row each. Flags: builder.
 
 ```text
-1.0.0 · built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+1.0.0 · built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^2.0
    2  sha256:fed9821d…  2026-12-02T18:02:58+00:00  live
 0.0.1 · published before versioning
    1  sha256:219d2554…  2026-12-02T03:11:55+00:00
@@ -127,9 +129,9 @@ Make a release live: a package by version or release number, an agent by release
 
 ```text
 package alice/evm-lend 1.4.0  live 3 (was 2)
-built with build-core 8.0.0 · text-only · needs engine ^1.0
+built with build-core 8.0.0 · text-only · needs engine ^2.0
 package alice/evm-lend 1.4.1  promoted release 4 · live 3
-built with build-core 8.0.0 · text-only · needs engine ^1.0
+built with build-core 8.0.0 · text-only · needs engine ^2.0
 ```
 
 The second line is `--keep-live`: release 4 is available to agents on `^1`, and release 3 stays live.

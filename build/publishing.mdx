@@ -10,7 +10,7 @@ You build on your own machine or in your own CI. Aomi never sees or compiles you
 ```mermaid
 flowchart LR
   subgraph yours["Your machine or CI"]
-    A["aomi build init<br/>onchain add · tool add · gen"] --> B["aomi build doctor<br/>aomi build test"]
+    A["aomi build init<br/>contracts add · tool add · gen"] --> B["aomi build doctor<br/>aomi build test"]
     B --> C["aomi build publish<br/>builds, packs, uploads"]
   end
   subgraph build["Aomi Build"]
@@ -24,11 +24,11 @@ flowchart LR
 
 ## Publish
 
-Each package's `aomi.toml` sets `version` (such as `"1.4.0"`) and `engine` (the host interfaces it needs, `"^1.0"`). Bump the patch for a fix, the minor for an addition, and the major when you rename or remove a tool. See the [manifest reference](/build/reference/aomi-toml#package-version-and-engine).
+Each package's `aomi.yaml` sets `version` (such as `"1.4.0"`) and `engine` (the host interfaces it needs, `"^2.0"`). Bump the patch for a fix, the minor for an addition, and the major when you rename or remove a tool. See the [manifest reference](/build/reference/aomi-yaml#package-version-and-engine).
 
 ```sh
 export AOMI_BUILDER_KEY="aomi_key_…"     # or --key-file path
-aomi build publish                       # upload the packages and agents in the root aomi.toml
+aomi build publish                       # upload the packages and agents in the root aomi.yaml
 aomi build publish --package evm-lend --promote --list  # make this package live and public
 ```
 
@@ -53,7 +53,7 @@ To ship a fix to agents on `^1` while `2.0.0` stays live, run `aomi build promot
 Build's release history and `aomi build releases package evm-lend` show how each version was built:
 
 ```text
-1.4.0 · built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^1.0
+1.4.0 · built with build-core 8.0.0 · SDK 8.0.0 · needs engine ^2.0
 ```
 
 It comes from the bundle's `provenance.json`: the build-core version and revision, the SDK version, the `aomi:package` interfaces the component imports, and the bundle format. A text-only package has no SDK version or imports. A release from before versioning shows `0.0.<release number>` and **published before versioning**.
@@ -94,7 +94,7 @@ stateDiagram-v2
 
 ## Publish from CI
 
-`aomi-labs/aomi` ships a reusable GitHub Actions workflow. It builds every package of your root `aomi.toml` on the runner, publishes it with `aomi build publish`, and promotes it:
+`aomi-labs/aomi` ships a reusable GitHub Actions workflow. It builds every package of your root `aomi.yaml` on the runner, publishes it with `aomi build publish`, and promotes it:
 
 ```yaml .github/workflows/publish.yml
 name: Publish
@@ -110,7 +110,7 @@ jobs:
 
 | Input | Default | Meaning |
 | --- | --- | --- |
-| `root` | `.` | Folder with the root `aomi.toml`. |
+| `root` | `.` | Folder with the root `aomi.yaml`. |
 | `promote` | `true` | Make each new release live. |
 | `cli-version` | `2.0.1` | The exact `@aomi-labs/cli` version to run. |
 | `rust-toolchain` | `1.98.0` | Used when the repository has no `rust-toolchain.toml`. |
@@ -130,4 +130,4 @@ The workflow sends the builder key only to an Aomi Build over HTTPS and refuses 
 
 ## Publishing agents
 
-Agents publish in the same run as packages. Each `[[agents]]` entry becomes an agent release; `--agent <name>` publishes only that one. The publish checks that every package it lists exists, is one you may list, and shares no tool prefix with another; see [Agents](/build/agents).
+Agents publish in the same run as packages. Each `agents` entry becomes an agent release; `--agent <name>` publishes only that one. The publish checks that every package it lists exists, is one you may list, and shares no tool prefix with another; see [Agents](/build/agents).

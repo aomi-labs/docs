@@ -3,6 +3,10 @@ title: "EVM calls"
 description: "Typed contract calls from your [onchain] entries with onchain!(), chain reads, and staging EVM transactions."
 ---
 
+<Note>
+  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
+</Note>
+
 This page grows the quickstart's text-only `evm-lend` package into a Rust package with one tool, `position`, that reads a wallet's Aave V3 position on Base. You need Rust 1.98 or later and `rustup target add wasm32-wasip2`. The full source is the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
 
 ## 1. Start from the [onchain] entry

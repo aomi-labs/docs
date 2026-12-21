@@ -3,6 +3,10 @@ title: "SDK reference"
 description: "aomi-sdk 8 at a glance: the Tool trait, package!, Outcome, Ctx, http, secrets, chain, simulation, svm, testing and features."
 ---
 
+<Note>
+  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
+</Note>
+
 `aomi-sdk` is the Rust guest SDK for packages: a package crate compiles to a WebAssembly component for the `aomi:package@1.0.0` world and the host calls its tools. Full API docs are on [docs.rs/aomi-sdk](https://docs.rs/aomi-sdk). This page is the map.
 {/* <!-- verify: (release) the docs.rs link shows 8.0.0 once it is published. --> */}
 

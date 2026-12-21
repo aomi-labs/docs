@@ -3,6 +3,10 @@ title: "Text-only packages"
 description: "Skills, [onchain] entries, money checks, builtin verifiers and review titles. No Rust."
 ---
 
+<Note>
+  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
+</Note>
+
 A text-only package is a folder with an `aomi.toml`, Markdown skills and, if it touches contracts, their ABIs or IDLs. It adds no tools: the agent uses its built-in ones to read chain state, stage transactions and simulate them. What you add is knowledge (the skills) and rules (the `[onchain]` checks). Once Aomi verifies the package, the host holds every transaction to the rules.
 
 ```text

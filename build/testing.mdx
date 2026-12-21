@@ -7,13 +7,13 @@ You check a package in three steps, from fastest to most faithful. All run local
 
 | Step | Command | What it checks |
 | --- | --- | --- |
-| 1 | `aomi build doctor` | Publish's checks on the project without building: manifests, skills, `[onchain]` entries against their ABIs and IDLs, agents. |
+| 1 | `aomi build doctor` | Publish's checks on the project without building: manifests, skills, `contracts` entries against their ABIs and IDLs, agents. |
 | 2 | `cargo test` | Your crate's unit tests, and every fixture run natively against a mock host. Fast and debuggable. |
-| 3 | `aomi build test` | Builds each package for `wasm32-wasip2`, packs and checks it exactly as publish will, then runs every fixture against the compiled component in the real sandbox and checks each staged transaction against your `[onchain]` rows. It does not run `cargo test`. |
+| 3 | `aomi build test` | Builds each package for `wasm32-wasip2`, packs and checks it exactly as publish will, then runs every fixture against the compiled component in the real sandbox and checks each staged transaction against your `contracts` rows. It does not run `cargo test`. |
 
 ```sh
 aomi build doctor
-aomi build test                                  # every package of the root aomi.toml
+aomi build test                                  # every package of the root aomi.yaml
 aomi build test --package evm-lend               # one package (repeatable)
 aomi build test --package evm-lend --case position-open   # one fixture, by file stem (repeatable)
 aomi build test --no-build --wasm evm-lend=path/to/evm_lend.wasm   # a component you built
@@ -30,17 +30,17 @@ pass  stake-wrong-fee-payer
 legs  0 pass, 0 fail, 1 host
 checked only at publish
   evaluator deployments compared with Aomi's built-in rows
-  [onchain] checks on tokens in Aomi's catalogue (a transfer or approve check there is refused)
+  contracts checks on tokens in Aomi's catalogue (a transfer or approve check there is refused)
   verify coverage: whether builtin/evm|svm/<protocol> covers each verify write
 checked only when staged
-  Aomi's built-in rows and evaluators: verify writes, guards.json evaluators and tables, calls no [onchain] write declares
+  Aomi's built-in rows and evaluators: verify writes, guards.json evaluators and tables, calls no contracts write declares
   approval token standards from the host catalogue and other verified packages; approvals of any catalogue ERC-20 (approval_spender = true)
   Solana token-account owners (token_owner checks)
   signature chain scope, signer and continuation
   the full assessment: approval exposure, nested calls, simulation
 ```
 
-A leg is `pass` when your `[onchain]` rows allow it, `fail` when they refuse it (the case fails), and `host` when the decision needs Aomi's built-in rows or chain state; its note says why. With `--json`, `test` prints the whole report per package. It exits 1 if any case fails.
+A leg is `pass` when your `contracts` rows allow it, `fail` when they refuse it (the case fails), and `host` when the decision needs Aomi's built-in rows or chain state; its note says why. With `--json`, `test` prints the whole report per package. It exits 1 if any case fails.
 
 ## Fixtures
 
