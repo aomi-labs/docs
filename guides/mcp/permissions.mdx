@@ -1,0 +1,29 @@
+---
+title: "Choose a sender and permissions"
+sidebarTitle: "Permissions"
+description: "Decide which wallet to simulate for and when your MCP client needs account access."
+---
+
+## Choose the wallet before you simulate
+
+| Goal | What to pass to `aomi_run` | How to finish |
+| --- | --- | --- |
+| Explore without an account | Omit `sender` while signed out. | Inspect the simulation only. |
+| Sign in your own wallet | Set `sender` to its public address. | Retrieve unsigned transactions and sign externally. |
+| Use your Aomi account wallet | Sign in and omit `sender`. | Commit within the wallet's rules. |
+
+Never send a private key or recovery phrase. If the sender changes, run a new simulation.
+
+## Keep anonymous results private
+
+An anonymous run returns a capability called `cap`. It grants access to the resulting Builds. Pass it with the Build ID to `aomi_read` or with the ID and digest to `aomi_retrieve`. Keep it out of logs and public conversations.
+
+## Grant account access
+
+Sign in through your client's OAuth flow. Scopes are cumulative. Choose the lowest one your task needs.
+
+- `aomi:read` lets your assistant inspect account Builds, sessions and wallets.
+- `aomi:act` adds hosted chat, unsigned retrieval and wallet policy requests.
+- `aomi:execute` adds signing and broadcast through Aomi-managed wallets.
+
+If a call is denied, check the [tool's required scope](/guides/mcp/tools), the account that owns the wallet and whether the Build has expired. A payment request is a separate [checkout decision](/guides/mcp/checkout).

@@ -1,10 +1,14 @@
 ---
-title: "Connect Aomi over MCP"
-sidebarTitle: "MCP"
-description: "Use one Streamable HTTP server to run programs, chat, inspect Builds and choose how to sign."
+title: "Connect your agent over MCP"
+sidebarTitle: "Set up MCP"
+description: "Connect Claude Code, Codex or another MCP client and check that it can run a program without a wallet."
 ---
 
-Connect your MCP client to `https://mcp.aomi.dev/`. Use `https://mcp-staging.aomi.dev/` for staging. Remove any separate Pipeline server and refresh tool discovery.
+Your assistant can discover Aomi tools, simulate transactions and inspect the result over the Model Context Protocol (MCP). No [skill installation](/guides/skills) is required.
+
+## Add the server
+
+Use one Streamable HTTP connection. If you previously added a separate Pipeline server, remove it and refresh the tool list.
 
 <Tabs>
   <Tab title="Codex">
@@ -22,35 +26,24 @@ Connect your MCP client to `https://mcp.aomi.dev/`. Use `https://mcp-staging.aom
   </Tab>
 </Tabs>
 
-## Try a read-only program
+For staging, substitute `https://mcp-staging.aomi.dev/`. Reconnect your client and check that its tool list includes `aomi_search` and `aomi_run`.
 
-Ask your agent to run the following check.
+## Test the connection
 
-> Use aomi_search with id "dsl". Then use aomi_run to bind a JSON object with ok set to true and return it. Show the value. Do not pay or sign.
+Paste this into your assistant. The two tools are public.
 
-A successful run returns a value. A program that stages and simulates transactions can also return Builds. See [code mode](/integrate/code-mode) for a complete example.
+```text
+Use aomi_search with id "dsl". Then call aomi_run with this program:
+r={"ok":true}
+return $r
+Show only value and builds. Do not pay, sign or broadcast.
+```
 
-## Permissions
+You should see `{"ok":true}` as the value and an empty `builds` array. The program returned data without proposing any transactions.
 
-The account scopes are cumulative. Sign in through your MCP client and request the lowest scope that covers your work.
+If the assistant answers without calling a tool, open the client's tool history. Check that the server is enabled and that you allowed both calls. If a tool requests account access, check [permissions](/guides/mcp/permissions) before granting it.
 
-| Tool | Purpose | Minimum access |
-| --- | --- | --- |
-| `aomi_search` | Search with `q` or inspect a schema with `id` | Public |
-| `aomi_run` | Run a DSL program or a JSON plan | Public |
-| `aomi_read` | Inspect a session or Build and follow progress | `aomi:read` or a Build capability for that Build |
-| `aomi_wallet` | Check wallets, credits and rules | `aomi:read` |
-| `aomi_wallet_set` | Request a wallet policy change | `aomi:act` |
-| `aomi_chat` | Start, continue or stop a hosted turn | `aomi:act` |
-| `aomi_retrieve` | Obtain unsigned transactions for an external wallet | `aomi:act` or a Build capability |
-| `aomi_commit` | Have Aomi sign and broadcast within wallet policy | `aomi:execute` |
+## Choose who plans the work
 
-For an anonymous run, provide the external wallet's address as `sender`. Keep the returned `cap` private. Pass it to read or retrieve. A signed-in run defaults to the account wallet. An explicit external sender is for unsigned retrieval. For a hosted turn, follow the returned session with `aomi_read` and use `aomi_chat` with `stop` and the turn identifier to interrupt it.
-
-## Approve checkout
-
-Inspect the Build's effects, policy, price and expiry. To let a human finish, share the review URL privately with its fragment intact. To retrieve or commit, pass the Build ID and digest. Aomi-managed senders require the holding account to commit.
-
-An explicit x402 proof in `_meta["x402/payment"]` pays first. Otherwise a signed-in account can pay from available credits within its grant budget. Without a grant budget, you can still inspect an offer, pay with x402 or recover a paid Build. Signing in does not waive the price. If you receive `payment_required`, inspect the available options before authorizing payment. Retrieving the same purchased Build again incurs no second checkout charge.
-
-Track confirmation and any bridge delivery with `aomi_read`. Hosted chat can incur model usage separately.
+- **Your assistant** chooses the steps in [Code mode](/guides/mcp/code-mode). Try a simulated transfer next.
+- **A hosted Aomi agent** interprets a request through [aomi_chat](/guides/mcp/tools#ask-a-hosted-agent). This requires account access and can incur model usage.
