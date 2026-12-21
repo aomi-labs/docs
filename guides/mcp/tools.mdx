@@ -1,0 +1,43 @@
+---
+title: "MCP tools"
+sidebarTitle: "Tools reference"
+description: "Choose a tool by task and check its minimum access before you call it."
+---
+
+## Discover and simulate
+
+| Tool | Arguments | Access |
+| --- | --- | --- |
+| `aomi_search` | Use `q` to search or `id` to inspect a tool, package or the `dsl` guide. | Public |
+| `aomi_run` | Send a `program` or a JSON `plan`, never both. Set `sender` for an external wallet. | Public |
+
+[Run a complete example](/guides/mcp/code-mode) to see how the two tools work together.
+
+## Ask a hosted agent
+
+Call `aomi_chat` with `aomi:act` access. For example, send these arguments to start a conversation.
+
+```json
+{"message":"What can you do on Base? Do not execute any transactions."}
+```
+
+Use `session` with your next message to continue. To interrupt a running turn, pass `stop: true` with `session` and `turn_id`. Hosted chat can incur model usage.
+
+## Follow progress and manage wallets
+
+| Tool | Arguments | Access |
+| --- | --- | --- |
+| `aomi_read` | Pass a Build or session `id`. Set `wait_ms` to wait for a change. | `aomi:read` or a `cap` for that Build |
+| `aomi_wallet` | List wallets or pass `wallet_id` for one wallet's rules. | `aomi:read` |
+| `aomi_wallet_set` | Request a policy change with `wallet_id`, the full `rules` list and the `revision` you read. | `aomi:act` |
+
+Keep all rules that should remain in effect. The owner may need to approve changes.
+
+## Finish a Build
+
+| Tool | Result | Access |
+| --- | --- | --- |
+| `aomi_retrieve` | Returns unsigned transactions for an external wallet. | `aomi:act` or a `cap` for that Build |
+| `aomi_commit` | Signs and broadcasts through an Aomi-managed wallet within its rules. | `aomi:execute` |
+
+Both calls take `build` and `digest` and can incur a charge. [Review checkout](/guides/mcp/checkout) before calling either tool.

@@ -1,0 +1,37 @@
+---
+title: "Review and finish a Build"
+sidebarTitle: "Review and checkout"
+description: "Check a simulated proposal, choose who signs and track the result."
+---
+
+## Inspect before paying
+
+Call `aomi_read` with the Build ID from `builds[].id`. For anonymous access also pass the private `cap` from the run.
+
+```json
+{"id":"bld_REPLACE_ME","cap":"REPLACE_PRIVATELY"}
+```
+
+Verify the sender, network, recipients, amounts, effects, fees, checkout price and expiry. Stop if `policy.passes` is false or the effects differ from your intent. If the Build has expired, simulate again and review the new result.
+
+## Choose one way to finish
+
+- **Hand off to a person.** Share `review_url` privately. Keep its fragment intact so the recipient can open the proposal.
+- **Sign externally.** Call `aomi_retrieve` for the external sender. Check the unsigned transactions in your wallet before signing and broadcasting.
+- **Let Aomi sign and broadcast.** Call `aomi_commit` only with authorization from the account that holds the wallet. Its rules still apply.
+
+Both tool calls use the same pair of fields. Copy the ID and digest from the exact Build you reviewed. Add `cap` for anonymous retrieval.
+
+```json
+{"build":"bld_REPLACE_ME","digest":"REPLACE_ME"}
+```
+
+## Handle payment
+
+Both calls can charge for checkout. Confirm the price and payer first. An explicit x402 proof in `_meta["x402/payment"]` takes priority. Otherwise a signed-in account can pay from credits within its grant budget.
+
+If you receive `payment_required`, review the offered payment options before authorizing a charge. Signing in alone does not pay. Retrieving the same purchased Build again does not incur another checkout charge.
+
+## Track the result
+
+After a commit, call `aomi_read` with the Build ID to follow confirmation on the source chain. For a bridge, check destination delivery separately with `bridge_status` in `aomi_run`. Use `aomi_search` with `id` set to `bridge_status` for its current arguments.
