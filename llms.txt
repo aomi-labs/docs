@@ -19,16 +19,16 @@
 
 ## Build
 - [Build your first agent](https://aomi.dev/docs/build/first-agent)
-- [Concepts](https://aomi.dev/docs/build): packages, agents, publishers, the project manifest, aomi/main, extends, releases.
-- [Build your first package](https://aomi.dev/docs/build/quickstart): publish a text-only package in ten minutes, no Rust.
-- [Text-only packages](https://aomi.dev/docs/build/packages/text-only): skills, [onchain] entries, money checks, titles.
+- [Build overview](https://aomi.dev/docs/build): packages, agents, publishers, the project manifest, aomi/main, extends, releases.
+- [Build your first package](https://aomi.dev/docs/build/quickstart): check an Aave package locally, then optionally publish it.
+- [Text-only packages](https://aomi.dev/docs/build/packages/text-only): skills, contract calls, money checks and titles.
 - [Rust packages](https://aomi.dev/docs/build/packages/rust): the Tool trait, package!, Outcome, http, secrets, chain reads.
 - [EVM calls](https://aomi.dev/docs/build/packages/evm): onchain!() and chain::evm, example evm-lend.
 - [Solana](https://aomi.dev/docs/build/packages/solana): IDLs, account checks, svm::Transaction, example solana-stake.
 - [OpenAPI-backed tools](https://aomi.dev/docs/build/packages/openapi): aomi-openapi.
 - [Testing](https://aomi.dev/docs/build/testing): doctor, test, fixtures natively and in the sandbox.
 - [Publishing](https://aomi.dev/docs/build/publishing): releases, promote, roll back, publish-packages.yml.
-- [Agents](https://aomi.dev/docs/build/agents): [[agents]], extends aomi/main, embedding with agent="publisher/name".
+- [Agents](https://aomi.dev/docs/build/agents): configure an agent, extend aomi/main and embed it in an app.
 - [Secrets](https://aomi.dev/docs/build/secrets): builder, person and session secrets.
 - [Auth and keys](https://aomi.dev/docs/build/keys): builder keys, model keys, activation codes, partner tokens.
 - [aomi build reference](https://aomi.dev/docs/build/reference/cli), [SDK reference](https://aomi.dev/docs/build/reference/sdk), [Manifest reference](https://aomi.dev/docs/build/reference/aomi-yaml).

@@ -16,7 +16,7 @@ Skills make protocol execution faster, more token-efficient, and more reliable. 
 - specialized tools;
 - protocol-specific hooks and guards.
 
-Every skill ships in a **package**: Aomi's protocol packages (`aomi/aave`, `aomi/jupiter`, …) and the ones builders publish. The contract rules in `aomi.yaml` are the source of its guard table: the contracts, writes, approval spenders and money checks described below. See [Text-only packages](/build/packages/text-only) to write one.
+Every skill ships in a **package**: Aomi's protocol packages (`aomi/aave`, `aomi/jupiter`, …) and the ones builders publish. Each package defines its guard table in `aomi.yaml`. The table covers the contracts, writes, approval spenders and money checks described below. See [Text-only packages](/build/packages/text-only) to write one.
 
 Aomi initially sees only a compact index of compatible skills. It activates the relevant one or two skills for the request, then loads their detailed instructions and skill-owned tools. This keeps unrelated protocol context out of the model while preserving Aomi's ability to work with public contracts when no specialized skill is required.
 
