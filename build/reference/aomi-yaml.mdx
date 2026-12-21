@@ -1,0 +1,61 @@
+---
+title: "aomi.yaml reference"
+description: "Find the file that controls your project, your agent or an individual package."
+---
+
+Run `aomi build init my-project --publisher alice --name prices` with your own publisher. The CLI creates two manifests and an editor schema, `aomi.schema.json`. The schema lists the fields supported by your installed CLI.
+
+## Project manifest
+
+```yaml aomi.yaml
+project:
+  publisher: alice
+packages: [packages/prices]
+```
+
+| Field | What to put here |
+| --- | --- |
+| `project.publisher` | Your namespace from `aomi build whoami`. |
+| `packages` | Paths to package folders, relative to this file. |
+| `agents` | A list of [agent configurations](/build/agents). An agent's own `packages` list uses published IDs such as `alice/prices`. |
+
+Run `aomi build manifest --json` in the project folder to inspect the names and paths the CLI found.
+
+## Package manifest
+
+```yaml packages/prices/aomi.yaml
+package:
+  name: prices
+  display_name: Price guide
+  description: Explain prices in USDC.
+  version: 0.1.0
+  engine: ^2.0
+  skills:
+    - id: prices
+      path: skills/prices.md
+      description: Use when someone asks how a price is quoted in USDC.
+```
+
+| Field | What to put here |
+| --- | --- |
+| `package.name` | The local name. The published ID here is `alice/prices`. |
+| `package.version` | A new semantic version for each published release. |
+| `package.engine` | The range of compatible host interfaces. Start with the value from the CLI. |
+| `package.skills` | Each skill's ID, Markdown path relative to the package folder and when to load it. |
+| `contracts` | A label for each contract, with deployment addresses and an ABI or IDL path. |
+| `calls` | Which calls to stage for each label, argument checks and review titles. See the [Aave example](/build/quickstart). |
+
+Check your edits with `aomi build doctor` and [test the bundle](/build/testing) before publishing.
+
+## Convert a 1.x project
+
+From the directory containing the old project, write a separate copy and inspect the changes.
+
+```sh
+aomi build migrate my-project --out my-project-yaml
+cd my-project-yaml
+aomi build doctor
+aomi build test
+```
+
+Use the [legacy TOML reference](/build/reference/aomi-toml) to interpret the original files. The converter changes the manifest structure and engine range. Renaming the file alone won't work.

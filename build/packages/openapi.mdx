@@ -3,6 +3,10 @@ title: "OpenAPI-backed tools"
 description: "Generate a typed client and tool stubs for a Rust package from an OpenAPI spec with aomi-openapi."
 ---
 
+<Note>
+  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
+</Note>
+
 When the API you wrap has an OpenAPI spec, `aomi-openapi` writes the typed Rust client and one stub tool per operation for you. You then curate the stubs into a few tools a person would actually ask for.
 
 ```sh

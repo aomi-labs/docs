@@ -3,6 +3,10 @@ title: "Solana"
 description: "Solana packages: [onchain] programs with an Anchor IDL, account checks, and decoding unsigned transactions with svm::Transaction."
 ---
 
+<Note>
+  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
+</Note>
+
 A Solana package works like an EVM one: an `[onchain]` entry per program, with its Anchor IDL in `idl/<label>.json`, checks on the accounts that decide whose money moves, and skills that tell the model what to stage. This page builds the [`solana-stake` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/solana-stake): Marinade liquid staking, first text-only, then with one tool.
 
 ## 1. The program and its IDL

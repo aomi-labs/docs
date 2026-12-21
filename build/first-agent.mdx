@@ -1,0 +1,86 @@
+---
+title: "Build your first agent"
+description: "Create a read-only coach that explains lending on Base. Test the configuration locally, then publish it for signed-in users."
+---
+
+You can build an agent without writing a package. This one teaches a concept in two sentences and asks a follow-up question. It can't prepare transactions.
+
+## Start with a project
+
+Install the CLI with Node.js 20 or later. Use a fresh folder so this tutorial won't change an existing project's agents or packages.
+
+```sh
+npm install -g @aomi-labs/cli
+mkdir lending-coach
+cd lending-coach
+```
+
+Create `aomi.yaml` with your lowercase GitHub login in place of `alice`. This is your publisher on [Aomi Build](https://aomi.build).
+
+```yaml aomi.yaml
+project:
+  publisher: alice
+```
+
+```sh
+aomi build new agent saver
+```
+
+The CLI adds Saver to the manifest and creates its voice file. Edit the two files separately. The voice sets the teaching style. The manifest controls what the agent can do.
+
+## Give Saver a voice
+
+```markdown agents/saver.md
+You are Saver, a lending coach for people new to Base.
+Explain one idea at a time in two short sentences.
+Then ask one question to check understanding.
+Use examples with USDC. Never invent current rates.
+```
+
+## Set the limits
+
+Replace the generated `agents` list with the following. Keep your `project` section above it.
+
+```yaml
+agents:
+  - name: saver
+    display_name: Saver
+    voice: agents/saver.md
+    packages: []
+    model_cost: person
+    audience: signed-in
+    read_only: true
+```
+
+- `read_only` prevents writes, including staging and signing transactions.
+- `model_cost: person` charges the person chatting for model usage. The generated default, `builder`, requires you to assign a model key.
+- `signed-in` allows anyone with an Aomi account to chat once the agent is live. Keep secrets out of the voice file.
+
+```sh
+aomi build doctor
+aomi build manifest --json
+```
+
+Look for `ok`, your publisher and an agent named `saver` with voice `agents/saver.md`. Nothing has been uploaded yet.
+
+## Publish and try it
+
+In [Aomi Build](https://aomi.build), open **Keys** and create a builder key with **Publish and promote**. Set [`AOMI_BUILDER_KEY`](/build/keys) in your shell and check that the publisher matches your manifest.
+
+```sh
+aomi build whoami
+aomi build publish --agent saver --promote
+```
+
+Check that the output shows a live release for your publisher. Sign in to Chat separately, then replace `alice` below with your publisher.
+
+```sh
+aomi login
+aomi chat --agent alice/saver "What does it mean to supply USDC on Base?"
+```
+
+Expect a short explanation followed by a question. If you get a payment error, check your chat credits and the live agent's `model_cost`. If Saver sounds generic, check the agent ID and publish your latest voice changes.
+
+## Where to go next
+
+[Configure your agent](/build/agents) to add packages or embed it on your site. For an agent that can prepare transactions, start with the [package tutorial](/build/quickstart) and review its permissions before changing the read-only setting.

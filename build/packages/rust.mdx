@@ -3,6 +3,10 @@ title: "Rust packages"
 description: "Write tools in Rust with aomi-sdk 8: the Tool trait, package!, outcomes, HTTP, secrets, chain reads and simulation."
 ---
 
+<Note>
+  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
+</Note>
+
 A Rust package is a text-only package plus a crate that compiles to a WebAssembly component (`wasm32-wasip2`). The host loads it in a sandbox and calls its tools. Everything a tool does outside its own memory (HTTP, chain reads, simulation, secrets, logs) goes through the host, which enforces the package's `aomi.toml`.
 
 ## Add a tool
