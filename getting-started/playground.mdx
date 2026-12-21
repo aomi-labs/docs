@@ -1,15 +1,12 @@
 ---
-title: Playground
+title: Widget Playground
 description: "Configure the widget's layout, scoped theme, sidebar and controls, then copy a complete client component."
 mode: custom
 ---
 
 import { WidgetPlayground } from "../snippets/widget-playground.jsx";
 
-Install the package using the [widget quickstart](/guides/widget/quickstart).
-The generated code uses `agent="aomi/main"`; replace it with your own agent id, such as `alice/saver`. Save the generated
-theme as `assistant-theme.css`; the client component imports it after the widget
-stylesheet so it customizes only this instance.
+Start with the [widget quickstart](/guides/widget/quickstart). Try the default agent (`aomi/main`) or enter your own agent ID. Copy the component and save its theme as `assistant-theme.css` alongside it.
 
 <div className="max-w-8xl mx-auto" style={{
   minHeight: "calc(100vh - 64px)",
@@ -30,7 +27,7 @@ stylesheet so it customizes only this instance.
     zIndex: 10
   }}>
     <a
-      href="/build/common-errors"
+      href="/integrate/ui/widget"
       style={{
         display: "flex",
         alignItems: "center",
@@ -42,7 +39,7 @@ stylesheet so it customizes only this instance.
         flexShrink: 0
       }}
     >
-      ← Back to docs
+      ← Widget guide
     </a>
     <span style={{ color: "var(--border)", flexShrink: 0 }}>|</span>
     <span style={{

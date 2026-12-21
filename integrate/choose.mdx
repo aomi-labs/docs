@@ -1,0 +1,38 @@
+---
+title: "Choose your integration"
+description: "Start with the decision your app needs to make. You can use Aomi with an existing contract before you publish a package."
+---
+
+## Who chooses the steps?
+
+<Tabs>
+  <Tab title="Aomi">
+    A user types “Show me my positions on Base.” Aomi interprets the request and chooses the tools.
+
+    - **Add a chat panel** with the [widget quickstart](/guides/widget/quickstart). Customize it in the [Widget Playground](/getting-started/playground).
+    - **Design your own React interface** with the [headless library](/integrate/ui/headless-library).
+    - **Use your own backend** to send messages and follow a conversation with [Chat and threads](/integrate/chat-and-threads).
+  </Tab>
+  <Tab title="My app">
+    Your deposit button already knows the vault, amount and sender. Use [Code mode](/integrate/code-mode) to simulate the call and inspect its effects before asking for a signature.
+
+    Start with the [TypeScript client](/integrate/client-sdk) for Node.js. For other languages, use the [HTTP API](/integrate/code-mode#direct-http).
+  </Tab>
+  <Tab title="My AI agent">
+    Your model already plans the work. [Connect an MCP client](/guides/mcp) to discover tools and run programs, or give a coding assistant the [Aomi Skill](/guides/skills).
+
+    If you maintain your own tool loop, call [Code mode](/integrate/code-mode) directly from your application.
+  </Tab>
+</Tabs>
+
+## Do I need a package?
+
+**Calling your own contract?** If your app already knows how to construct a deposit, send the transaction to Aomi for simulation. You can keep the contract logic in your app.
+
+**Teaching agents how deposits work?** [Build a package](/build/quickstart) to share protocol instructions, enforce rules about allowed calls and optionally add tools. For example, teach agents how to find a vault and restrict deposits to approved contracts.
+
+**Publishing your own assistant?** [Create an agent](/build/agents) to bring packages together under one name. You can then use that agent in the same widget or chat integration.
+
+## Before you go live
+
+Choose [how callers authenticate](/integrate/authentication), then decide [who pays and signs](/integrate/signing-and-commits). A successful simulation alone never authorizes a transfer.

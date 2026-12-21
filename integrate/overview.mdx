@@ -1,46 +1,30 @@
 ---
-title: "Overview"
-description: "One client, one Build, three decisions: how to integrate Aomi across TypeScript, HTTP, MCP, and UI surfaces."
+title: "Integrate Aomi into your app"
+sidebarTitle: "Overview"
+description: "Let users ask for an onchain action or have your app specify exactly what to simulate."
 ---
 
-Every Aomi integration — whether driven by your code, your own AI, or Aomi's agent — shares **one client, one Build, and three independent decisions**:
+Imagine adding a swap to your app. In [chat](/integrate/chat-and-threads), a user asks to swap USDC for ETH and Aomi chooses the steps. In [Code mode](/integrate/code-mode), your app chooses the route and asks Aomi to simulate it.
 
-1. **Who provides the intelligence?** Your code (`aomi.run` / `aomi.call` / `aomi.tx`), your AI (MCP or SDK), or Aomi (`aomi.chat` / `aomi.thread`).
-2. **Who pays?** The developer (`projectKey`), the signed-in user (`credits`), or an `x402` payer.
-3. **Who signs?** A human reviewer (`build.reviewUrl`), an external wallet (`build.retrieve()`), or an Aomi-managed wallet (`build.commit()`).
+<Card title="Choose your integration" icon="route" href="/integrate/choose">
+  Find the right starting point for your app, agent or protocol. See when you need a package.
+</Card>
 
-## The unified pipeline
+## What comes back?
 
-Every path produces the same `Build` — a simulated proposal of transactions for one sender on one network. Inspecting a `Build` (effects, fees, price, policy, and available actions) is always free.
+A balance check can return a value with no transaction. When a simulation produces transactions, you get a **Build** for each sender and network. A Build is a proposal. No funds have moved.
 
-```mermaid
-flowchart LR
-    subgraph S1["1 · Describe the work"]
-        INT["<b>Intent</b><br/>aomi.chat / thread.send"]
-        TX["<b>Transaction</b><br/>aomi.call / aomi.tx"]
-        CODE["<b>Code</b><br/>aomi.run / thread.run"]
-    end
-    BUILD["<b>Build</b><br/>effects · fees · price · policy<br/>actions + reasons<br/><i>free to inspect</i>"]
-    subgraph S2["2 · Priced checkout"]
-        PAY["<b>payment + maxPrice</b><br/>credits · project · x402"]
-    end
-    subgraph S3["3 · Who signs"]
-        REV["<b>Review</b><br/>build.reviewUrl"]
-        RET["<b>Retrieve</b><br/>build.retrieve()<br/><i>external wallet</i>"]
-        COM["<b>Commit</b><br/>build.commit()<br/><i>agent wallet</i>"]
-    end
-    INT --> BUILD
-    TX --> BUILD
-    CODE --> BUILD
-    BUILD --> REV
-    BUILD --> PAY
-    PAY --> RET
-    PAY --> COM
-```
+Inspect the effects, fees, price and policy before you [choose how to sign](/integrate/signing-and-commits).
 
-## Four separated roles
+| Who should finish the transaction? | What your app does |
+| --- | --- |
+| A person using Aomi's review page | Share `build.reviewUrl` privately with that person. |
+| A wallet connected to your app | Call `build.retrieve()` and pass the unsigned transactions to the wallet. |
+| An Aomi-managed wallet | Call `build.commit()` within the [wallet's policy](/integrate/agent-wallets). |
 
-Aomi never conflates who is calling with which wallet acts, who pays, or who signs:
+## Who pays and who signs?
+
+Your app can pay for a Build while your user signs with an external wallet. Decide each role separately.
 
 | Role | Where it is set | What it controls |
 | --- | --- | --- |
@@ -50,10 +34,10 @@ Aomi never conflates who is calling with which wallet acts, who pays, or who sig
 | **Signing authority** | Finish method + wallet Ask/Instant policy | Whether an external wallet signs (`retrieve()`), a human reviews (`reviewUrl`), or Aomi signs for an agent wallet (`commit()`). |
 
 <Note>
-  `auth: wallet(signer)` is **sign-in only** (SIWE / SIWS). It proves account identity — it does not automatically set the acting wallet, pay for Builds, or authorize unattended transaction signing.
+  `auth: wallet(signer)` is **sign-in only** (SIWE / SIWS). It proves account identity. It does not automatically set the acting wallet, pay for Builds, or authorize unattended transaction signing.
 </Note>
 
-## Three cost buckets
+## What costs money?
 
 | Cost | When it applies | Who pays |
 | --- | --- | --- |
@@ -61,39 +45,4 @@ Aomi never conflates who is calling with which wallet acts, who pays, or who sig
 | **Build price** | `build.retrieve()` or `build.commit()` on a priced Build | Explicit `payment` (`credits`, `project`, or `x402`), capped by `maxPrice`. Searching, simulating, and inspecting a Build are free. |
 | **Network fees** | Onchain gas / compute units when a transaction lands | The signing wallet (or sponsor/paymaster on supported AA wallets). |
 
-## One model across SDK, HTTP, and MCP
-
-The TypeScript SDK, HTTP API, and unified MCP server (`https://mcp.aomi.dev/`) expose the exact same operations:
-
-| Operation | TypeScript SDK (`@aomi-labs/client`) | HTTP (`/v1`) | MCP (`mcp.aomi.dev`) |
-| --- | --- | --- | --- |
-| Search catalog | `aomi.tools.search(query)` | `GET /v1/catalog` | `aomi_search` |
-| Read tool schema | `aomi.tools.get(id)` | `GET /v1/catalog/{id}` | `aomi_schema` |
-| Run a program | `aomi.run({ program, sender })` | `POST /v1/run` | `aomi_run` |
-| Call one tool / raw tx | `aomi.call(...)` / `aomi.tx(...)` | `POST /v1/run` | `aomi_run` |
-| Start or continue chat | `aomi.chat(...)` / `aomi.thread(id).send(...)` | `POST /v1/agent/chat` | `aomi_chat` |
-| Inspect a Build | `aomi.builds.get(id)` | `GET /v1/builds/{id}` | `aomi_build_get` |
-| Retrieve unsigned txs | `build.retrieve({ payment })` | `POST /v1/builds/{id}/retrieve` | `aomi_build_retrieve` |
-| Commit on agent wallet | `build.commit({ payment })` | `POST /v1/builds/{id}/commit` | `aomi_build_commit` |
-
-## Choose a surface
-
-| If you are building… | Start here |
-| --- | --- |
-| A TypeScript / Node.js app, bot, or backend | [Client SDK](/integrate/client-sdk) |
-| Conversational agent flows with live steps & threads | [Chat and threads](/integrate/chat-and-threads) |
-| Non-TypeScript / direct HTTP / x402 scripts | [Code mode](/integrate/code-mode) |
-| Autonomous agents trading from managed funds | [Agent wallets](/integrate/agent-wallets) |
-| A drop-in chat widget on your web app | [Widget](/integrate/ui/widget) |
-| A custom React UI with your own components | [Headless React library](/integrate/ui/headless-library) |
-| An AI client like Claude Code, Cursor, or Codex | [MCP setup](/guides/mcp) |
-| A new protocol integration or custom agent | [Build on Aomi](/build) |
-
-<CardGroup cols={2}>
-  <Card title="Client SDK" icon="code" href="/integrate/client-sdk">
-    Install `@aomi-labs/client`, pick an auth mode, and run your first Build.
-  </Card>
-  <Card title="Integration recipes" icon="book-open" href="/integrate/recipes">
-    Six copy-pasteable end-to-end journeys covering every identity, payer, and signer combination.
-  </Card>
-</CardGroup>
+Explore [integration recipes](/integrate/recipes) for complete examples with different payers and wallets.
