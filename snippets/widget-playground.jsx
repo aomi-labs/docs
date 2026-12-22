@@ -58,7 +58,7 @@ export default function Assistant() {
 
 export function WidgetPlayground() {
 const PRESETS = {
-  Default: { background: "#ffffff", foreground: "#09090b", muted: "#71717a", panel: "#f4f4f5", sidebar: "#fafafa", primary: "#5288c2", border: "#e4e4e7", radius: 16 },
+  Default: { background: "#faf6ee", foreground: "#1c171d", muted: "#5c5257", panel: "#f0e8e0", sidebar: "#ffffff", primary: "#233d69", border: "#d9d5cf", radius: 16 },
   "Modern Minimal": { background: "#ffffff", foreground: "#171717", muted: "#737373", panel: "#f7f7f7", sidebar: "#ffffff", primary: "#171717", radius: 6 },
   "Violet Bloom": { background: "#fbfaff", foreground: "#241b35", muted: "#756b83", panel: "#f1ecfa", sidebar: "#f6f2fc", primary: "#7557d6", radius: 22 },
   "Ocean Breeze": { background: "#f8fcfd", foreground: "#12323b", muted: "#647d84", panel: "#e8f5f7", sidebar: "#eff9fa", primary: "#16869a", radius: 14 },
@@ -85,13 +85,13 @@ function withMode(theme, mode) {
   if (mode === "light") return theme;
   return {
     ...theme,
-    background: "#0f0f12",
-    foreground: "#f5f5f5",
-    muted: "#a1a1aa",
-    panel: "#1a1a20",
-    sidebar: "#141419",
-    border: "#3f3f46",
-    primary: "#7facd6",
+    background: "#1c171d",
+    foreground: "#faf6ee",
+    muted: "#c4b8b8",
+    panel: "#3c3948",
+    sidebar: "#2e2c3b",
+    border: "#514c5c",
+    primary: "#82b5d1",
   };
 }
 
@@ -235,25 +235,31 @@ function copyToClipboard(text) {
     }
   }
 
+  const logoColor = previewMode === "dark" || ["Cyberpunk", "Midnight Bloom", "Catppuccin"].includes(presetName) ? "#faf6ee" : "#233d69";
   const border = theme.border ?? "rgba(128,128,128,.28)";
 
   return (
-    <div className="aomi-widget-playground" style={{ color: "var(--foreground, inherit)" }}>
+    <div className="aomi-widget-playground" style={{ color: "var(--aomi-text)" }}>
       <style>{`
         .aomi-widget-playground { padding: 16px 32px; box-sizing: border-box; }
         /* Aomi brand roles (aomi-design inventory) for the playground chrome.
            Light defaults; dark values follow Mintlify's theme class. */
         .aomi-widget-playground {
-          --pg-surface-2: #f4f4f5; --pg-border: #e4e4e7; --pg-muted: #71717a;
-          --pg-accent-strong: #416cac; --pg-accent-subtle: #e2eef8; --pg-on-accent: #ffffff;
+          --pg-surface-2: #f0e8e0; --pg-border: #d9d5cf; --pg-muted: #5c5257;
+          --pg-accent-strong: #233d69; --pg-accent-subtle: #dcebf4; --pg-on-accent: #ffffff;
         }
         html.dark .aomi-widget-playground, .dark .aomi-widget-playground,
         [data-theme="dark"] .aomi-widget-playground {
-          --pg-surface-2: #2e2e33; --pg-border: #3f3f46; --pg-muted: #a1a1aa;
-          --pg-accent-strong: #5288c2; --pg-accent-subtle: #28354a; --pg-on-accent: #09090b;
+          --pg-surface-2: #3c3948; --pg-border: #514c5c; --pg-muted: #c4b8b8;
+          --pg-accent-strong: #82b5d1; --pg-accent-subtle: #293d59; --pg-on-accent: #1c171d;
         }
         .aomi-playground-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
         .aomi-playground-preview { min-width: 0; height: 640px; }
+        .aomi-playground-preview > aside { width: 210px; flex-direction: column; border-right: 1px solid var(--preview-border); }
+        .aomi-playground-preview .recent { display: grid; }
+        .aomi-playground-preview .wallet { border-top: 1px solid var(--preview-border); padding-top: 12px; }
+        .aomi-playground-preview main header { min-height: 54px; }
+        .aomi-playground-preview main h2 { font-size: 28px; }
         .aomi-playground-settings { height: 640px; overflow: auto; }
         .aomi-playground-code { margin-top: 12px; }
         @media (max-width: 900px) {
@@ -263,7 +269,22 @@ function copyToClipboard(text) {
         }
         @media (max-width: 620px) {
           .aomi-widget-playground { padding: 10px; }
-          .aomi-playground-preview { height: 520px; }
+          .aomi-playground-preview { height: 520px; flex-direction: column; }
+          .aomi-playground-preview > aside {
+            width: 100%;
+            flex-direction: row;
+            border-right: 0;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--preview-border);
+          }
+          .aomi-playground-preview > aside button { margin: 0 !important; padding: 6px !important; font-size: 10px !important; }
+          .aomi-playground-preview > aside .recent { display: none; }
+          .aomi-playground-preview > aside .wallet { border: 0; padding: 0; }
+          .aomi-playground-preview main { min-height: 0; }
+          .aomi-playground-preview main h2 { font-size: 21px; }
+          .aomi-playground-preview main svg { width: 32px; height: 32px; }
+          .aomi-playground-preview main header { min-height: 42px; }
         }
       `}</style>
 
@@ -274,6 +295,7 @@ function copyToClipboard(text) {
           style={{
             display: "flex",
             overflow: "hidden",
+            "--preview-border": border,
             border: `1px solid ${border}`,
             borderRadius: theme.radius,
             background: theme.background,
@@ -281,26 +303,26 @@ function copyToClipboard(text) {
           }}
         >
           {showSidebar && (
-            <aside style={{ width: 210, flexShrink: 0, padding: "14px 12px 12px", background: theme.sidebar, borderRight: `1px solid ${border}`, display: "flex", flexDirection: "column" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 4px" }}>
+            <aside style={{ flexShrink: 0, padding: "14px 12px 12px", background: theme.sidebar, display: "flex" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 4px", color: logoColor }}>
                 {aomiMark(17)}
                 <span style={{ fontFamily: '"Source Serif 4", ui-serif, Georgia, Cambria, serif', fontSize: 17, fontWeight: 600, lineHeight: 1, letterSpacing: "-.025em" }}>aomi</span>
-                <span style={{ display: "flex", height: 17, alignItems: "center", padding: "0 6px", borderRadius: 6, background: theme.panel, fontSize: 9, fontWeight: 600, lineHeight: 1 }}>CHAT</span>
+                <span style={{ display: "flex", height: 17, alignItems: "center", padding: "0 6px", borderRadius: 6, background: theme.panel, color: theme.foreground, fontSize: 9, fontWeight: 600, lineHeight: 1 }}>CHAT</span>
                 <span style={{ color: theme.muted, fontSize: 11 }}>⌄</span>
               </div>
               {walletPosition === "header" && (
                 <button type="button" style={{ marginTop: 12, border: `1px solid ${border}`, borderRadius: 999, padding: "8px 10px", background: theme.panel, color: theme.foreground, textAlign: "left", fontSize: 11 }}>Connect wallet⌄</button>
               )}
-              <button type="button" style={{ marginTop: 18, border: `1px solid ${border}`, borderRadius: Math.max(8, theme.radius - 5), padding: "10px 12px", background: theme.panel, color: theme.foreground, textAlign: "left", fontSize: 13, fontWeight: 550 }}>＋&nbsp;&nbsp;New chat</button>
-              <div style={{ margin: "22px 4px 10px", fontSize: 11, fontWeight: 550, color: theme.muted }}>Recent</div>
-              <div style={{ display: "grid", gap: 13, padding: "0 4px" }}>
+              <button type="button" style={{ marginTop: 18, border: `1px solid ${border}`, borderRadius: 999, padding: "10px 12px", background: theme.panel, color: theme.foreground, textAlign: "left", fontSize: 13, fontWeight: 550 }}>＋&nbsp;&nbsp;New chat</button>
+              <div className="recent" style={{ margin: "22px 4px 10px", fontSize: 11, fontWeight: 550, color: theme.muted }}>Recent</div>
+              <div className="recent" style={{ gap: 13, padding: "0 4px" }}>
                 {[82, 68, 88, 72, 78].map((width, index) => (
                   <span key={index} style={{ width: `${width}%`, height: 8, borderRadius: 999, background: theme.panel, opacity: 0.72 }} />
                 ))}
               </div>
               <div style={{ flex: 1 }} />
               {walletPosition === "footer" && (
-                <div style={{ borderTop: `1px solid ${border}`, paddingTop: 12 }}>
+                <div className="wallet">
                   <button type="button" style={{ width: "100%", display: "flex", justifyContent: "space-between", border: `1px solid ${border}`, borderRadius: 999, padding: "10px 12px", background: theme.panel, color: theme.foreground, fontSize: 12, fontWeight: 550 }}>
                     <span>Connect wallet</span><span style={{ color: theme.muted }}>⌃⌄</span>
                   </button>
@@ -310,7 +332,7 @@ function copyToClipboard(text) {
           )}
 
           <main style={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column" }}>
-            {showHeader && <header style={{ minHeight: 54, display: "flex", alignItems: "center", gap: 10, padding: "0 14px", borderBottom: `1px solid ${border}` }}>
+            {showHeader && <header style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", borderBottom: `1px solid ${border}` }}>
               {showSidebar && <span aria-label="Toggle sidebar" style={{ color: theme.muted }}>◧</span>}
               <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
                 {controls.Network && (
@@ -322,42 +344,34 @@ function copyToClipboard(text) {
               </div>
             </header>}
             <div style={{ flex: 1, minHeight: 0, padding: "22px 20px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", overflow: "hidden" }}>
-              <div style={{ display: "grid", placeItems: "center" }}>{aomiMark(48)}</div>
-              <h2 style={{ margin: "14px 0 18px", fontFamily: "Georgia, serif", fontSize: 28, fontWeight: 400, letterSpacing: "-.02em", textAlign: "center" }}>What should happen on-chain?</h2>
-              <div style={{ width: "min(100%, 720px)", display: "grid", gap: 7, marginBottom: 16, overflow: "hidden" }}>
+              <div style={{ display: "grid", placeItems: "center", color: logoColor }}>{aomiMark(48)}</div>
+              <h2 style={{ margin: "14px 0 18px", color: theme.foreground, fontFamily: '"PT Serif", Georgia, serif', lineHeight: 1.15, fontWeight: 400, letterSpacing: "-.02em", textAlign: "center" }}>What should happen on-chain?</h2>
+              <div style={{ width: "min(100%, 470px)", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 7, marginBottom: 16 }}>
                 {[
                   ["↔", "Swap 0.5 ETH to USDC"],
                   ["⌁", "Bridge USDC to Base"],
                   ["◎", "Check my portfolio"],
                   ["◇", "Deploy an ERC-20 token"],
                   ["↗", "Find the best ETH yield"],
-                ].reduce((rows, item, index) => {
-                  const row = index < 3 ? 0 : 1;
-                  rows[row].push(item);
-                  return rows;
-                }, [[], []]).map((row, rowIndex) => (
-                  <div key={rowIndex} style={{ display: "flex", justifyContent: "center", gap: 7, whiteSpace: "nowrap" }}>
-                    {row.map(([icon, label]) => (
-                      <span key={label} style={{ border: `1px solid ${border}`, borderRadius: 999, padding: "7px 10px", background: theme.sidebar, fontSize: 10 }}>
-                        <span style={{ color: theme.primary }}>{icon}</span>&nbsp;&nbsp;{label}
-                      </span>
-                    ))}
-                  </div>
+                ].map(([icon, label]) => (
+                  <span key={label} style={{ border: `1px solid ${border}`, borderRadius: 999, padding: "7px 10px", background: theme.sidebar, fontSize: 10 }}>
+                    <span style={{ color: theme.primary }}>{icon}</span>&nbsp;&nbsp;{label}
+                  </span>
                 ))}
               </div>
               <div style={{ width: "min(100%, 680px)", border: `1px solid ${border}`, borderRadius: Math.max(14, theme.radius), background: theme.sidebar, padding: "12px 13px 10px" }}>
                 <div style={{ minHeight: 36, color: theme.muted, fontSize: 12 }}>Ask Aomi to swap, bridge, send, or deploy…</div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 6 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7, marginTop: 6 }}>
                     {visibleControls.filter((name) => name !== "Network" || !showHeader).map((name) => <span key={name} style={{ padding: "4px 7px", borderRadius: 999, color: theme.muted, fontSize: 9 }}>{controlLabel[name]}⌄</span>)}
-                    <span aria-label="Send" style={{ marginLeft: "auto", display: "grid", placeItems: "center", width: 25, height: 25, borderRadius: "50%", background: theme.muted, color: theme.background, fontSize: 15 }}>↑</span>
+                    <span aria-label="Send" style={{ marginLeft: "auto", display: "grid", placeItems: "center", width: 25, height: 25, borderRadius: "50%", background: theme.foreground, color: theme.background, fontSize: 15 }}>↑</span>
                   </div>
               </div>
             </div>
           </main>
         </section>
 
-        <aside className="aomi-playground-settings" aria-label="Playground settings" style={{ border: `1px solid ${border}`, borderRadius: 12, background: "rgba(128,128,128,.04)" }}>
-          <div style={{ display: "flex", gap: 6, padding: 12, borderBottom: `1px solid ${border}` }}>
+        <aside className="aomi-playground-settings" aria-label="Playground settings" style={{ border: "1px solid var(--pg-border)", borderRadius: 16, background: "var(--aomi-panel)" }}>
+          <div style={{ display: "flex", gap: 6, padding: 12, borderBottom: "1px solid var(--pg-border)" }}>
             {segmented({
               options: [
                 { value: "layout", label: "Layout" },
@@ -429,8 +443,8 @@ function copyToClipboard(text) {
         </aside>
       </div>
 
-      <section className="aomi-playground-code" aria-label="Generated code" style={{ border: `1px solid ${border}`, borderRadius: 12, overflow: "hidden" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 12px", borderBottom: `1px solid ${border}` }}>
+      <section className="aomi-playground-code" aria-label="Generated code" style={{ border: "1px solid var(--pg-border)", borderRadius: 16, overflow: "hidden" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 12px", borderBottom: "1px solid var(--pg-border)" }}>
           {segmented({
             options: [
               { value: "jsx", label: "JSX" },
