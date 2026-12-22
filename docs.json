@@ -3,11 +3,24 @@
   "theme": "mint",
   "name": "Aomi",
   "colors": {
-    "primary": "#000000",
-    "light": "#e0e0e0",
-    "dark": "#333333"
+    "primary": "#233D69",
+    "light": "#82B5D1",
+    "dark": "#1C171D"
   },
-  "favicon": "/favicon.svg",
+  "background": {
+    "color": {
+      "light": "#FAF6EE",
+      "dark": "#1C171D"
+    }
+  },
+  "fonts": {
+    "heading": { "family": "PT Serif", "weight": 400 },
+    "body": { "family": "Geist" }
+  },
+  "favicon": {
+    "light": "/favicon.svg",
+    "dark": "/favicon-dark.svg"
+  },
   "navigation": {
     "tabs": [
       {

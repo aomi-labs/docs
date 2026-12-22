@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --aomi-text: #1c171d;
+  --aomi-muted: #5c5257;
+  --aomi-panel: #fff;
+  --aomi-border: #d9d5cf;
+  --aomi-selection: #dcebf4;
+  --aomi-focus: #233d69;
+}
+
+:root.dark {
+  --aomi-text: #faf6ee;
+  --aomi-muted: #c4b8b8;
+  --aomi-panel: #2e2c3b;
+  --aomi-border: #514c5c;
+  --aomi-selection: #293d59;
+  --aomi-focus: #82b5d1;
+}
+
+#page-title,
+#content :is(h2, h3, h4) {
+  color: var(--aomi-text);
+  font-weight: 400;
+}
+
+#header p,
+#content {
+  color: var(--aomi-text);
+}
+
+#content :is(pre, code, kbd) {
+  font-family: "Geist Mono", ui-monospace, monospace;
+}
+
+#content .card {
+  background-color: var(--aomi-panel);
+  border-color: var(--aomi-border);
+  border-radius: 16px;
+  color: var(--aomi-muted);
+}
+
+#content [data-component-part="card-title"] {
+  color: var(--aomi-text);
+}
+
+#sidebar a[aria-current="page"] {
+  background-color: var(--aomi-selection);
+}
+
+:focus-visible {
+  outline-color: var(--aomi-focus);
+}
+
+#content a.link,
+#content a.link strong {
+  color: var(--aomi-focus);
+}
+
+#topbar-cta-button a > span {
+  background-color: var(--aomi-text);
+  border-radius: 9999px;
+}
+
+.dark #topbar-cta-button :is(div span, svg) {
+  color: #1c171d;
+}
