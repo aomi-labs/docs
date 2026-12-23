@@ -3,7 +3,9 @@ title: "Testing"
 description: "doctor, test, and fixtures that run natively under cargo test and compiled in the real sandbox."
 ---
 
-You check a package in three steps, from fastest to most faithful. All run locally, need no key, and use the same rules the server uses at publish.
+Start with `aomi build doctor`. It checks the structure of your project and accepts placeholder text. Replace every `TODO` before publishing.
+
+For a text-only package, skip Cargo. A result of `0 passed, 0 failed` means no fixture ran. Try the skill in chat to check its instructions. For Rust, [run a small price tool](/build/packages/rust#add-a-tool) to see a passing test and a failure.
 
 | Step | Command | What it checks |
 | --- | --- | --- |
@@ -30,7 +32,7 @@ pass  stake-wrong-fee-payer
 legs  0 pass, 0 fail, 1 host
 checked only at publish
   evaluator deployments compared with Aomi's built-in rows
-  contracts checks on tokens in Aomi's catalogue (a transfer or approve check there is refused)
+  contract checks on tokens in Aomi's catalogue (a transfer or approve check there is refused)
   verify coverage: whether builtin/evm|svm/<protocol> covers each verify write
 checked only when staged
   Aomi's built-in rows and evaluators: verify writes, guards.json evaluators and tables, calls no contracts write declares
@@ -40,11 +42,11 @@ checked only when staged
   the full assessment: approval exposure, nested calls, simulation
 ```
 
-A leg is `pass` when your `contracts` rows allow it, `fail` when they refuse it (the case fails), and `host` when the decision needs Aomi's built-in rows or chain state; its note says why. With `--json`, `test` prints the whole report per package. It exits 1 if any case fails.
+Each transaction check (a `leg` in the report) is `pass` when your `contracts` rows allow it, `fail` when they refuse it (the case fails), and `host` when the decision needs Aomi's built-in rows or chain state; its note says why. With `--json`, `test` prints the whole report per package. It exits 1 if any case fails.
 
 ## Fixtures
 
-A fixture is one tool call in a JSON file under `packages/<name>/fixtures/`: the arguments, everything the call must ask of the host with the recorded reply, and the exact outcome.
+A fixture records one tool call in a JSON file under `packages/<name>/fixtures/`: the arguments, everything the call must ask of the host with the recorded reply, and the exact outcome.
 
 The **same file** runs two ways:
 
@@ -82,7 +84,7 @@ Add the `testing` feature as a dev-dependency and one test:
 
 ```toml Cargo.toml
 [dev-dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "64bf0e21c84e4340b9f9bd48b676dae95552e85a", features = ["testing"] }
 ```
 
 ```rust src/lib.rs
@@ -115,7 +117,7 @@ Format version 1. A file without `version` is version 1. Unknown fields are refu
 | `version` | The format version; absent means 1. |
 | `tool` | The short tool name. |
 | `args` | The arguments, as the model would pass them. |
-| `secrets` | Dummy values for `[[secrets]]` slots, by name. Never real keys. |
+| `secrets` | Dummy values for `permissions.secrets` slots, by name. Never real keys. |
 | `evm_wallet`, `svm_wallet` | The wallet address in the call's scope, when the tool needs one. |
 | `svm_cluster` | The Solana wallet's active cluster, also in the agent's chains. Without it, staged-instruction checks that depend on the cluster are left to the host (`host` legs). |
 | `exchanges` | Expected HTTP requests with recorded replies. `request`: `method`, `host`, `path`, `query`, `headers` (a `null` value asserts a header is absent), `body`, `any` (JSON pointers in the body to ignore), `signed_by` (an HMAC slot). `reply`: `status`, `headers`, `body`. |

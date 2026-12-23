@@ -36,23 +36,22 @@ Open `t.me/<your_bot>`, send `/start`, then just type. The bot runs your agent's
 
 Each person uses their own Aomi identity, wallets and threads. The bot's commands are `/start`, `/help`, `/ask`, `/new`, `/stop`, `/wallet`, `/transactions`, `/sign` and `/link`; see [Telegram Bot](/getting-started/telegram) for what each does and how approvals work.
 
-## Tune it in aomi.toml
+## Configure Telegram in aomi.yaml
 
-```toml
-[[agents]]
-name = "saver"
-# …
+Add these fields to the existing agent in your project manifest. Keep its voice and packages.
 
-[agents.telegram]
-show_tool_calls = false          # hide tool steps in replies
-
-[agents.telegram.group]
-enabled = true                   # answer in group chats
-tools = ["evm_lend_position", "evm-reads"]   # and only with these tools there
-
-[[agents.shortcuts]]
-command = "position"             # /position in Telegram
-tool = "evm_lend_position"       # a direct tool of a listed package
+```yaml
+agents:
+  - name: saver
+    # Keep the rest of the agent configuration here.
+    telegram:
+      show_tool_calls: false
+      group:
+        enabled: true
+        tools: [evm_lend_position, evm-reads]
+    shortcuts:
+      - command: position
+        tool: evm_lend_position
 ```
 
 - A tool's full name is the package name with `-` as `_`, then `_` and the tool's `NAME`: package `evm-lend`, tool `position` → `evm_lend_position`.
@@ -68,5 +67,5 @@ On the bot's card under **Channels**:
 
 ## Private agents and packages
 
-An agent with `audience = "signed-in"` asks people to link their Aomi account first (`/link`). The bot has no activation command: a person activates a private package with an activation code in the web app or with `aomi library activate`, on the Aomi account their Telegram is linked to.
+An agent with `audience: signed-in` asks people to link their Aomi account first (`/link`). The bot has no activation command: a person activates a private package with an activation code in the web app or with `aomi library activate`, on the Aomi account their Telegram is linked to.
 {/* <!-- verify: (manual, needs a real Telegram account) a signed-in agent's bot asks for /link; a package activated on the linked account reaches the bot's agent. --> */}

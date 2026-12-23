@@ -1,15 +1,68 @@
 ---
 title: "Client SDK"
-description: "Install @aomi-labs/client, configure authentication, produce and inspect Builds, and finish with reviewUrl, retrieve, or commit."
+description: "Read a token symbol, simulate a transfer and inspect the choices available to your user."
 ---
 
-`@aomi-labs/client` is the unified TypeScript client for chat, threads, direct tool calls, programs, Builds, agent wallets, and commits.
+## Read a contract without a wallet
 
-```bash
+Use Node.js 22.18 or later for these TypeScript examples. Start in an empty directory.
+
+```sh
+npm init -y
 npm install @aomi-labs/client
 ```
 
-For full runnable scripts covering every flow below, see [`aomi-labs/example`](https://github.com/aomi-labs/example).
+Save this as `read.mts`. The token address is Wrapped Ether on Base. The SDK sends the call and returns the decoded result.
+
+```ts read.mts
+import { Aomi } from "@aomi-labs/client";
+
+const aomi = new Aomi();
+type TokenRead = { result_typed: { values: string } };
+const token = await aomi.call<TokenRead>("evm_call", {
+  chain_id: 8453,
+  to: "0x4200000000000000000000000000000000000006",
+  function_signature: "symbol()",
+  arguments: [],
+  returns: "string",
+});
+if (!token.value) throw new Error("No contract result");
+console.log(token.value.result_typed.values, token.builds.length);
+```
+
+Run `node read.mts`. You should see `WETH 0`. The zero is the number of transaction proposals. A contract read has nothing to sign.
+
+## Simulate a transfer
+
+Save this as `simulation.mts` and run `node simulation.mts`. This example simulates a zero-value transfer from a sample address. It never requests a signature or broadcasts a transaction.
+
+```ts simulation.mts
+import { Aomi } from "@aomi-labs/client";
+
+const aomi = new Aomi();
+const sender = "0x0000000000000000000000000000000000000001";
+const result = await aomi.tx(
+  { chain: 8453, to: "0x000000000000000000000000000000000000dEaD", data: "0x", value: "0" },
+  { sender },
+);
+for (const build of result.builds) {
+  console.log({
+    review: build.actions.review.available,
+    retrieve: build.actions.retrieve.available,
+  });
+}
+```
+
+A **Build** groups simulated transactions for one sender on one network. Each Build tells you which actions are available. For this example, expect `{ review: true, retrieve: true }`. Your app can offer a review link or request unsigned transactions. Checking availability is free. Retrieving transactions can require payment.
+
+| Your app knows… | Use |
+| --- | --- |
+| A user's request in words | `aomi.chat()` |
+| A tool name and its arguments | `aomi.call()` |
+| A destination and calldata | `aomi.tx()` |
+| Several dependent steps | `aomi.run()` |
+
+The remaining snippets are excerpts. Supply your own signer, wallet addresses and environment variables where shown. See [runnable examples](https://github.com/aomi-labs/example).
 
 ## One client, five auth modes
 

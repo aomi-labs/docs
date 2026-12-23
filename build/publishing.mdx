@@ -5,26 +5,24 @@ description: "Publish releases, promote one live, roll back, and publish from Gi
 
 Publishing saves an immutable release. Promoting makes a release live. Listing shows a package in the public Library. You can do all three in one command, or test privately first.
 
-You build on your own machine or in your own CI. Aomi never sees or compiles your source: it receives the packed bundle, re-packs it, checks it and stores it as a release.
+The CLI compiles Rust on your machine or CI runner and uploads the bundle. The [browser editor](/build/developer-platform) sends the draft to Aomi for isolated compilation. Keep secrets in [secret slots](/build/secrets).
 
 ```mermaid
-flowchart LR
-  subgraph yours["Your machine or CI"]
-    A["aomi build init<br/>contracts add · tool add · gen"] --> B["aomi build doctor<br/>aomi build test"]
-    B --> C["aomi build publish<br/>builds, packs, uploads"]
-  end
-  subgraph build["Aomi Build"]
-    C -- "builder key" --> D["Re-pack and check<br/>release N (immutable)"]
-    D -- "promote N" --> E["Live, unlisted<br/>activation codes"]
-    E -- "list" --> F["Listed in the Library"]
-     F -- "Aomi approves the capability envelope" --> G["Listed and verified"]
-  end
-  C -. "--promote does both" .-> E
+flowchart TD
+  A["Check the package"] --> B["Publish · save a release"]
+  B --> C["Promote · make it live"]
+  C --> D["Unlisted · share activation codes"]
+  D --> E["List · visible in the Library"]
+  E -. separate review .-> F["Verified · Aomi reviewed the permissions"]
 ```
+
+For example, suppose version `1.4.0` is live and you publish `1.4.1` without `--promote`. Your users still get `1.4.0`. Promote `1.4.1` when you are ready to switch. You can keep the package unlisted throughout.
+
+Run `aomi build test` before publishing. The shared Build Core publish workflow runs fixtures against the bundle it uploads and stops on failure. Older CLI versions may package separately. `aomi build pack` alone does not run your fixtures.
 
 ## Publish
 
-Each package's `aomi.yaml` sets `version` (such as `"1.4.0"`) and `engine` (the host interfaces it needs, `"^2.0"`). Bump the patch for a fix, the minor for an addition, and the major when you rename or remove a tool. See the [manifest reference](/build/reference/aomi-yaml#package-version-and-engine).
+Each package's `aomi.yaml` sets `version` (such as `"1.4.0"`) and `engine` (the host interfaces it needs, `"^2.0"`). Bump the patch for a fix, the minor for an addition, and the major when you rename or remove a tool. See the [manifest reference](/build/reference/aomi-yaml#package-manifest).
 
 ```sh
 export AOMI_BUILDER_KEY="aomi_key_…"     # or --key-file path
@@ -112,7 +110,7 @@ jobs:
 | --- | --- | --- |
 | `root` | `.` | Folder with the root `aomi.yaml`. |
 | `promote` | `true` | Make each new release live. |
-| `cli-version` | `2.0.1` | The exact `@aomi-labs/cli` version to run. |
+| `cli-version` | `3.0.0` | The exact `@aomi-labs/cli` version to run. |
 | `rust-toolchain` | `1.98.0` | Used when the repository has no `rust-toolchain.toml`. |
 | `environment` | none | A GitHub environment of your repository whose secrets the job reads. |
 | `build-url` | `https://aomi.build` | The Aomi Build to publish to: `https://aomi.build` or `https://staging.aomi.build`. |

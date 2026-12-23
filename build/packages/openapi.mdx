@@ -3,14 +3,10 @@ title: "OpenAPI-backed tools"
 description: "Generate a typed client and tool stubs for a Rust package from an OpenAPI spec with aomi-openapi."
 ---
 
-<Note>
-  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
-</Note>
-
 When the API you wrap has an OpenAPI spec, `aomi-openapi` writes the typed Rust client and one stub tool per operation for you. You then curate the stubs into a few tools a person would actually ask for.
 
 ```sh
-cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 6bbd16f855dca1c257696fed220833951246138d aomi-openapi
+cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 64bf0e21c84e4340b9f9bd48b676dae95552e85a aomi-openapi
 ```
 The crate is not on crates.io yet, so install it from git at the same revision as the [SDK dependency](/build/packages/rust#add-a-tool).
 {/* <!-- verify: (release) crate aomi-openapi is published with SDK 8; then switch to `cargo install aomi-openapi`. --> */}
@@ -30,7 +26,9 @@ Inside an `aomi build init` project, one command runs steps 1 to 3 and a first b
 aomi-openapi new dexscreener --from-url https://api.dexscreener.com/openapi.yaml
 ```
 
-It writes `packages/dexscreener/` (spec, client under `src/client/`, `Cargo.toml`, `aomi.toml` with the API's host under `[network]`, `src/lib.rs` and `src/tool.rs`), adds `[[packages]] path = "packages/dexscreener"` to the root `aomi.toml`, and builds it for `wasm32-wasip2`. The crate depends on `aomi-sdk = { workspace = true }` when the root `Cargo.toml` has `[workspace.dependencies] aomi-sdk`, else on `aomi-sdk = "8"`, which does not resolve until 8.x is on crates.io: set `[workspace.dependencies] aomi-sdk` to the [pinned git revision](/build/packages/rust#add-a-tool) first, or replace the line afterwards. It finds the project from the current folder up, or from `--root`. `--all` takes every operation without the picker, `--no-build` skips the build, and `--shared` puts the spec and client in a shared crate under `crates/clients/<name>/` for an API several packages use.
+Inspect `packages/dexscreener/aomi.yaml` and confirm that `permissions.http` allows the API host. Check the generated Rust client under `src/client/` and the tools in `src/tool.rs`. The project manifest lists the new package folder.
+
+Use `--no-build` to review the files first. Keep the SDK revision the generator writes to Cargo.toml. Use `--all` to skip operation selection or `--shared` to share a client between packages.
 
 | Command | Does |
 | --- | --- |
@@ -57,14 +55,16 @@ Operations with request bodies, enum or array parameters, credentials as paramet
 
 ## Keys
 
-If the API needs a key, declare a `[[secrets]]` slot with the API's host and header instead of a parameter. The host injects it; your code never handles the value:
+If the API needs a key, declare a `permissions.secrets` slot with the API's host and header instead of a parameter. The host injects it; your code never handles the value:
 
-```toml
-[[secrets]]
-name = "DEXSCREENER_API_KEY"
-owner = "builder"
-hosts = ["api.dexscreener.com"]
-header = "x-api-key"
+```yaml
+permissions:
+  http: [api.dexscreener.com]
+  secrets:
+    - name: DEXSCREENER_API_KEY
+      owner: builder
+      hosts: [api.dexscreener.com]
+      header: x-api-key
 ```
 
 See [Secrets](/build/secrets).

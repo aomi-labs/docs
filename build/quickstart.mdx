@@ -3,6 +3,8 @@ title: "Build your first package"
 description: "Give an agent two Aave V3 actions on Base and check that both send funds to the caller’s wallet."
 ---
 
+For a browser-only introduction, [try the staging editor](/build/developer-platform). This guide uses the CLI. Its bundled Build binary supports Linux x64 and Apple silicon. On other platforms, set `AOMI_BUILD_CORE` to a compatible executable.
+
 You'll write a Markdown skill and describe two contract calls in YAML. You can finish the local checks with Node.js 20 or later. No Rust, wallet or account is required for those steps.
 
 Publishing is optional. You'll need a GitHub login for [Aomi Build](https://aomi.build). To simulate a deposit at the end, use a wallet with USDC and ETH on Base. Stop at the review card.
@@ -121,11 +123,20 @@ Publishing is optional. You'll need a GitHub login for [Aomi Build](https://aomi
     aomi build test
     ```
 
+    Replace any remaining `TODO` text. The CLI checks structure and accepts placeholder prose.
+
     Look for `ok` from `doctor` and `evm-lend  0 passed, 0 failed` from `test`. This package has no fixtures yet. You've checked the bundle, but you haven't simulated a deposit.
 
     **You can stop here.** Read about [local checks](/build/testing) or continue to publish an unlisted release.
   </Step>
 
+</Steps>
+
+## Publish and try a private release
+
+You need a GitHub login and a builder key to publish. To try the package in Chat, sign in separately and activate it with the code you generate below. The deposit simulation assumes a wallet with USDC and ETH on Base.
+
+<Steps>
   <Step title="Get a builder key">
     In [Aomi Build](https://aomi.build), open **Keys**, name a key, leave **Allows** on **Publish and promote** and click **New builder key**. It is shown once. Keep it in your shell, never in a file you commit:
 
