@@ -60,7 +60,7 @@ A package can have several skills, for example one per protocol feature. Keep ea
 
 ## Contracts and calls
 
-Each `contracts.<label>` section is one contract (EVM) or program (Solana) the package uses. The label names it in skills, in code (`onchain!()` makes a module per label) and in its interface file: `abi/<label>.json` or `idl/<label>.json`.
+Each `contracts.<label>` section is one contract (EVM) or program (Solana) the package uses. The label names it in skills, in code (`package!()` makes a module per label) and in its interface file: `abi/<label>.json` or `idl/<label>.json`.
 
 `aomi build contracts add` writes both the file and the section:
 

@@ -141,6 +141,8 @@ Releases you already published keep loading and can still be rolled back to. Bui
   </Step>
 
   <Step title="Declare contracts">
+    This step requires `aomi.yaml`. If your project still uses `aomi.toml`, [convert the 1.x project](/build/reference/aomi-yaml#convert-a-1x-project) first.
+
     Add each contract with `aomi build contracts add`. List the permitted functions and recipient checks under `calls.<label>.functions`. See [Money checks](/build/packages/text-only#money-checks).
   </Step>
 

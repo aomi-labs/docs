@@ -238,7 +238,7 @@ let acct = chain::svm("mainnet").account("Prog…").await?;
 
 `chain::evm` takes the numeric EVM chain id; `chain::svm` takes the Solana network (`mainnet`, `devnet`, `testnet`). Reads go through Aomi's nodes; only allowlisted read methods work, and a call may only read chains the agent has in scope. `View::Staged(ids)` reads the state after this thread's staged transactions.
 
-With feature `evm`, `chain::evm(id).provider()` is an alloy provider over the same reads, and [`onchain!()`](/build/packages/evm) gives typed calls for your `contracts` contracts.
+With feature `evm`, `chain::evm(id).provider()` is an alloy provider over the same reads, and [`package!()`](/build/packages/evm) generates typed calls from your contract ABIs.
 
 ## Simulation
 
@@ -254,13 +254,13 @@ With feature `evm`, `chain::evm(id).provider()` is an alloy provider over the sa
 
 | Feature | Adds |
 | --- | --- |
-| `evm` | `onchain!()`, `chain::evm(…).provider()`, `aomi_sdk::alloy` re-exports |
+| `evm` | `chain::evm(…).provider()`, `aomi_sdk::alloy` re-exports |
 | `svm` | `aomi_sdk::svm`: decode unsigned Solana transactions, resolve lookup tables |
 | `testing` | `testing::run_fixture!` and `run_fixtures!` for native tests (dev-dependency) |
 
 ## Next steps
 
-- [EVM calls](/build/packages/evm) with `onchain!()`
+- [EVM calls](/build/packages/evm) with `package!()`
 - [Solana](/build/packages/solana) with IDLs and `svm::Transaction`
 - [Testing](/build/testing) with fixtures
 - The full API: [SDK reference](/build/reference/sdk)

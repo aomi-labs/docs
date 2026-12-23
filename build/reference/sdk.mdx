@@ -11,7 +11,7 @@ Use `aomi build tool add` to generate a Cargo dependency compatible with your CL
 | --- | --- | --- |
 | `Tool` | trait | One tool: `NAME`, `DESCRIPTION`, `AUDIENCE` (default `ToolAudience::Model`), `CONTINUATION` (default `false`), `type Args`, `async fn run(args, &Ctx) -> Result<Outcome>`. |
 | `package!(A, B, …)` | macro | Exports the listed tools as the package. Once per crate. With no tools, the package is text-only. |
-| `onchain!()` | macro (feature `evm`) | One module per `contracts.<label>`: `ADDRESS`, and on EVM a call type per write and read. Reads `generated/descriptor.json`. |
+| `contracts!()` | macro included by `package!` | One module per `contracts.<label>`: `ADDRESS`, and on EVM a call type per write and read. Reads `generated/descriptor.json`. |
 | `Outcome` | struct | What a tool returns. See below. |
 | `Ctx` | struct | The call: `call_id`, `thread_id`, `account_id`, `agent_id`, `wallets`, `chains`, `public`. `ctx.wallet(Family)`, `ctx.continuation::<T>()`. |
 | `Continuation<T>` | struct | What a `then` tool receives: `commit_id`, `state: T`, `signature`, `tx_hash`, `commit_state`, `source_tx_id`. |
@@ -55,7 +55,7 @@ Use `aomi build tool add` to generate a Cargo dependency compatible with your CL
 
 | Feature | Adds |
 | --- | --- |
-| `evm` | `onchain!()`, `chain::evm(…).provider()`, `aomi_sdk::alloy` |
+| `evm` | `chain::evm(…).provider()`, `aomi_sdk::alloy` |
 | `svm` | `aomi_sdk::svm` |
 | `fixture` | `aomi_sdk::fixture` |
 | `testing` | `fixture` plus the native mock host and `run_fixture!` / `run_fixtures!`. Use as a dev-dependency. |

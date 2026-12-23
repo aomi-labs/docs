@@ -3,7 +3,7 @@ title: "Solana"
 description: "Use an Anchor IDL to check token accounts and decode unsigned transactions with svm::Transaction."
 ---
 
-A Solana package works like an EVM one: a `contracts` entry per program, with its Anchor IDL in `idl/<label>.json`, checks on the accounts that decide whose money moves, and skills that tell the model what to stage. This page builds the [`solana-stake` example](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/solana-stake): Marinade liquid staking, first text-only, then with one tool.
+A Solana package works like an EVM one: a `contracts` entry per program, with its Anchor IDL in `idl/<label>.json`, checks on the accounts that decide whose money moves, and skills that tell the model what to stage. This page builds the [`solana-stake` example](https://github.com/aomi-labs/aomi-sdk/tree/64bf0e21c84e4340b9f9bd48b676dae95552e85a/examples/solana-stake): Marinade liquid staking, first text-only, then with one tool.
 
 ## 1. The program and its IDL
 
@@ -89,26 +89,32 @@ That is a complete text-only package. `aomi build test` and `aomi build publish 
 Many Solana venues return a ready, unsigned transaction. Before staging one, a tool should check it: no signatures yet, one signer who is the person's wallet, and only the programs you expect. `aomi_sdk::svm` (feature `svm`) decodes it.
 
 ```toml packages/solana-stake/Cargo.toml
+[package]
+name = "solana-stake"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
 [dependencies]
-# `svm` decodes the transaction; `evm` brings `onchain!()`, which every
-# package with `contracts` entries and tools compiles.
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "64bf0e21c84e4340b9f9bd48b676dae95552e85a", features = ["svm", "evm"] }
+# The svm feature decodes the transaction.
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "64bf0e21c84e4340b9f9bd48b676dae95552e85a", features = ["svm"] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [dev-dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "64bf0e21c84e4340b9f9bd48b676dae95552e85a", features = ["svm", "evm", "testing"] }
+aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "64bf0e21c84e4340b9f9bd48b676dae95552e85a", features = ["svm", "testing"] }
 ```
 
-Run `aomi build gen --package solana-stake` once, and commit `generated/descriptor.json`: `onchain!()` compiles it.
+Run `aomi build gen --package solana-stake` once, and commit `generated/descriptor.json`: `package!()` compiles it.
 
 ```rust packages/solana-stake/src/lib.rs
-use aomi_sdk::svm::{Pubkey, Transaction, Version};
+use aomi_sdk::svm::{Pubkey, Transaction};
 use aomi_sdk::{Ctx, Family, Outcome, Result, StageTx, Tool, chain, err};
 use serde_json::json;
-
-// One module per `contracts.<label>`, from `generated/descriptor.json`:
-// `staking::ADDRESS` is Marinade's program. A package with `contracts`
-// entries and tools must compile this, or publishing refuses it.
-aomi_sdk::onchain!();
 
 /// Programs a staking transaction may call besides Marinade: compute budget
 /// and the associated token account program (to create the mSOL account).
@@ -186,7 +192,7 @@ impl Tool for StageStake {
             "instructions": instructions,
             "description": "Stake SOL with Marinade",
             "kind": "stake",
-            "version": match tx.message.version { Version::V0 => "v0", Version::Legacy => "legacy" },
+            "version": tx.message.version,
             "address_lookup_tables": tx.message.lookups.iter().map(|l| l.table).collect::<Vec<_>>(),
             "compute_units": null,
             "priority_microlamports": null,
@@ -196,6 +202,14 @@ impl Tool for StageStake {
 }
 
 aomi_sdk::package!(StageStake);
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn fixtures() {
+        aomi_sdk::testing::run_fixtures!("fixtures");
+    }
+}
 ```
 
 A tool that returns a stage outcome must declare the transaction family in `aomi.yaml`; the host refuses a stage outcome it does not declare (`prepared_not_declared`):
@@ -207,7 +221,7 @@ permissions:
 
 Staging the resolved instructions (`svm_ix`) rather than the venue's raw bytes lets the host rebuild the transaction with a fresh blockhash and check every instruction against `contracts`. The `deposit` inside still has to pass `transfer_from = "$wallet"` and the `mint_to` ownership check.
 
-A package with `contracts` entries and tools must compile `aomi_sdk::onchain!()`: publishing refuses a component that does not carry the release's descriptor. On Solana entries it gives only `ADDRESS` (no typed instruction builders), and it needs the `evm` feature even in a Solana-only package.
+`package!(StageStake)` includes the generated program address. The SDK serializes `tx.message.version` directly, so the tool preserves the version it decoded.
 
 ## 5. Test it
 
@@ -222,10 +236,10 @@ The fixture holds a real unsigned legacy transaction (an mSOL account creation a
 }
 ```
 
-A tool that reads Solana state records its reads under `svm_reads` (`cluster`, `method`, `params`, `result`). Run both ways:
+A tool that reads Solana state records its reads under `svm_reads` (`cluster`, `method`, `params`, `result`). Use the complete fixtures from the [example package](https://github.com/aomi-labs/aomi-sdk/tree/64bf0e21c84e4340b9f9bd48b676dae95552e85a/examples/solana-stake/packages/solana-stake/fixtures). The transaction above is abbreviated. Run the native tests with the example’s test module or use the CLI to run the compiled fixtures:
 
 ```sh
-cargo test
+cargo test --manifest-path packages/solana-stake/Cargo.toml
 aomi build test
 ```
 
