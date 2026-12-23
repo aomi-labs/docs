@@ -90,7 +90,7 @@ aligned choices. A choice that the wallet cannot support stays disabled.
 | UI choice | Stored mode | What happens |
 | --- | --- | --- |
 | **Ask me** | `manual` | You inspect and approve each transaction in your wallet. |
-| **Auto** | `client_auto` | A compatible Privy or Para wallet client signs without a separate prompt for each transaction. It still needs an available signing client. |
+| **Auto** | `client_auto` | A compatible Privy wallet client signs without a separate prompt for each transaction. It still needs an available signing client. |
 | **Locked** | `denied` | The wallet cannot sign until you change its policy. |
 
 External browser wallets currently offer **Ask me** and **Locked**; their
@@ -108,13 +108,11 @@ Two independent records must agree:
 1. This wallet's policy must permit provider-delegated automatic signing.
 2. A live delegated grant must cover that exact wallet.
 
-Logging in through Privy or Para does not grant this permission. A delegation
+Logging in through Privy does not grant this permission. A delegation
 also cannot override a wallet that is **Ask me** or **Locked**.
 
-Privy uses a separate one-time delegation for an eligible wallet. Para uses a
-separate provider-managed agent wallet; creating it does not change the
-user-controlled login wallet. Read [Configure approvals](/security/configure-approvals)
-for setup and revocation.
+Privy uses a separate one-time delegation for an eligible wallet. Read
+[Configure approvals](/security/configure-approvals) for setup and revocation.
 
 <Warning>
 Automatic signing removes the per-transaction prompt. Enable it only for a

@@ -44,7 +44,7 @@ This is the starting policy for a newly linked user-controlled wallet.
 
 ## Auto
 
-Choose **Auto** to let a compatible Privy or Para wallet client sign without a
+Choose **Auto** to let a compatible Privy wallet client sign without a
 separate prompt for each transaction. The signing client must be available.
 Aomi does not receive its private key or substitute a different wallet if the
 client is unavailable.
@@ -79,7 +79,7 @@ The separate **Automatic signing** section is for eligible provider wallets
 that can sign while this browser is closed. It needs both a wallet policy that
 allows this path and a live delegation for that exact wallet.
 
-Logging in through Privy or Para does not enable it. Setting **Auto** in a
+Logging in through Privy does not enable it. Setting **Auto** in a
 Signing row does not create a provider delegation.
 
 ### Privy
@@ -104,37 +104,6 @@ Signing row does not create a provider delegation.
     signing until renewed.
   </Step>
 </Steps>
-
-### Para
-
-Para uses a separate provider-managed agent wallet for unattended work.
-Your user-controlled login wallet remains separate.
-
-<Steps>
-  <Step title="Sign in with Para">
-    Link the Para login wallet to your Aomi account.
-  </Step>
-  <Step title="Create the agent wallet">
-    In **Settings → Safety → Automatic signing**, find
-    **Enable automatic signing on Ethereum** or
-    **Enable automatic signing on Solana**, where offered. Click
-    **Create agent wallet** for the intended chain family.
-  </Step>
-  <Step title="Check the new address">
-    The agent wallet is a different address. Fund only the assets and gas
-    required for its intended work.
-  </Step>
-  <Step title="Set up signing when offered">
-    Use **Set up** on the agent-wallet row to review and authorize its signing
-    policy. Check its delegation status before relying on unattended execution.
-  </Step>
-</Steps>
-
-<Warning>
-A Para agent wallet has its own address and balances. Creating it does not
-transfer funds from your login wallet or automatically authorize that login
-wallet to sign unattended.
-</Warning>
 
 ## Stop or renew automatic signing
 

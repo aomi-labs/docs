@@ -8,7 +8,7 @@ description: "Resolve widget authentication, wallet, and action issues with focu
 | Widget does not render | Package styles, `baseUrl`, and the `agent` id (a removed `applicationId` prop shows an error); an invalid prop shows its reason inside the widget |
 | Origin rejected | The origin is HTTPS (or loopback over HTTP) and matches the scheme, host, and port that created the session |
 | Sign-in does not complete | Provider environment and the active browser session |
-| Privy or Para login does not open | Install both packages for the selected provider, pass its public identifier and allow the host origin in its project settings. The wallet kit waits for SDK readiness and reports a startup failure inside the widget; choose the provider again to retry |
+| Privy login does not open | Install the [Privy packages](/guides/widget/installation#privy), pass your public app ID and allow the host origin in your Privy app settings. The wallet kit waits for SDK readiness and reports a startup failure inside the widget; choose Privy again to retry |
 | A connected wallet does not sign you in | Complete the separate SIWE or SIWS sign-in message; wallet connection alone is not an Aomi account session |
 | Another account already owns the wallet or provider | Review **Merge accounts**, or choose **Switch to that account instead** when offered. Cancel to keep the accounts separate |
 | A merge offer expired | Sign the message or complete provider sign-in again to obtain a new offer |
