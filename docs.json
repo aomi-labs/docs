@@ -11,30 +11,35 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Get started",
+        "tab": "Quick start",
         "icon": "house",
         "pages": [
           "index",
           "quickstart",
-          "trade/portal",
-          "guides/accounts-and-wallets",
           {
-            "group": "Examples",
+            "group": "Portal",
+            "icon": "window",
+            "pages": [
+              "trade/portal",
+              "guides/accounts-and-wallets"
+            ]
+          },
+          {
+            "group": "Case studies",
             "icon": "rectangle-code",
             "pages": [
               "examples/overview",
-              "guides/hackathon",
               "examples/somm-finance",
               "examples/world-markets",
               "examples/kuroko",
-              "examples/aomi-trader",
-              "examples/guardrail"
+              "examples/aomi-trader"
             ]
           },
           {
             "group": "Resources",
             "icon": "circle-info",
             "pages": [
+              "guides/hackathon",
               "resources/changelog",
               "resources/faq"
             ]
@@ -42,7 +47,7 @@
         ]
       },
       {
-        "tab": "Connect your agent",
+        "tab": "Agent connection",
         "icon": "robot",
         "pages": [
           "guides/skills",
@@ -54,10 +59,11 @@
               "guides/mcp/tools",
               "guides/mcp/permissions",
               "guides/mcp/checkout"
-            ]
+            ],
+            "icon": "plug"
           },
           {
-            "group": "CLI",
+            "group": "Client CLI",
             "icon": "terminal",
             "pages": [
               "reference/client-cli",
@@ -68,18 +74,43 @@
         ]
       },
       {
-        "tab": "Integrate",
+        "tab": "App integration",
         "icon": "code",
         "pages": [
-          "integrate/overview",
-          "integrate/choose",
-          "integrate/client-sdk",
-          "integrate/chat-and-threads",
-          "integrate/code-mode",
-          "integrate/authentication",
-          "integrate/agent-wallets",
-          "integrate/signing-and-commits",
-          "integrate/recipes",
+          {
+            "group": "Getting started",
+            "icon": "compass",
+            "pages": [
+              "integrate/overview",
+              "integrate/choose"
+            ]
+          },
+          {
+            "group": "Client SDK",
+            "icon": "code",
+            "pages": [
+              "integrate/client-sdk",
+              "integrate/chat-and-threads",
+              "integrate/code-mode"
+            ]
+          },
+          {
+            "group": "Identity and signing",
+            "icon": "key",
+            "pages": [
+              "integrate/authentication",
+              "integrate/agent-wallets",
+              "integrate/signing-and-commits"
+            ]
+          },
+          {
+            "group": "Patterns",
+            "icon": "layer-group",
+            "pages": [
+              "integrate/recipes",
+              "examples/guardrail"
+            ]
+          },
           {
             "group": "UI integrations",
             "icon": "window",
@@ -97,13 +128,14 @@
         ]
       },
       {
-        "tab": "Build",
+        "tab": "Aomi Build",
         "icon": "hammer",
         "pages": [
           {
-            "group": "Start",
+            "group": "Getting started",
             "pages": [
               "build",
+              "build/developer-platform",
               "build/quickstart",
               "build/first-agent"
             ]
@@ -128,12 +160,11 @@
             ]
           },
           {
-            "group": "Test and publish",
+            "group": "Testing and releases",
             "icon": "rocket",
             "pages": [
               "build/testing",
-              "build/publishing",
-              "build/developer-platform"
+              "build/publishing"
             ]
           },
           {
@@ -154,25 +185,19 @@
               "build/reference/sdk",
               "build/reference/aomi-yaml",
               "build/reference/aomi-toml",
-              "build/common-errors"
-            ]
-          },
-          {
-            "group": "Migrate",
-            "icon": "arrow-right-arrow-left",
-            "pages": [
+              "build/common-errors",
               "build/migration-7-to-8"
             ]
           }
         ]
       },
       {
-        "tab": "API Reference",
+        "tab": "API reference",
         "icon": "brackets-curly",
         "openapi": "api-reference/openapi.json",
         "pages": [
           {
-            "group": "API Reference",
+            "group": "API reference",
             "pages": [
               "api-reference/overview",
               "api-reference/authentication"
@@ -773,7 +798,7 @@
   "navbar": {
     "primary": {
       "type": "button",
-      "label": "Aomi Build",
+      "label": "Build console",
       "href": "https://aomi.build"
     },
     "links": [

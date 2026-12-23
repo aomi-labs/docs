@@ -1,9 +1,9 @@
 ---
-title: "Hackathon project ideas"
+title: "Project ideas"
 description: "Pick a project and find the guide that gets you started."
 ---
 
-Try the [Quickstart](/quickstart) first to check your connection.
+Send a [read-only request](/quickstart) to check your connection.
 
 Aomi is the execution layer: it builds transactions, simulates them on a fork of live chain state, and hands them to the user's wallet. That is useful far beyond trading.
 
@@ -11,12 +11,12 @@ Aomi is the execution layer: it builds transactions, simulates them on a fork of
 | --- | --- | --- |
 | Static analysis and auditing | Turn an analyzer finding into evidence: does this path actually move funds? | Build the candidate calls and [simulate](/integrate/client-sdk) them on a fork. Report balance changes, reverts, and logs |
 | Exploit proving | Reproduce a reported bug against real state without touching mainnet | Iterate on calls and simulate until the repro holds. Nothing is signed. See the [exploit harness pattern](/concepts/patterns#exploit-and-repro-harness-on-a-fork) |
-| Off-chain provenance | Anchor logs, model outputs, or documents on chain so anyone can verify them later | Hash into a Merkle root, encode `registerRoot(bytes32)`, simulate, [verify before signing](/integrate/signing-and-commits#verify-before-you-sign). See [Provenance anchoring](/examples/guardrail) |
+| Off-chain provenance | Anchor logs, model outputs, or documents on chain so anyone can verify them later | Hash into a Merkle root, encode `registerRoot(bytes32)`, simulate, [verify before signing](/integrate/signing-and-commits#verify-before-you-sign). See [Record verification](/examples/guardrail) |
 | Payments and trading | Natural-language swaps, transfers, bridges, or a trading bot | Use [Chat and threads](/integrate/chat-and-threads) with [Signing and commits](/integrate/signing-and-commits), or the hosted portal for a demo |
 | Agents and tooling | Give an AI agent safe on-chain hands | Connect through [MCP](/guides/mcp) or the SDK; simulation and user approval stay in the loop |
 | Your own API | Make your service callable by the agent | [Build a package](/build/quickstart) with your tools, and an agent if you want your own persona |
 
-## Common hackathon snags
+## Troubleshooting
 
 | You see | Do this |
 | --- | --- |
@@ -29,7 +29,7 @@ Aomi is the execution layer: it builds transactions, simulates them on a fork of
 ## Learn more
 
 <CardGroup cols={3}>
-  <Card title="Integrate overview" icon="signs-post" href="/integrate/overview">
+  <Card title="App integration" icon="signs-post" href="/integrate/overview">
     Web app, widget, SDK, or your own agent.
   </Card>
   <Card title="Where Aomi fits" icon="diagram-project" href="/concepts/patterns">
