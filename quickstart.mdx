@@ -17,6 +17,8 @@ curl -sS https://api.aomi.dev/v1/run \
   -d '{"revision": 1, "code": "const token = await tools.evm_call({chain_id:8453,to:\"0x4200000000000000000000000000000000000006\",function_signature:\"symbol()\",arguments:[],returns:\"string\"}); return token.result_typed?.values;"}'
 ```
 
+If the server asks for `program` or `plan`, use `https://api-staging.aomi.dev/v1/run` to try the TypeScript request on staging.
+
 ## Check the result
 
 Look for these fields in the response.

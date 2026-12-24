@@ -26,14 +26,16 @@ Use one Streamable HTTP connection. If you previously added a separate Pipeline 
   </Tab>
 </Tabs>
 
-For staging, substitute `https://mcp-staging.aomi.dev/`. Reconnect your client and check that its tool list includes `aomi_search` and `aomi_run`.
+Reconnect your client and check its tool list for `aomi_search` and `run_code`. The TypeScript examples require `run_code`.
+
+If production still lists `aomi_run`, it expects the legacy `program` or `plan` format. To try the TypeScript examples on staging, substitute `https://mcp-staging.aomi.dev/` in the setup command and refresh the tool list.
 
 ## Test the connection
 
 Paste this into your assistant. The two tools are public.
 
 ```text
-Use aomi_search to find evm_stage_tx. Then call aomi_run with these arguments.
+Use aomi_search to find evm_stage_tx. Then call run_code with these arguments.
 {"revision":1,"code":"return { ok: true }"}
 Show only value and builds. Do not pay, sign or broadcast.
 ```

@@ -13,6 +13,8 @@ npm init -y
 npm install @aomi-labs/client
 ```
 
+If production still expects `program` or `plan`, use `new Aomi({ baseUrl: "https://staging.aomi.chat" })` for the two examples below.
+
 Save this as `read.mts`. The token address is Wrapped Ether on Base. The SDK sends the call and returns the decoded result.
 
 ```ts read.mts

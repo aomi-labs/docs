@@ -7,6 +7,8 @@ Use Code mode when your own application or model chooses the steps instead of Ao
 
 If you want Aomi to choose the steps from natural language, use [Chat and threads](/integrate/chat-and-threads). If you are connecting an MCP client like Claude Code or Cursor, see [MCP setup](/guides/mcp).
 
+The [MCP tool](/guides/mcp) is `run_code`. In TypeScript, call `aomi.run()`. For HTTP, use `POST /v1/run`. If production asks for `program` or `plan`, use `https://staging.aomi.chat` as the client’s `baseUrl` or `https://api-staging.aomi.dev` for direct HTTP requests.
+
 ## From TypeScript (`@aomi-labs/client`)
 
 Pass a TypeScript function body in `code`. The client adds `revision: 1`. Call tools with `await`, then return the value you want to inspect. If an older integration sends `program` or `plan`, upgrade the client and rewrite those steps in TypeScript.

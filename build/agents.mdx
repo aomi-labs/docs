@@ -135,4 +135,4 @@ export default function Assistant() {
 
 Add your site to the agent's `allowed_origins` first, or the browser's requests are refused. Without `agent`, the widget talks to `aomi/main`. See [Widget](/integrate/ui/widget).
 
-From TypeScript, pass `target: { agent: "alice/saver" }`; over HTTP, `agent` in the turn body. On `https://mcp.aomi.dev/`, pass `agent: "alice/saver"` to `aomi_chat` or `aomi_run`. See [Chat and threads](/integrate/chat-and-threads) and [MCP](/guides/mcp).
+From TypeScript, pass `target: { agent: "alice/saver" }`; over HTTP, `agent` in the turn body. Over [MCP](/guides/mcp), pass `agent: "alice/saver"` to `aomi_chat` or `run_code`. See [Chat and threads](/integrate/chat-and-threads).
