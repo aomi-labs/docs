@@ -6,12 +6,14 @@ description: "Read a token symbol, simulate a transfer and inspect the choices a
 
 ## Read a contract without a wallet
 
-Use Node.js 22.18+ on the 22.x line, or Node.js 24 LTS for these TypeScript examples. Start in an empty directory.
+Use Node.js 22.18+ on the 22.x line, or Node.js 24 LTS for these TypeScript examples. Use `@aomi-labs/client` 5.0.12 or later for the transaction example. Start in an empty directory.
 
 ```sh
 npm init -y
 npm install @aomi-labs/client
 ```
+
+If production still expects `program` or `plan`, use `new Aomi({ baseUrl: "https://staging.aomi.chat" })` for the two examples below.
 
 Save this as `read.mts`. The token address is Wrapped Ether on Base. The SDK sends the call and returns the decoded result.
 
@@ -137,15 +139,21 @@ Every entry point returns a result carrying zero or more `Build` objects (`resul
     ```ts
     const result = await aomi.run({
       sender,
-      program: `
-        a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD value="0" data="0x" description="Zero-value transfer")
-        evm_simulate steps=$a.steps
+      code: `
+        const tx = await tools.evm_stage_tx({
+          chain_id: 8453,
+          to: "0x000000000000000000000000000000000000dEaD",
+          value: "0",
+          data: { signature: "", args: [], raw: "0x" },
+          description: "Zero-value transfer",
+        });
+        return await tools.evm_simulate({ steps: tx.steps });
       `,
     });
     const build = result.singleBuild();
     ```
 
-    See [Code mode](/integrate/code-mode) for catalog search, DSL details, and direct HTTP usage.
+    See [Code mode](/integrate/code-mode) for catalog search, TypeScript examples, and direct HTTP usage.
   </Tab>
 </Tabs>
 

@@ -3,11 +3,15 @@ title: "Code mode"
 description: "Search the catalog, run programs, and simulate transactions via the TypeScript SDK or direct HTTP."
 ---
 
-Use code mode when your own application or model chooses the steps instead of Aomi's chat agent. Aomi executes the program in its sandbox and returns a value plus zero or more `Build` objects — one per sender and network. Searching, running, and inspecting Builds are free.
+Use Code mode when your own application or model chooses the steps instead of Aomi's chat agent. Aomi executes the program in its sandbox and returns a value plus zero or more `Build` objects — one per sender and network. Searching, running, and inspecting Builds are free.
 
 If you want Aomi to choose the steps from natural language, use [Chat and threads](/integrate/chat-and-threads). If you are connecting an MCP client like Claude Code or Cursor, see [MCP setup](/guides/mcp).
 
+The [MCP tool](/guides/mcp) is `run_code`. In TypeScript, call `aomi.run()`. For HTTP, use `POST /v1/run`. If production asks for `program` or `plan`, use `https://staging.aomi.chat` as the client’s `baseUrl` or `https://api-staging.aomi.dev` for direct HTTP requests.
+
 ## From TypeScript (`@aomi-labs/client`)
+
+Pass a TypeScript function body in `code`. The client adds `revision: 1`. Call tools with `await`, then return the value you want to inspect. If an older integration sends `program` or `plan`, upgrade the client and rewrite those steps in TypeScript.
 
 [Install the client](/integrate/client-sdk) and set `SENDER` to your public EVM wallet address. This example simulates a zero-value transfer on Base. It does not sign or broadcast.
 
@@ -23,9 +27,15 @@ const tool = await aomi.tools.get("evm_stage_tx");
 // 2. Run a program (or use aomi.call / aomi.tx for single calls)
 const run = await aomi.run({
   sender: process.env.SENDER!,
-  program: `
-    a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD value="0" data="0x" description="Zero-value transfer")
-    evm_simulate steps=$a.steps
+  code: `
+    const tx = await tools.evm_stage_tx({
+      chain_id: 8453,
+      to: "0x000000000000000000000000000000000000dEaD",
+      value: "0",
+      data: { signature: "", args: [], raw: "0x" },
+      description: "Zero-value transfer",
+    });
+    return await tools.evm_simulate({ steps: tx.steps });
   `,
 });
 
@@ -44,14 +54,14 @@ Use `https://api.aomi.dev` for production (or `https://api-staging.aomi.dev` for
 ```bash
 curl -sS 'https://api.aomi.dev/v1/catalog?q=swap&limit=5'
 curl -sS https://api.aomi.dev/v1/catalog/evm_stage_tx
-curl -sS https://api.aomi.dev/v1/catalog/dsl
+curl -sS https://api.aomi.dev/v1/catalog/evm_simulate
 ```
 
-Search returns separate tool and package lists. Read a tool's input schema before calling it, and check `/v1/catalog/dsl` for argument types, references, assertions, and loops.
+Search returns separate tool and package lists. Check each tool’s input schema before calling it. For raw calldata, set `data.raw` to the hex bytes and leave `signature` and `args` empty.
 
 ### 2. Choose caller authorization
 
-`POST /v1/run` accepts a program or JSON plan. Keep the same caller identity when reading or checking out the resulting Builds:
+Send `revision: 1` and `code` to `POST /v1/run`. Keep the same caller identity when reading or checking out the resulting Builds.
 
 | Caller | Authorization for `POST /v1/run` | How to finish |
 | --- | --- | --- |
@@ -68,9 +78,15 @@ const api = "https://api.aomi.dev";
 const sender = process.env.SENDER;
 if (!sender) throw new Error("Set SENDER to your wallet address");
 
-const program = `
-a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD value="0" data="0x" description="Zero-value transfer")
-evm_simulate steps=$a.steps
+const code = `
+const tx = await tools.evm_stage_tx({
+  chain_id: 8453,
+  to: "0x000000000000000000000000000000000000dEaD",
+  value: "0",
+  data: { signature: "", args: [], raw: "0x" },
+  description: "Zero-value transfer",
+});
+return await tools.evm_simulate({ steps: tx.steps });
 `;
 
 const response = await fetch(`${api}/v1/run`, {
@@ -79,12 +95,13 @@ const response = await fetch(`${api}/v1/run`, {
     "Content-Type": "application/json",
     "Idempotency-Key": crypto.randomUUID(),
   },
-  body: JSON.stringify({ program, sender }),
+  body: JSON.stringify({ revision: 1, code, sender }),
 });
 const run = await response.json();
-if (!response.ok || run.error) throw new Error(run.reason ?? run.error);
+if (!response.ok || run.error) throw new Error(run.reason ?? run.error?.message ?? "Run failed");
 
 const [build] = run.builds;
+if (!build) throw new Error("No simulated Build returned");
 console.log(build.effects, build.fees, build.price, build.policy);
 ```
 

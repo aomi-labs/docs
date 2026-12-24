@@ -41,7 +41,7 @@ A text-only package at `packages/<name>/`, listed in the root. Flags: `--root`.
 
 ### `aomi build new agent <name>`
 
-An entry in `agents` listing every package of the project, with its voice at `agents/<name>.md`. Flags: `--root`.
+An entry in `agents` listing every package of the project, with its voice at `agents/<name>.md`. Use `--root` to select the project. Verify `audience: signed-in` and `model_cost: person` before publishing. Builder-funded agents need a provider key.
 
 ### `aomi build contracts add <label> [address]`
 
@@ -54,6 +54,12 @@ Add a `contracts.<label>` entry with its interface: `abi/<label>.json` (EVM) or 
 | `--file <path>` | Use this ABI or IDL JSON instead of a lookup. Pass an address or `--file`, not both. |
 | `--address <chain>=<address>` | A deployment (repeatable): `base=0x…`, `solana=Prog…`. |
 | `--package <name>`, `--root <dir>` | Which package. |
+
+If the registry is unreachable, use a local interface file. Replace the lookup address and `--chain` with `--file` and a named deployment.
+
+```sh
+aomi build contracts add weth --package prices --file weth.json --address base=0x4200000000000000000000000000000000000006
+```
 
 Prints `<address>  abi|idl  <label>  <writes found…>  <file>`, with every writing function of the interface (an overloaded name by its full signature). The new entry has the address; every write, and a money check for each one it can infer, are added as comments for you to confirm. The list includes admin functions (for Aave's pool `rescueTokens`, `flashLoan`, `configureEModeCategory`, …): uncomment only the ones your package stages.
 
@@ -69,7 +75,7 @@ Write `generated/descriptor.json` and `generated/contracts.ts` from the package'
 
 ### `aomi build doctor`
 
-Run publish's checks without building. Prints one line per finding (`level  subject  message`), or `ok`. Flags: `--root`, `--package` (repeatable), json.
+Run publish’s checks without building. Replace the generated TODOs in package descriptions, skill descriptions and skill files. These warnings keep a successful exit status. Prints one line per finding (`level  subject  message`), or `ok`. Flags: `--root`, `--package` (repeatable), json.
 
 ### `aomi build test`
 

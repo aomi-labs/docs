@@ -44,7 +44,7 @@ aomi chat --agent example/saver "Where should I put 500 USDC?"
 
 `publish` prints one line per release, packages first, then `agent example/saver  release 1  sha256:3c05…  live 1`; the stored release records `extends: "aomi/main@<n>"`, the number it resolved. `aomi chat --agent` prints the tool steps and the answer.
 
-The example uses `model_cost: person` so the person chatting pays for model usage. The generator defaults to `model_cost: builder`. To cover usage yourself, add a provider key under [**Provider** or **Model keys**](/build/keys#model-keys) in [Aomi Build](https://aomi.build) and assign it to your agent's models before testing.
+The example uses `model_cost: person` so the person chatting pays for model usage. Check the generated manifest, especially if you created it with an older CLI. To cover usage yourself, add a provider key under [**Provider** or **Model keys**](/build/keys#model-keys) in [Aomi Build](https://aomi.build) and assign it to your agent's models before testing.
 
 ## Choosing packages
 
@@ -135,4 +135,4 @@ export default function Assistant() {
 
 Add your site to the agent's `allowed_origins` first, or the browser's requests are refused. Without `agent`, the widget talks to `aomi/main`. See [Widget](/integrate/ui/widget).
 
-From TypeScript, pass `target: { agent: "alice/saver" }`; over HTTP, `agent` in the turn body. On `https://mcp.aomi.dev/`, pass `agent: "alice/saver"` to `aomi_chat` or `aomi_run`. See [Chat and threads](/integrate/chat-and-threads) and [MCP](/guides/mcp).
+From TypeScript, pass `target: { agent: "alice/saver" }`; over HTTP, `agent` in the turn body. Over [MCP](/guides/mcp), pass `agent: "alice/saver"` to `aomi_chat` or `run_code`. See [Chat and threads](/integrate/chat-and-threads).

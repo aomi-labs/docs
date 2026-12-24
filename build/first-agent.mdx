@@ -28,7 +28,7 @@ aomi build new agent saver
 ```
 
 <Warning>
-  The generated agent defaults to a public audience with model costs paid by the builder. Before publishing, apply the settings below to require sign-in and charge each person for their own model usage.
+  Check the generated settings before publishing. Use `audience: signed-in` and `model_cost: person` so each person signs in and pays for their own usage. Older CLIs may generate a public, builder-funded agent.
 </Warning>
 
 The CLI adds Saver to the manifest and creates its voice file. Edit the two files separately. The voice sets the teaching style. The manifest controls what the agent can do.

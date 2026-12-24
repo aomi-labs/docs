@@ -67,13 +67,10 @@ if (build.actions.review.available && build.reviewUrl) {
 import { Aomi, x402 } from "@aomi-labs/client";
 
 const aomi = new Aomi();
-const run = await aomi.run({
-  sender: userAddress,
-  program: `
-    a=$(evm_stage_tx chain_id=8453 to=${contract} value="0" data="${calldata}" description="Contract call")
-    evm_simulate steps=$a.steps
-  `,
-});
+const run = await aomi.tx(
+  { chain: 8453, to: contract, data: calldata, value: "0" },
+  { sender: userAddress },
+);
 
 const build = run.singleBuild();
 const purchase = await build.retrieve({
