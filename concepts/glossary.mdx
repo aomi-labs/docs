@@ -83,7 +83,7 @@ The state of an asynchronous task after three claimed runs fail to complete. Aom
 
 ### delegated grant
 
-A revocable authorization that lets an embedded wallet provider such as Privy sign without a prompt for each transaction. The `auto` signing mode requires an active grant. An expired or revoked grant makes the next signing request fail. See [Configure approvals](/security/configure-approvals).
+A revocable authorization for a provider to sign with an exact agent wallet key. The connection and wallet rules determine whether the user must approve a trade. An expired or revoked grant makes the next signing request fail. See [Configure approvals](/security/configure-approvals).
 
 ### delisted
 
@@ -155,7 +155,7 @@ Your own model provider key. With one set, chats bill the provider directly inst
 
 ### non-custodial
 
-Aomi does not hold private keys or funds. The agent composes and simulates transactions. Only the user's wallet or a provider with a revocable delegated grant can sign. See [Accounts and wallets](/concepts/accounts-and-wallets).
+Personal wallets keep their own keys. For an agent wallet, Privy holds the key and Aomi can request signatures under a grant subject to the wallet's rules. See [Accounts and wallets](/concepts/accounts-and-wallets).
 
 ### onchain
 
@@ -203,7 +203,7 @@ A value a package's tools need, usually an API key, declared as a `[[secrets]]` 
 
 ### signing mode
 
-The per-wallet policy checked on every commit. **Ask me**, **Auto**, and **Locked** under Safety → Signing correspond to `manual`, `client_auto`, and `denied`. The separate provider-delegated **Automatic signing** path uses `auto`. Policy changes require a wallet-signed permit. See [Permission model](/security/permission-model).
+The per-wallet policy checked on every commit. **Ask me**, **Auto**, and **Locked** under Safety → Signing correspond to `manual`, `client_auto`, and `denied`. Changing these settings requires a wallet-signed permit. Agent wallets have separate connection approvals and signing grants. See [Permission model](/security/permission-model).
 
 ### simulation
 

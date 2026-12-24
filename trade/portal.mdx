@@ -88,10 +88,9 @@ signing permissions. User-controlled wallets show these choices:
 * **Auto.** A compatible Privy wallet client signs without a separate prompt for each transaction. This choice is disabled for external browser wallets.
 * **Locked.** The wallet stays linked but cannot sign through Aomi.
 
-The separate **Automatic signing** section configures provider-delegated
-signing for eligible wallets. It requires both an authorized wallet policy and
-a live Privy delegation. Choosing **Auto**
-does not create that delegation.
+For unattended work, choose **Ask** or **Instant** per connection to a
+separate [agent wallet](/integrate/agent-wallets). Trading still depends on
+wallet rules and a live signing grant for that key.
 
 Mode changes are never optimistic: each one asks a wallet to sign a short-lived authorization, and the committed setting is what you see reflected in the UI. See [Configure approvals](/security/configure-approvals) for the full setup and revocation guide, and [Signing](/security/signing) for what each setting feels like at transaction time. **Settings → Usage** shows your spend statement broken down by App.
 
@@ -99,7 +98,7 @@ Mode changes are never optimistic: each one asks a wallet to sign a short-lived 
 
 * Simulation covers EVM chains. Solana requests are signed and sent without a fork simulation. Review the transaction details in your wallet.
 * If simulation cannot complete (unsupported chain, zero balance), the portal tells you it is proceeding without a fee preview and still lets your wallet make the final call.
-* Unattended signing requires a live Privy delegation. A saved automatic policy cannot bypass a missing or expired delegation.
+* Unattended signing requires a live agent wallet grant. A saved automatic policy cannot bypass a missing or expired delegation.
 
 ## Next
 

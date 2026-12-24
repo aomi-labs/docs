@@ -17,7 +17,7 @@ flowchart TD
     I["Sign-in methods<br/>email, social, or wallet"]
     E["EVM wallet<br/>0x12…89 · Ask me"]
     S["Solana wallet<br/>7gK…4pQ · Locked"]
-    W["Embedded wallet<br/>0xA4…7C · Automatic signing"]
+    W["Agent wallet<br/>0xA4…7C · Ask or Instant"]
     G["Revocable delegated grant<br/>covers this wallet"]
 
     I --> A
@@ -39,7 +39,7 @@ Settings separates account access from signing permission.
 | --- | --- |
 | **General** | Appearance, defaults, account overview, plan, and monthly allowance |
 | **Account** | Your profile, **Wallets & access**, social sign-in methods, and the session on this device |
-| **Safety** | Transaction safety, per-wallet **Signing**, and provider-delegated **Automatic signing** |
+| **Safety** | Transaction safety and per-wallet **Signing** |
 | **Usage** | Account-wide spend, allowance, and statements |
 
 ## Connected, linked, and Active
@@ -93,32 +93,20 @@ aligned choices. A choice that the wallet cannot support stays disabled.
 | **Auto** | `client_auto` | A compatible Privy wallet client signs without a separate prompt for each transaction. It still needs an available signing client. |
 | **Locked** | `denied` | The wallet cannot sign until you change its policy. |
 
-External browser wallets currently offer **Ask me** and **Locked**; their
-**Auto** choice is disabled. Provider-managed agent wallets have separate
-controls under **Automatic signing** because you do not hold their key.
+External browser wallets offer **Ask me** and **Locked**.
 
-## Automatic signing has two gates
+## Agent wallets have two gates
 
-The **Automatic signing** section configures provider-delegated signing for
-work that can continue when this browser is closed. It uses the stored mode
-`auto`, which is different from the **Auto** choice in the Signing row.
+An [agent wallet](/integrate/agent-wallets) is a separate wallet for an
+agent to use. It cannot sign you in. For each trade, both checks must pass.
 
-Two independent records must agree:
+1. The connection has permission under the wallet's current rules. **Ask**
+   requires your approval. **Instant** permits actions within those rules.
+2. An active grant covers this exact key in the configured custody app.
 
-1. This wallet's policy must permit provider-delegated automatic signing.
-2. A live delegated grant must cover that exact wallet.
-
-Logging in through Privy does not grant this permission. A delegation
-also cannot override a wallet that is **Ask me** or **Locked**.
-
-Privy uses a separate one-time delegation for an eligible wallet. Read
-[Configure approvals](/security/configure-approvals) for setup and revocation.
-
-<Warning>
-Automatic signing removes the per-transaction prompt. Enable it only for a
-wallet whose intended use and risk you understand. An expired or revoked grant
-blocks signing even if the saved policy still permits it.
-</Warning>
+A new login cannot claim an old wallet by matching an email address. A
+replacement wallet has a new address. Funds, rules and Instant permissions
+do not follow it. Review paused schedules individually before resuming them.
 
 ## Policy changes require a signature
 
@@ -194,9 +182,8 @@ grant. Aomi verifies the signature and enforces the selected policy.
 <AccordionGroup>
   <Accordion title="Email login with an embedded wallet">
     Your login resolves to one Aomi account. The provider-created wallet appears
-    beneath it. It can remain **Ask me**, use **Auto** with an available
-    compatible client, or use provider-delegated **Automatic signing** when a
-    live grant supports that exact wallet.
+    beneath it. Keep **Ask me**, choose **Auto** with a compatible client,
+    or choose **Locked** to block signing.
   </Accordion>
   <Accordion title="One browser wallet on several EVM networks">
     The address represents one EVM key, so Aomi links it once and applies one
@@ -210,8 +197,8 @@ grant. Aomi verifies the signature and enforces the selected policy.
   </Accordion>
   <Accordion title="A background action with an Ask me wallet">
     The action may continue preparing work, but the transaction cannot complete
-    until you sign. Use **Auto** for an available compatible client, or configure
-    **Automatic signing** for eligible provider-delegated background work.
+    until you sign. Use **Auto** for an available compatible client, or use a
+    separate agent wallet with explicit permissions for background work.
   </Accordion>
 </AccordionGroup>
 

@@ -1,7 +1,7 @@
 ---
 title: "Configure approvals"
 sidebarTitle: "Approval settings"
-description: "Choose Ask me, Auto, or Locked per wallet in Safety, and configure provider-delegated automatic signing separately."
+description: "Choose Ask me, Auto, or Locked per wallet in Safety, and review Ask or Instant access for agent wallets."
 ---
 
 Each linked wallet has its own signing policy. Open **Settings → Safety** to
@@ -49,8 +49,8 @@ separate prompt for each transaction. The signing client must be available.
 Aomi does not receive its private key or substitute a different wallet if the
 client is unavailable.
 
-This choice is disabled for external browser wallets. It is different from the
-provider-delegated **Automatic signing** section below.
+External browser wallets cannot use **Auto**. For background work, see
+[Agent wallet approvals](#agent-wallet-approvals).
 
 ## Locked
 
@@ -73,60 +73,31 @@ on the same account can authorize a tighter policy. If you reject the request,
 the policy stays unchanged. If its version changes in another session or the
 request expires, start again from the current state.
 
-## Provider-delegated automatic signing
+## Agent wallet approvals
 
-The separate **Automatic signing** section is for eligible provider wallets
-that can sign while this browser is closed. It needs both a wallet policy that
-allows this path and a live delegation for that exact wallet.
+An [agent wallet](/integrate/agent-wallets) has its own address and rules.
+Privy holds the key in a separate app. Signing in, linking your personal
+wallet or choosing **Auto** never gives that app permission to trade.
 
-Logging in through Privy does not enable it. Setting **Auto** in a
-Signing row does not create a provider delegation.
+For each connection, choose **Ask** to review each proposal or **Instant**
+to let it proceed within the wallet's rules. Check the connection, chain,
+deposit address and limits before allowing Instant. You can switch back to
+Ask or pause the wallet to stop new trades.
 
-### Privy
+Even after approval, Commit checks the operation against the current policy.
+A live signing grant must match the exact wallet key. An unavailable signer,
+a revoked grant or a changed authorization stops that request.
 
-<Steps>
-  <Step title="Connect an eligible Privy wallet">
-    Open a chat thread and ensure the intended Privy wallet is available.
-    In **Settings → Safety**, find **Automatic signing**.
-  </Step>
-  <Step title="Enable the provider delegation">
-    Where offered, click **Enable** next to **Enable automatic signing**.
-    Privy asks once to add Aomi as a delegated requester. Approve only if you
-    want this capability.
-  </Step>
-  <Step title="Set up the specific wallet">
-    Click **Set up** for the eligible wallet. Review and sign the policy
-    authorization. The delegation alone does not change every wallet's policy.
-  </Step>
-  <Step title="Review the result">
-    The wallet shows its delegation status and a **Manage** control when
-    automatic signing is enabled. An expired or revoked delegation blocks
-    signing until renewed.
-  </Step>
-</Steps>
-
-## Stop or renew automatic signing
-
-| Goal | Action |
-| --- | --- |
-| Require transaction prompts again | Choose **Ask me** for a user-controlled wallet |
-| Prevent a user-controlled wallet from signing | Choose **Locked** |
-| Disable a provider-delegated signing policy | Open **Manage** and select **Turn off** |
-| Revoke one live provider grant | Open **Manage** and select **Revoke delegation** |
-| Revoke every provider grant | Click **Revoke all** beside **Stop all auto-signing** |
-| Restore an unavailable delegation | Click **Renew** for that wallet and complete the required setup |
-
-**Turn off** returns a user-controlled wallet to **Ask me** and locks a
-provider-managed agent wallet. Revoking a delegation and changing a policy
-are separate actions. Either missing gate prevents provider-delegated signing.
+A retired wallet stays retired. A replacement has a new address and needs a
+fresh decision about access. Review paused schedules before choosing a new
+wallet. Funds and on-chain permissions stay with the original addresses.
 
 ## Troubleshooting
 
 | What you see | What to do |
 | --- | --- |
 | **Auto** is disabled in Signing | That wallet does not support the client signing mode. External wallets use **Ask me** or **Locked**. |
-| **Not enabled** under Automatic signing | Complete the eligible provider setup; connecting alone does not create a delegation. |
-| **Renew** | Renew the wallet's provider delegation. A saved automatic policy cannot bypass an expired grant. |
+| An agent cannot act | Check the selected wallet, connection mode, pause status and rules. A missing signing grant blocks execution. |
 | The policy authorization fails or expires | Review the current wallet and policy, then start a fresh request. |
 | The wallet is unavailable | Reconnect or select the exact wallet under **Account → Wallets & access**. |
 

@@ -7,6 +7,19 @@ An agent wallet is an Aomi-managed wallet owned by a user account. It holds one 
 
 Use agent wallets when your app runs autonomous or semi-autonomous agents for a user and each agent should trade from its own dedicated funds. The owner funds the wallet, sets its policy limits and Ask/Instant mode, and can pause or withdraw at any time.
 
+## Replacing a retired wallet
+
+A new wallet gets a new ID, keys and deposit addresses. Its maker must ask
+for approval until the owner explicitly chooses Instant for the replacement.
+Review its rules and any paused schedules with the owner. Never redirect a
+deposit, replay an old approval or assume a balance moved.
+
+An old login wallet and an agent wallet have different recovery paths. Only
+the original wallet owner can use a supported personal export flow. A
+project-controlled agent wallet needs verified ownership and an authorized
+recovery process through the original project. An account login alone cannot
+claim it. Never send anyone a private key or recovery phrase.
+
 ## Ownership boundary
 
 | Your app (OAuth, `aomi:act`) | Only the owner (Aomi portal) |
