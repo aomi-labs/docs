@@ -9,7 +9,7 @@ Add threads, messages, actions and wallet integration to your app with the [widg
 
 - You want a production-ready interface quickly.
 - A standard thread, message, and composer layout fits your product.
-- You want browser wallet, Para, or Privy authentication.
+- You want browser wallet or Privy authentication.
 - You prefer configuration over building every React component.
 
 Use the [headless library](/integrate/ui/headless-library) when you need a fully custom interface. For other options, see [Choose your integration](/integrate/choose).
@@ -22,20 +22,19 @@ A separate-origin host cannot rely on the Portal's first-party cookie. The widge
 
 That session authenticates the widget's account, thread, and Agent requests without opening another OAuth window on the first message.
 
-The default widget starts guest chat without Para or Privy. Install and configure
-an optional provider only when you need its login experience. Provider startup
-preserves your chat and draft. Choosing a different provider changes the active
-wallet runtime; it does not sign out of your Aomi account.
+The default widget starts guest chat without Privy. Install and configure
+Privy only when you need its login experience. Its startup preserves your chat
+and draft.
 
 <Warning>
-  Serve production embeds over HTTPS, and add every production and development origin to the selected wallet provider's allowlist. Never put a provider secret in browser configuration.
+  Serve production embeds over HTTPS, and add every production and development origin to your Privy app's allowlist when you use Privy. Never put a provider secret in browser configuration.
 </Warning>
 
 ## Accounts and wallets
 
 Connecting a wallet makes it available for signing. Sign the SIWE or SIWS
 message to sign in to Aomi. Once signed in, choose **Add a wallet** to link
-another browser wallet or complete a Para or Privy login for the same account.
+another browser wallet or complete a Privy login for the same account.
 
 If the verified wallet or provider opens another account, Aomi offers
 **Merge accounts**. Review the chats, wallets, credits and saved keys shown in

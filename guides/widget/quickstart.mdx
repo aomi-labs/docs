@@ -31,10 +31,10 @@ with `origin_not_allowed` otherwise. See [Agents](/build/agents) to build one.
 {/* <!-- verify: (decision) release blocker B1 (STATUS-G, 2 Dec): on the integrate stack `agent="aomi/main"` from a third-party origin gets `403 origin_not_allowed` (allowed_origins is exact-match, aomi/main lists none) and the widget shows no error. Either aomi/main admits any origin, or this page and every snippet must embed your own agent. --> */}
 
 The widget uses `https://aomi.chat` by default. Guest chat starts without
-loading Para or Privy. Users can connect a browser wallet when they need to sign.
+loading Privy. Users can connect a browser wallet when they need to sign.
 A widget session is bound to the exact scheme, host and port that created it.
 Production embeds require HTTPS; HTTP is accepted only on loopback hosts. Allow
-the host in Para or Privy project settings when the selected provider requires it.
+the host in your Privy app settings when you use Privy.
 
 For another deployment, pass an explicit absolute `baseUrl`. A local HTTP origin
 requires a service configured for local development. The package does not read

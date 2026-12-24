@@ -76,11 +76,10 @@ If the connected client is unavailable or a provider authorization has expired
 or been revoked, signing stops. Aomi never receives the private key and does not
 replace the unavailable signer.
 
-The two automatic paths serve different situations. **Auto** in the Signing
-row uses an available compatible Privy or Para wallet client. The separate
-**Automatic signing** section configures provider-delegated signing for
-unattended work. The provider-specific setup and revocation steps live in
-[Configure approvals](/security/configure-approvals).
+Choose **Auto** for an available compatible Privy client. For unattended
+work, use a separate [agent wallet](/integrate/agent-wallets). An **Instant**
+connection can act within that wallet's rules while its signing grant remains
+valid. **Ask** waits for approval. See [Configure approvals](/security/configure-approvals).
 
 Every automatic transaction still passes the checks described in
 [Transaction safety](/security/transaction-safety).
@@ -106,7 +105,7 @@ unattended.
 
 <CardGroup cols={2}>
   <Card title="Configure approvals" icon="sliders" href="/security/configure-approvals">
-    Choose a setting and configure Privy or Para.
+    Choose a setting and configure Privy.
   </Card>
   <Card title="Transaction safety" icon="shield-check" href="/security/transaction-safety">
     Understand the checks that run before any signing path begins.
