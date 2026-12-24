@@ -1,5 +1,6 @@
 ---
 title: "Where Aomi fits"
+sidebarTitle: "Use cases"
 description: "Use Aomi as the execution layer behind your own product: anchoring records on chain, checking transactions by simulation, reproducing exploits on a fork, and building user-approved transactions in any app."
 ---
 
@@ -35,7 +36,7 @@ flowchart LR
     W --> C["Registry contract"]
 ```
 
-See the [Provenance anchoring case study](/examples/guardrail) and [Verify before you sign](/integrate/signing-and-commits#verify-before-you-sign).
+See the [record verification pattern](/examples/guardrail) and [Verify before you sign](/integrate/signing-and-commits#verify-before-you-sign).
 
 ## Simulation oracle
 
@@ -93,18 +94,18 @@ flowchart LR
     A --> U["Users on any surface"]
 ```
 
-See [Build](/build) and the [Integrate overview](/integrate/overview) to decide how users reach it.
+See [Build](/build) and the [App integration](/integrate/overview) to decide how users reach it.
 
 ## Next steps
 
 <CardGroup cols={3}>
-  <Card title="Integrate overview" icon="signs-post" href="/integrate/overview">
+  <Card title="App integration" icon="signs-post" href="/integrate/overview">
     Web app, widget, SDK, or your own agent.
   </Card>
-  <Card title="Provenance anchoring" icon="fingerprint" href="/examples/guardrail">
-    A worked case study of the anchoring pattern.
+  <Card title="Record verification" icon="fingerprint" href="/examples/guardrail">
+    Prove when a batch of records existed by registering a single hash on chain.
   </Card>
-  <Card title="Hackathon project ideas" icon="bolt" href="/guides/hackathon">
+  <Card title="Project ideas" icon="bolt" href="/guides/hackathon">
     Find a project and a starting point.
   </Card>
 </CardGroup>

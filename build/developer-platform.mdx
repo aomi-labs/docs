@@ -1,51 +1,102 @@
 ---
-title: "Aomi Build"
-description: "The web console for builders: packages, agents, releases, keys, model keys and channels."
+title: "Use Aomi Build"
+sidebarTitle: "Aomi Build console"
+description: "Create a package in the browser, test a Rust tool and choose the release your agent uses."
 ---
 
-[Aomi Build](https://aomi.build) is the web console for everything you publish. The CLI does the same work from a terminal (see [aomi build](/build/reference/cli)); use whichever fits the moment.
+Open [Aomi Build](https://aomi.build) and sign in with GitHub. Your **publisher** is the first part of every package and agent ID you publish. For example, `alice` owns `alice/prices`.
 
-## Sign in
+<Note>
+  If **New** shows **Start from the template**, use the [CLI tutorial](/build/quickstart) for your production project. The browser editor below is available on [staging](https://staging.aomi.build/new). Staging has separate accounts, keys and releases.
+</Note>
 
-Sign in with GitHub. Aomi gives you a **publisher** the first time you sign in, or the first time one of your keys is used. You don't choose it: it is your GitHub login in lowercase, or `builder-<id>` if that name is taken or reserved. It is the `alice` in `alice/evm-lend`, and everything you publish lives under it. `aomi build whoami` prints it; use the same slug as `project.publisher` in your root `aomi.yaml`.
+## Choose where to work
 
-Aomi Build never sees your source. You build on your machine or in your CI, and Build stores the bundle you upload.
+| You want to | Start here |
+| --- | --- |
+| Try a skill without installing anything | **New → Package** |
+| Give an agent a voice and a live package | **New → Agent** |
+| Fork a working project | **New → Start from example** |
+| Keep the source in your repository | **New → New with CLI** or the [package tutorial](/build/quickstart) |
 
-## Packages
+The browser editor sends your draft to Aomi for checks. Rust compiles in an isolated environment without network access. If you need source code to stay on your machine, build locally and [publish the bundle](/build/publishing). Keep credentials out of source files, instructions and fixtures.
 
-**Packages** lists every package you published, with its live version, listing state, verification mark and kind (**Text-only** or **Rust**). A package page shows:
+## Create a skill in the browser
 
-- **Releases**, newest first, with **Promote** and **Roll back**. Each shows its version, engine range and what built it (build-core and SDK versions).
-- A **List publicly** / **Unlist** switch. If Aomi delisted the package, Build shows the reason.
-- What the package may do: its `contracts` contracts, the writes it may stage and their checks, its network hosts and tools.
-- **Secrets**: each `[[secrets]]` slot. Set builder secrets here or with `aomi build secret set`; person slots show "each person adds their own".
-- **Activation codes** for a private package.
+Suppose your users see a quote like “2 ETH for 6,000 USDC” and want to know the price per ETH. The agent only needs the amounts the user supplies. You can teach it this calculation with a few lines of Markdown.
 
-## Agents
+<Steps>
+  <Step title="Describe when to use the skill">
+    Open **New → Package**. Enter `unit-price` as the package name and `0.1.0` as the version. Use this description.
 
-**Agents** lists your agents. An agent page shows its live release and history, its voice, chains and packages (including what `extends` brought in), its audience and allowed origins, and the channels it runs on. Each package shows its range and resolved version. An agent using its own publisher's unverified packages is marked **Includes unverified packages**.
+    ```text
+    Use when someone wants the unit price of a token from a quoted trade.
+    ```
+  </Step>
+  <Step title="Write the instructions">
+    Paste this into **Skill instructions**. Leave the Rust option off.
 
-## Create with AI
+    ```text
+    Ask for the token amount and the total quote if either is missing.
+    If the token amount is zero, ask for a positive amount.
+    Divide the quote total by the token amount. Include both units.
+    Describe the result as a quoted price. Never claim it is a live price.
+    ```
 
-**Create with AI** drafts a package or an agent from a description in chat, then publishes it like any other release. Download the files to keep working on them with the CLI.
+    The description helps the agent select the skill. The instructions tell it what to do once it has selected it.
+  </Step>
+  <Step title="Check the package">
+    Click **Build and test**. Expect **Checks passed** and **Skill only, no fixtures**. This confirms the package can be built. It doesn't test the agent's arithmetic.
 
-## Keys
+    **Download bundle** saves the checked artifact. You can stop here without publishing.
+  </Step>
+</Steps>
 
-**Keys** holds:
+## Add a Rust tool and test its output
 
-- **Builder keys** for the CLI and CI, each with its capabilities (`package:publish`, `package:promote`, `agent:publish`, `agent:promote`, `package:secrets`, `publisher:observe`). A key is shown once.
-- **Activation codes** that open private packages.
+Use a tool when your package needs code. To see how a tool and a test fit together, open a separate package draft and select **Include a Rust tool and test fixture**. Keep the sample `lookup` tool. Its `run` method returns the query it received.
 
-See [Auth and keys](/build/keys).
+```rust
+Ok(aomi_sdk::Outcome::data(serde_json::json!({ "query": args.query })))
+```
 
-## Model keys
+Replace **Test fixture (JSON)** with this example.
 
-**Model keys** holds your own model provider keys. Assign a key to an agent there: an agent with `model_cost = "builder"` runs only on its assigned key, so chats bill your provider account; without one its chats are refused.
+```json
+{
+  "tool": "lookup",
+  "args": { "query": "USDC" },
+  "expect": { "data": { "query": "USDC" } }
+}
+```
 
-## Channels
+Click **Build and test**. You should see one passing fixture. Change only the expected value to `ETH` and run it again. The tool still receives `USDC`, so the check should fail. Restore the expected value before publishing. See [Testing](/build/testing) for more assertions.
 
-**Channels** connects bots to your agents. Add a Telegram bot with its token, pick the agent, and change the agent later without re-entering the token. See [Channels: Telegram](/build/telegram).
+## Make the skill available to an agent
+
+```mermaid
+flowchart TD
+  A["Checked unit-price bundle"] -->|Publish package| B["Saved release 0.1.0"]
+  B -->|Promote in Releases| C["Live package"]
+  C -->|Select in New → Agent| D["Agent draft"]
+  D -->|Publish agent| E["Saved agent release"]
+  E -->|Promote in Releases| F["Live agent"]
+```
+
+1. In the `unit-price` draft, click **Publish package**. Open **Review and promote in Releases**. Check the package ID and version, then promote the release.
+2. Open **New → Agent**. Name the agent `quote-guide` and select your live package. If you can't see it, check the publisher, environment and live release. The browser picker requires a live package. The [CLI agent tutorial](/build/first-agent) also supports an empty package list.
+3. Set **Agent voice** to “Explain a quote in one sentence. Show the calculation on the next line.” Choose [who pays for model usage](/build/keys#model-keys).
+4. Click **Publish agent**. If you chose to pay with your own provider key, assign it in **Provider** before promotion. Review the agent release and promote it.
+
+In a chat with the live agent, ask “I was quoted 6,000 USDC for 2 ETH. What's the unit price?” Expect **3,000 USDC per ETH** and the calculation. Then omit the amount of ETH. The agent should ask you for it. Chat can incur model charges.
+
+## Manage the live release
+
+- **Packages** shows versions, listing status and permissions. Use [activation codes](/build/keys#activation-codes) for an unlisted package.
+- **Agents** shows which packages and versions each agent uses. Review its audience and allowed origins before embedding it.
+- **Channels** checks whether the agent is ready for assignment. Resolve missing grants or provider credentials before connecting a [Telegram bot](/build/telegram).
+- **Releases** lets you [promote an earlier release](/build/publishing#releases-promote-and-roll-back) if a change causes a regression.
 
 ## Staging
 
-`https://staging.aomi.build` is the same console against Aomi's staging environment. Publish there with `AOMI_BUILD_URL=https://staging.aomi.build` (or the hidden `--build-url` flag), or `build-url` in [publish-packages.yml](/build/publishing#publish-from-ci). Accounts, keys and releases are separate per environment.
+For CLI work against staging, set `AOMI_BUILD_URL=https://staging.aomi.build` and use a staging builder key. Run `aomi build whoami` before publishing. Check that the publisher matches `project.publisher` in the root `aomi.yaml`. For CI, set the [workflow's build URL](/build/publishing#publish-from-ci).

@@ -1,5 +1,6 @@
 ---
 title: "CLI reference: aomi build"
+sidebarTitle: "Build CLI"
 description: "Every aomi build command, its flags and what it prints, plus the library and secrets commands builders use."
 ---
 
@@ -62,7 +63,7 @@ Add a tool stub to `src/lib.rs` and list it in `package!`. A text-only package a
 
 ### `aomi build gen`
 
-Write `generated/descriptor.json` and `generated/contracts.ts` from the package's `contracts` sections. `onchain!()` reads the descriptor. Flags: `--package`, `--root`.
+Write `generated/descriptor.json` and `generated/contracts.ts` from the package's `contracts` sections. `package!()` reads the descriptor. Flags: `--package`, `--root`.
 
 ## Check
 
@@ -76,13 +77,13 @@ Build, pack and check each package as publish will, then run its fixtures agains
 
 ### `aomi build pack`
 
-Write each package's checked bundle. Flags: building, `--root`, `--package` (repeatable), `--out <dir>`, json.
+Write each package’s checked bundle. This command skips fixtures. Run `aomi build test` to exercise tools. Flags: building, `--root`, `--package` (repeatable), `--out <dir>`, json.
 
 ## Publish
 
 ### `aomi build publish`
 
-Build and upload packages and agents. Without `--package` or `--agent`, everything the root lists.
+Build and upload the selected packages and agents. Omit both selectors to publish everything in the root manifest. Run `aomi build test` first. The shared Build Core workflow checks fixtures on the exact package bundle before upload. A failed fixture stops that upload. See [Publishing](/build/publishing).
 
 | Flag | Meaning |
 | --- | --- |
@@ -104,7 +105,7 @@ listing: listed
 agent alice/saver  release 1  sha256:d2c9eeed…  live 1
 ```
 
-Without `--promote`, `live` names the release that stays live. Different content with the same version fails with `version_exists: alice/evm-lend 1.0.0 is release 1 already; bump [package] version to publish different content`.
+Without `--promote`, `live` names the release that stays live. Different content with the same version fails with `version_exists: alice/evm-lend 1.0.0 is release 1 already; bump package.version to publish different content`.
 
 ### `aomi build releases <package|agent> <name>`
 

@@ -16,6 +16,16 @@ A **key** authenticates a caller to Aomi or to a model provider. A **secret** is
 | Activation code | A person you give it to | Turning on a private package |
 | Partner user token | Your backend, per user | Letting your users into a `partner` agent |
 
+## Which credential do I need?
+
+| Goal | Credential | Where to get it |
+| --- | --- | --- |
+| Publish from a terminal or CI | Builder key | **Keys** in Aomi Build |
+| Chat as yourself | Account session | Run `aomi login` |
+| Pay for your agent's model calls | Provider key | Create it with your model provider and assign it in Aomi Build |
+| Cover checkout for app users | [Project key](/integrate/authentication) | Configure it on your backend |
+| Try an unlisted package | Activation code | Ask the package publisher for one |
+
 ## Builder keys
 
 Create builder keys in [Aomi Build](https://aomi.build) under **Keys**: name the key, pick what it **Allows** and click **New builder key**. A key starts with `aomi_key_` and is shown once. **Publish and promote** gives the first five capabilities below; **Observe agents** gives only `publisher:observe`. The **Can do** column lists each key's capabilities by these names. Each key belongs to your publisher:
@@ -51,15 +61,17 @@ A command the key may not run fails with `insufficient_scope`.
 
 ## Model keys
 
-A model key is your own LLM provider key. With one set, chats bill the provider directly instead of using Aomi credits.
+When an agent uses `model_cost: builder`, assign a provider key to the published agent before promoting it. Open **Provider** in the new console or **Model keys** in the previous version. Choose a provider that serves the configured model. A builder-funded agent cannot fall back to the visitor's balance.
 
-```sh
-aomi model-keys list
-aomi model-keys set anthropic        # prompts for the key
-aomi model-keys remove anthropic
-```
+If you change a key, check its status and the agent assignment again. A paid verification makes a real model request and may incur a provider charge.
 
-The providers are `anthropic`, `openai` and `openrouter`; a key works for the models that provider serves. In Aomi Build, **Model keys** holds the keys your agents use when `model_cost = "builder"`.
+| What you see | What to check |
+| --- | --- |
+| `model_not_sponsored` | Check that the agent has an assigned key for this model. |
+| `sponsorship_unavailable` | Check the provider and credential status before retrying. |
+| The agent is live but can't be assigned to a channel | Check the live release, package grants and provider readiness. |
+
+For your **personal** chat account, use `aomi model-keys list`, `aomi model-keys set anthropic` or `aomi model-keys remove anthropic`. The supported providers are `anthropic`, `openai` and `openrouter`. Personal keys do not configure sponsorship for a published agent.
 
 ## Activation codes
 

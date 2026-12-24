@@ -17,6 +17,14 @@ Choose a **package** if other agents should be able to use your protocol. Choose
 
 Already have an app and only need to simulate a contract call? Start with [Code mode](/integrate/code-mode). You can call a contract without publishing anything.
 
+## Choose a starting point
+
+| Goal | Where to start |
+| --- | --- |
+| See a working package and agent together | Fork [Savings Vault](https://github.com/aomi-labs/example/tree/main/extend) and inspect its manifests. |
+| Write a skill and try a fixture without installing Rust | [Use the browser editor](/build/developer-platform) on staging. |
+| Keep the project in Git and publish from CI | [Build your first package](/build/quickstart) with the CLI. |
+
 ## Package
 
 A package is the unit you write and publish. It always has an `aomi.yaml` and some **skills**: Markdown files the model reads to learn when and how to use the package. A package can also describe the contracts or programs it touches, in `contracts` sections.
@@ -55,6 +63,18 @@ agents:
     packages: [alice/prices]
     model_cost: person
     audience: signed-in
+```
+
+Think of the two manifests as answers to different questions. The root file says what to publish. The package file says how to use a protocol.
+
+```mermaid
+flowchart TD
+  A["Project · aomi.yaml"] --> B["packages/prices/aomi.yaml"]
+  A --> C["Agent · alice/guide"]
+  B --> D["skills/prices.md · instructions"]
+  B -. optional .-> E["abi/pool.json · contract interface"]
+  C --> F["agents/guide.md · voice"]
+  C -->|uses alice/prices| B
 ```
 
 The project lists the package by folder. The agent selects it by published ID. Each package has its own [manifest](/build/reference/aomi-yaml).

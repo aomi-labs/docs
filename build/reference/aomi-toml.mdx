@@ -1,5 +1,6 @@
 ---
 title: "Legacy aomi.toml reference"
+sidebarTitle: "aomi.toml (legacy)"
 description: "Every section and field of a package's aomi.toml and the project's root aomi.toml."
 ---
 
@@ -108,7 +109,7 @@ Releases stored with the old `world` or `contract` key still load. A new release
 | `[onchain.<label>.check]` | Per write: `{ <arg or account> = "$wallet" \| "$<label>" \| <exact string, integer or boolean> }`; Solana token accounts as `{ token_owner = "$wallet" }` (or `"$<label>"`); unnamed EVM arguments by position (`"0"`). |
 | `[onchain.<label>.title]` | Per write: the review card title; `{arg}` shows a token argument's symbol. |
 
-The interface file is `abi/<label>.json` on EVM and `idl/<label>.json` on Solana. An address-only entry needs none. See [Text-only packages](/build/packages/text-only#onchain-entries).
+The interface file is `abi/<label>.json` on EVM and `idl/<label>.json` on Solana. An address-only entry needs none. See [Text-only packages](/build/packages/text-only#contracts-and-calls).
 
 ### `[[secrets]]`
 

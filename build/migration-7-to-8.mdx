@@ -1,5 +1,6 @@
 ---
 title: "Migrating from SDK 7"
+sidebarTitle: "SDK 7 migration"
 description: "Move an SDK 7 App to SDK 8: App becomes package plus agent, DynAomiTool becomes Tool, aomi-build deploy becomes aomi build publish."
 ---
 
@@ -59,7 +60,7 @@ flowchart LR
 | GitHub "Projects" in the Developer Platform | a project is just the folder with the root `aomi.toml`; publish from CI with `publish-packages.yml` |
 | App credentials | person secrets (`aomi library connect`) or builder secrets (`aomi build secret set`) |
 | App access keys | activation codes (`aomi build codes`, `aomi library activate`) |
-| `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli` for building and publishing; `cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 6bbd16f855dca1c257696fed220833951246138d aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
+| `cargo install aomi-sdk --features cli` (the `aomi-build` binary) | `npm install -g @aomi-labs/cli` for building and publishing; `cargo install --locked --git https://github.com/aomi-labs/aomi-sdk --rev 64bf0e21c84e4340b9f9bd48b676dae95552e85a aomi-openapi` for its OpenAPI scaffolding (`aomi-openapi new`, `gen-client`, `gen-tool`) |
 | `aomi-sdk = "7"` from crates.io | `aomi-sdk` from git at the [pinned revision](/build/packages/rust#add-a-tool); 8.x is not on crates.io yet |
 
 ## Migrate world to engine
@@ -141,7 +142,9 @@ Releases you already published keep loading and can still be rolled back to. Bui
   </Step>
 
   <Step title="Declare contracts">
-    For every contract your tools staged transactions against, add an `[onchain.<label>]` entry with `aomi build onchain add`, list the functions under `write`, and add `check` lines for recipients and owners. See [Text-only packages](/build/packages/text-only#onchain-entries). In SDK 8 a staged call to anything not declared is refused.
+    This step requires `aomi.yaml`. If your project still uses `aomi.toml`, [convert the 1.x project](/build/reference/aomi-yaml#convert-a-1x-project) first.
+
+    Add each contract with `aomi build contracts add`. List the permitted functions and recipient checks under `calls.<label>.functions`. See [Money checks](/build/packages/text-only#money-checks).
   </Step>
 
   <Step title="Add an agent if the App had a persona">

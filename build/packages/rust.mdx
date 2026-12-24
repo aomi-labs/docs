@@ -3,59 +3,72 @@ title: "Rust packages"
 description: "Write tools in Rust with aomi-sdk 8: the Tool trait, package!, outcomes, HTTP, secrets, chain reads and simulation."
 ---
 
-<Note>
-  The Aomi TOML examples on this page use the 1.x manifest format. For new projects, use [aomi.yaml](/build/reference/aomi-yaml) and follow the [package tutorial](/build/quickstart). To convert an existing project, run `aomi build migrate` on a copy.
-</Note>
-
-A Rust package is a text-only package plus a crate that compiles to a WebAssembly component (`wasm32-wasip2`). The host loads it in a sandbox and calls its tools. Everything a tool does outside its own memory (HTTP, chain reads, simulation, secrets, logs) goes through the host, which enforces the package's `aomi.toml`.
+A Rust package is a text-only package plus a crate that compiles to a WebAssembly component (`wasm32-wasip2`). The host loads it in a sandbox and calls its tools. Everything a tool does outside its own memory (HTTP, chain reads, simulation, secrets, logs) goes through the host, which enforces the package's `aomi.yaml`.
 
 ## Add a tool
 
-```sh
-aomi build tool add position --package evm-lend
-```
-
-A text-only package gets a `Cargo.toml` and `src/lib.rs` with a stub; a Rust package gets the stub added and listed in `package!`.
-
-```toml Cargo.toml
-[package]
-name = "evm-lend"
-version = "0.1.0"
-edition = "2024"
-publish = false
-
-[lib]
-crate-type = ["cdylib"]
-
-[dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d" }
-schemars = "1"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-```
-
-<Note>
-  aomi-sdk 8 is not on crates.io yet, so depend on it from git at this revision, the one Aomi's own packages and the host use. `aomi build tool add` currently writes `aomi-sdk = "8"`, which does not resolve: replace that line with the one above.
-</Note>
-{/* <!-- verify: (release) switch every page back to `aomi-sdk = "8"` once 8.x is on crates.io and `tool add` writes it. --> */}
-
-To run [fixtures](/build/testing) under `cargo test`, add the same dependency with the `testing` feature under `[dev-dependencies]`:
-
-```toml Cargo.toml
-[dev-dependencies]
-aomi-sdk = { git = "https://github.com/aomi-labs/aomi-sdk", rev = "6bbd16f855dca1c257696fed220833951246138d", features = ["testing"] }
-```
-
-You need Rust 1.98 or later with the `wasm32-wasip2` target; aomi-sdk 8 does not build on 1.97. Install them once:
+Start in an empty directory with the [CLI](/build/reference/cli) and Rust 1.98 or later. This example takes a quoted total and returns the price per token. It uses whole units for teaching. For financial calculations, preserve token decimals with exact arithmetic.
 
 ```sh
-rustup update stable
 rustup target add wasm32-wasip2
+aomi build init price-demo --publisher alice --name prices
+cd price-demo
+aomi build tool add quote --package prices
 ```
 
-`aomi build test` and `aomi build publish` build the package for you.
+Keep the generated `aomi-sdk` dependency in `packages/prices/Cargo.toml`. Add features to that line as needed. The package manifest is YAML. Cargo still uses TOML.
 
-## A tool
+Replace the generated `TODO` descriptions in `packages/prices/aomi.yaml` with “Calculate a quoted price per token.” In `skills/prices.md`, tell the agent to call `quote` with the total in USDC and a positive token count. Replace the generated tool with this file.
+
+```rust packages/prices/src/lib.rs
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+pub struct QuoteArgs {
+    total_usdc: u32,
+    tokens: u32,
+}
+
+pub struct Quote;
+
+impl aomi_sdk::Tool for Quote {
+    const NAME: &'static str = "quote";
+    const DESCRIPTION: &'static str = "Calculate USDC per token for a quoted trade.";
+    type Args = QuoteArgs;
+
+    async fn run(args: QuoteArgs, _ctx: &aomi_sdk::Ctx) -> aomi_sdk::Result<aomi_sdk::Outcome> {
+        let data = if args.tokens == 0 {
+            serde_json::json!({ "error": "Enter a positive token count" })
+        } else {
+            let price = f64::from(args.total_usdc) / f64::from(args.tokens);
+            serde_json::json!({ "usdc_per_token": price })
+        };
+        Ok(aomi_sdk::Outcome::data(data))
+    }
+}
+
+aomi_sdk::package!(Quote);
+```
+
+A fixture records one tool call and the result you expect. Create the `fixtures` folder under `packages/prices` and save this file.
+
+```json packages/prices/fixtures/quote.json
+{
+  "tool": "quote",
+  "args": { "total_usdc": 6000, "tokens": 2 },
+  "expect": { "data": { "usdc_per_token": 3000.0 } }
+}
+```
+
+Run `aomi build test --package prices` from the project root. Look for `prices  1 passed, 0 failed`. Change the expected price to `2000.0` and run it again.
+
+```text
+fail  quote  expected {"data":{"usdc_per_token":2000.0}}, got data {"usdc_per_token":3000.0}
+```
+
+The inputs still say 6,000 USDC for two tokens. Restore `3000.0` and run the test again. For an exercise, add another fixture with zero tokens and check the error message.
+
+## Read prices from an HTTP API
+
+This separate example requests live data. Use it in a different package or replace the previous tool and its fixture. Add the HTTP permission below to that package’s manifest.
 
 ```rust src/lib.rs
 use aomi_sdk::{Ctx, Outcome, Result, Tool, err, http};
@@ -91,9 +104,9 @@ impl Tool for Price {
 aomi_sdk::package!(Price);
 ```
 
-```toml aomi.toml
-[network]
-hosts = ["coins.llama.fi"]
+```yaml aomi.yaml
+permissions:
+  http: [coins.llama.fi]
 ```
 
 - `NAME` is the short tool name. The model sees it prefixed with the package name.
@@ -116,15 +129,18 @@ impl Tool for Refresh {
 
 A tool returns one `Outcome`. A package that returns stage outcomes declares their families, and one that asks for signatures declares each kind; the host refuses an undeclared one (`prepared_not_declared`, `sign_not_declared`):
 
-```toml aomi.toml
-[capabilities]
-transactions = ["evm"]          # "evm", "svm" or both; [package] chains must include a chain of each
-
-[[capabilities.signatures]]
-kind = "evm-typed-data"         # or "evm-message", "svm-message"
-domains = [{ chain_id = 8453, verifying_contract = "0x…" }]
-primary_types = ["Order"]
+```yaml
+permissions:
+  transactions: [evm]
+  signatures:
+    - kind: evm-typed-data
+      domains:
+        - chain_id: 8453
+          verifying_contract: "0x4200000000000000000000000000000000000006"
+      primary_types: [Order]
 ```
+
+Replace the example address and type with the actual signing domain and type your contract uses.
 
 | Outcome | Use | Builder |
 | --- | --- | --- |
@@ -155,8 +171,8 @@ let done = ctx.continuation::<Value>()?;
 
 On a stage outcome, `.then` applies to the last `.tx(…)` added, so call it after the transaction it follows.
 
-Every staged transaction is simulated and shown on a review card before anyone signs; code cannot skip that. Once Aomi has verified the release, the host also holds every staged call to your `[onchain]` checks, whatever your code returns (see [Publishing](/build/publishing#who-gets-a-release)).
-{/* <!-- verify: (runtime) open question: does the host refuse a staged call that breaks an `[onchain]` `write` or `check` row for every release, or only once the release is verified? This page used to say "always"; text-only.mdx, quickstart.mdx and evm.mdx said "once verified". Only safety-review coverage is confirmed as verified-only. Ask the runtime owner, then state one rule on all four pages. --> */}
+Every staged transaction is simulated and shown on a review card before anyone signs; code cannot skip that. Once Aomi has verified the release, the host also holds every staged call to your `contracts` checks, whatever your code returns (see [Publishing](/build/publishing#who-gets-a-release)).
+{/* <!-- verify: (runtime) open question: does the host refuse a staged call that breaks a contract write or `check` row for every release, or only once the release is verified? This page used to say "always"; text-only.mdx, quickstart.mdx and evm.mdx said "once verified". Only safety-review coverage is confirmed as verified-only. Ask the runtime owner, then state one rule on all four pages. --> */}
 
 ## What runs when someone chats
 
@@ -171,12 +187,12 @@ sequenceDiagram
   M->>H: call a tool with args
   H->>P: run(args, Ctx)
   P->>H: http::get(url)
-  H->>H: host in [network] hosts, else refuse<br/>inject the [[secrets]] slot as a header or query
+  H->>H: host in permissions.http, else refuse<br/>inject the permissions.secrets slot as a header or query
   H->>API: HTTPS request
   API-->>H: reply
   H-->>P: reply and record number
   P-->>H: Outcome::stage(summary).tx(..).then(..)
-  H->>H: family declared in [capabilities]<br/>[onchain] checks (once verified)
+  H->>H: family declared in permissions<br/>contract checks (once verified)
   H->>H: simulate the staged batch
   H->>W: review card with your titles and the simulation
   W-->>H: person signs or rejects
@@ -189,21 +205,22 @@ Your package never holds keys, never signs and never broadcasts. It reaches only
 
 `aomi_sdk::http` has `get`, `post`, `put`, `patch` and `delete`, each returning a request builder with `.query()`, `.header()`, `.json()`, `.body()` and `.send().await`. A response has `.status()`, `.headers()`, `.bytes()`, `.text()`, `.json()` and `.record()`.
 
-- Only hosts in `[network] hosts` are reachable; others fail with `http_host_not_allowed`. Redirects are refused.
-- `[network] pace` sets per-host rate limits.
+- Only hosts in `permissions.http` are reachable; others fail with `http_host_not_allowed`. Redirects are refused.
+- `permissions.http` sets per-host rate limits.
 - `.record()` is the host's number for this exchange. Pass it to `StageTx::….evidence(record)` so the review shows which reply a transaction rests on.
 
 ## Secrets
 
-Declare each secret as a `[[secrets]]` slot. The host injects it into requests to the hosts you name; your code never sees the value unless the slot allows it:
+Declare each secret as a `permissions.secrets` slot. The host injects it into requests to the hosts you name; your code never sees the value unless the slot allows it:
 
-```toml
-[[secrets]]
-name = "JUPITER_API_KEY"
-owner = "builder"                 # you set it once; "person" makes each person add their own
-description = "Jupiter API key from portal.jup.ag"
-hosts = ["api.jup.ag"]
-header = "x-api-key"
+```yaml
+permissions:
+  http: [api.jup.ag]
+  secrets:
+    - name: JUPITER_API_KEY
+      owner: builder
+      hosts: [api.jup.ag]
+      header: x-api-key
 ```
 
 `aomi_sdk::secrets` has `has(name)`, `hmac_sha256(name, message)` for signing schemes, and `reveal(name)` for slots with `reveal = true`. See [Secrets](/build/secrets).
@@ -221,7 +238,7 @@ let acct = chain::svm("mainnet").account("Prog…").await?;
 
 `chain::evm` takes the numeric EVM chain id; `chain::svm` takes the Solana network (`mainnet`, `devnet`, `testnet`). Reads go through Aomi's nodes; only allowlisted read methods work, and a call may only read chains the agent has in scope. `View::Staged(ids)` reads the state after this thread's staged transactions.
 
-With feature `evm`, `chain::evm(id).provider()` is an alloy provider over the same reads, and [`onchain!()`](/build/packages/evm) gives typed calls for your `[onchain]` contracts.
+With feature `evm`, `chain::evm(id).provider()` is an alloy provider over the same reads, and [`package!()`](/build/packages/evm) generates typed calls from your contract ABIs.
 
 ## Simulation
 
@@ -231,19 +248,19 @@ With feature `evm`, `chain::evm(id).provider()` is an alloy provider over the sa
 
 `aomi_sdk::log::emit(Level::Info, "…")` writes a line for you, not for the model: at most 64 lines of 1 KiB per call.
 
-`[limits]` in `aomi.toml` sets `timeout_s`, `memory_mib`, `http_requests` and `chain_reads` per call, within the host's caps.
+`permissions.limits` in `aomi.yaml` sets `timeout_s`, `memory_mib`, `http_requests` and `chain_reads` per call, within the host's caps.
 
 ## Features
 
 | Feature | Adds |
 | --- | --- |
-| `evm` | `onchain!()`, `chain::evm(…).provider()`, `aomi_sdk::alloy` re-exports |
+| `evm` | `chain::evm(…).provider()`, `aomi_sdk::alloy` re-exports |
 | `svm` | `aomi_sdk::svm`: decode unsigned Solana transactions, resolve lookup tables |
 | `testing` | `testing::run_fixture!` and `run_fixtures!` for native tests (dev-dependency) |
 
 ## Next steps
 
-- [EVM calls](/build/packages/evm) with `onchain!()`
+- [EVM calls](/build/packages/evm) with `package!()`
 - [Solana](/build/packages/solana) with IDLs and `svm::Transaction`
 - [Testing](/build/testing) with fixtures
 - The full API: [SDK reference](/build/reference/sdk)
