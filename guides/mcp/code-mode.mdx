@@ -33,17 +33,18 @@ Use `id` to read the exact arguments for a tool. Make each of these calls separa
 {"id":"evm_simulate"}
 ```
 
-For the program language guide, pass `{"id":"dsl"}` to the same tool.
+## 2. Simulate the transfer
 
-## 2. Run the program
-
-Call `aomi_run` once with both lines in `program`.
+Call `aomi_run` with `revision: 1` and a TypeScript function body in `code`.
 
 ```json
-{"program":"a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD value=\"0\" data=\"0x\" description=\"Zero-value transfer\")\nevm_simulate steps=$a.steps"}
+{
+  "revision": 1,
+  "code": "const tx = await tools.evm_stage_tx({chain_id:8453, to:\"0x000000000000000000000000000000000000dEaD\", value:\"0\", data:{signature:\"\",args:[],raw:\"0x\"}, description:\"Zero-value transfer\"});\nreturn await tools.evm_simulate({steps:tx.steps});"
+}
 ```
 
-The first line prepares a transfer on Base (chain ID `8453`) and stores the result in `a`. The second line simulates its steps. For multiple transactions, pass all the steps in order to one simulation.
+The first call stages the transfer on Base (chain ID `8453`). The second simulates the steps returned by the first. For a batch, pass all the steps in order to one simulation.
 
 An anonymous call without `sender` uses a simulation account. A signed-in call defaults to your account wallet. Neither call broadcasts a transaction.
 

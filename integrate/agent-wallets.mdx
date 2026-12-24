@@ -88,7 +88,7 @@ const thread = scoped.thread();
 const turn = await thread.send("Swap 10 USDC to ETH on Base");
 
 // Or deterministic code mode + commit
-const run = await scoped.run({ program });
+const run = await scoped.run({ code });
 const build = run.singleBuild();
 const commit = await build.commit({
   payment: { method: "credits", maxPrice: "0.05" },

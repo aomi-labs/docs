@@ -137,15 +137,21 @@ Every entry point returns a result carrying zero or more `Build` objects (`resul
     ```ts
     const result = await aomi.run({
       sender,
-      program: `
-        a=$(evm_stage_tx chain_id=8453 to=0x000000000000000000000000000000000000dEaD value="0" data="0x" description="Zero-value transfer")
-        evm_simulate steps=$a.steps
+      code: `
+        const tx = await tools.evm_stage_tx({
+          chain_id: 8453,
+          to: "0x000000000000000000000000000000000000dEaD",
+          value: "0",
+          data: { signature: "", args: [], raw: "0x" },
+          description: "Zero-value transfer",
+        });
+        return await tools.evm_simulate({ steps: tx.steps });
       `,
     });
     const build = result.singleBuild();
     ```
 
-    See [Code mode](/integrate/code-mode) for catalog search, DSL details, and direct HTTP usage.
+    See [Code mode](/integrate/code-mode) for catalog search, TypeScript examples, and direct HTTP usage.
   </Tab>
 </Tabs>
 
