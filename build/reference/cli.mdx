@@ -79,6 +79,10 @@ Run publish's checks without building. Prints one line per finding (`level  subj
 
 Build, pack and check each package as publish will, then run its fixtures against the compiled component in the sandbox and check each staged transaction against its `contracts` rows. It does not run `cargo test`. Flags: building, `--root`, `--package` (repeatable), `--case <stem>` (repeatable: only these fixture files), json. The package summary includes its version, build provenance and engine range. Exits 1 if a case fails. See [Testing](/build/testing).
 
+### `aomi build record <case>`
+
+Run one tool call against live HTTP and RPC, and write it as `fixtures/<case>.json`. It replays the case before saving, and never overwrites one. Flags: `--tool <name>` (required), `--args <json>`, `--rpc <chain>=<url>` (repeatable), `--secret <slot>=<environment variable>` (repeatable), `--evm-wallet <address>`, `--svm-wallet <address>`, `--root`, `--package`, json. See [Recording replies](/build/testing#recording-replies).
+
 ### `aomi build pack`
 
 Write each package’s checked bundle. This command skips fixtures. Run `aomi build test` to exercise tools. Flags: building, `--root`, `--package` (repeatable), `--out <dir>`, json.
