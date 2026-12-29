@@ -1,6 +1,6 @@
 ---
 title: "Text-only packages"
-description: "Skills, contracts entries, money checks, builtin verifiers and review titles. No Rust."
+description: "Skills, contracts entries, money checks, and builtin verifiers. No Rust."
 ---
 
 A text-only package is a folder with a manifest named `aomi.yaml`, Markdown skills and, if it touches contracts, their ABIs or IDLs. It adds no tools: the agent uses its built-in ones to read chain state, stage transactions and simulate them. What you add is knowledge (the skills) and rules (the `contracts` checks). Once Aomi verifies the package, the host holds every transaction to the rules.
@@ -82,7 +82,7 @@ Run the command inside the package folder or pass `--package evm-lend` from the 
 | `calls.pool.functions` | The writes and the arguments you want to constrain. |
 | `calls.pool.spender` | Whether the agent can request token approvals for the pool. |
 | `calls.pool.payable` | Which functions may receive native currency. |
-| `calls.pool.titles` | The label a person sees when reviewing a call. |
+| `calls.pool.titles` | A short description of each call, kept with the release. |
 
 ## Money checks
 
@@ -114,10 +114,6 @@ A broken rule blocks the call from your first release, before Aomi has verified 
 ## Builtin verifiers
 
 A router can hide several operations inside encoded bytes. A simple argument comparison cannot check what those operations do. Use `calls.<label>.guard` for a supported verifier. Publish checks the verifier against the deployments the host supports. Local checks alone cannot confirm that coverage.
-
-## Titles
-
-The title `Supply {asset}` uses the function's `asset` argument. Keep the action first and use names from the ABI. A title helps the person recognize the action. The function rules control what the package may request.
 
 ## Check and publish
 
