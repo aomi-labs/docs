@@ -251,7 +251,7 @@ permissions:
   transactions: [evm]
 ```
 
-The `contracts` checks still apply to every transaction (once the release is verified):
+Your `calls` rules still apply to every transaction:
 
 ```rust
 let call = pool::supplyCall { asset: usdc, amount, onBehalfOf: user, referralCode: 0 };
@@ -265,4 +265,4 @@ Ok(Outcome::stage(json!({ "action": "supply", "amount": amount.to_string() }))
     }))))
 ```
 
-For verified releases, check staged calls against `calls.<label>.functions` and token approvals against `spender`. See [package permissions](/build/packages/text-only#money-checks).
+Aomi checks each staged call against `calls.<label>.functions`. Token approvals use `spender` once the package is verified. See [what verification adds](/build/publishing#what-verification-adds).

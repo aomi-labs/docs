@@ -113,7 +113,7 @@ Aomi derives wallet families from the effective scope. The example union gives t
 | `model_cost` | Who pays for the model: `builder` (you) or `person` (each person, with credits or their own model key). |
 | `audience` | Who may chat: `public`, `signed-in`, or `partner` (only people your backend vouches for, see `user_token_key`). |
 | `user_token_key` | For a `partner` agent: the Ed25519 public key (base64url, 32 bytes) your backend signs user tokens with. |
-| `allowed_origins` | Third-party sites that may embed the agent in a browser. Empty means none. Aomi's own web app is always allowed. |
+| `allowed_origins` | Third-party sites that may embed the agent in a browser. Empty means none. Aomi's own web app is always allowed. Change them later under **Sites** in Build, without a new release. |
 | `wallet_rules` | `default` (`ask` or `instant`), `agent` (make an agent wallet per person), `others`, `create`, `ask_only` (never Instant). |
 | `telegram` | `show_tool_calls`, and `group = { enabled, tools }` to answer in group chats with only those tools. See [Channels](/build/telegram). |
 | `shortcuts` | Channel commands that call one direct tool: `[{ command = "price", tool = "prices_price" }]`. |
@@ -133,6 +133,6 @@ export default function Assistant() {
 }
 ```
 
-Add your site to the agent's `allowed_origins` first, or the browser's requests are refused. Without `agent`, the widget talks to `aomi/main`. See [Widget](/integrate/ui/widget).
+Add your site first, or the browser's requests are refused: open the agent in Build and use **Sites**, or set `allowed_origins`. Without `agent`, the widget talks to `aomi/main`. See [Widget](/integrate/ui/widget).
 
 From TypeScript, pass `target: { agent: "alice/saver" }`; over HTTP, `agent` in the turn body. On `https://mcp.aomi.dev/`, pass `agent: "alice/saver"` to `aomi_chat` or `aomi_run`. See [Chat and threads](/integrate/chat-and-threads) and [MCP](/guides/mcp).

@@ -171,8 +171,7 @@ let done = ctx.continuation::<Value>()?;
 
 On a stage outcome, `.then` applies to the last `.tx(…)` added, so call it after the transaction it follows.
 
-Every staged transaction is simulated and shown on a review card before anyone signs; code cannot skip that. Once Aomi has verified the release, the host also holds every staged call to your `contracts` checks, whatever your code returns (see [Publishing](/build/publishing#who-gets-a-release)).
-{/* <!-- verify: (runtime) open question: does the host refuse a staged call that breaks a contract write or `check` row for every release, or only once the release is verified? This page used to say "always"; text-only.mdx, quickstart.mdx and evm.mdx said "once verified". Only safety-review coverage is confirmed as verified-only. Ask the runtime owner, then state one rule on all four pages. --> */}
+Every staged transaction is simulated and shown on a review card before anyone signs; code cannot skip that. The host also holds every staged call to your `calls` rules, whatever your code returns. See [what verification adds](/build/publishing#what-verification-adds).
 
 ## What runs when someone chats
 
@@ -192,7 +191,7 @@ sequenceDiagram
   API-->>H: reply
   H-->>P: reply and record number
   P-->>H: Outcome::stage(summary).tx(..).then(..)
-  H->>H: family declared in permissions<br/>contract checks (once verified)
+  H->>H: family declared in permissions<br/>your calls rules
   H->>H: simulate the staged batch
   H->>W: review card with your titles and the simulation
   W-->>H: person signs or rejects

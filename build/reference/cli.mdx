@@ -39,6 +39,10 @@ Writes `aomi.yaml` (`project.publisher`, one entry in `packages`), `aomi.schema.
 
 A text-only package at `packages/<name>/`, listed in the root. Flags: `--root`.
 
+### `aomi build skill`
+
+Print the guide an AI coding agent follows to build, brand, publish and try a package. It ships with the CLI, so it matches the commands you have.
+
 ### `aomi build new agent <name>`
 
 An entry in `agents` listing every package of the project, with its voice at `agents/<name>.md`. Flags: `--root`.
@@ -63,7 +67,7 @@ Add a tool stub to `src/lib.rs` and list it in `package!`. A text-only package a
 
 ### `aomi build gen`
 
-Write `generated/descriptor.json` and `generated/contracts.ts` from the package's `contracts` sections. `package!()` reads the descriptor. Flags: `--package`, `--root`.
+Write `generated/descriptor.json` and `generated/contracts.ts` from the package's `contracts` sections. `package!()` reads the descriptor. Only the ABI's reads and the functions under `calls` get types; `gen` names the others. Flags: `--package`, `--root`.
 
 ## Check
 
@@ -92,6 +96,8 @@ Build and upload the selected packages and agents. Omit both selectors to publis
 | `--promote` | Make each new release live. |
 | `--list` | Also list the packages in the public Library. |
 | builder, building, `--root` | |
+
+After each package, the CLI says what is not active yet, such as listing or verification, and how to turn it on.
 
 Each package prints its version, release, digest and live release, how it was built (a Rust package names its SDK, a text-only one says `text-only`) and its listing. An agent prints one line.
 
@@ -140,6 +146,18 @@ The second line is `--keep-live`: release 4 is available to agents on `^1`, and 
 ### `aomi build list <package>` and `aomi build unlist <package>`
 
 Show or hide a package in the public Library. Both commands require `package:publish`. A newly listed package is visible before review. Only Aomi can lift a delisting. See [Publishing](/build/publishing#who-gets-a-release).
+
+### `aomi build archive|restore <package|agent> <name>`
+
+Stop a package or agent, or bring it back. Its name and releases stay yours. A package that a live agent uses can't be archived: archive or change that agent first. A restored package comes back unlisted. The key needs `package:promote` or `agent:promote`.
+
+### `aomi build sites <agent> [site…]`
+
+Set the extra sites that may embed an agent, beside the `allowed_origins` in its `aomi.yaml`, without a release. The sites you pass replace the earlier ones. Without a site it prints the current ones; `--clear` removes them all. The key needs `agent:promote`.
+
+```sh
+aomi build sites saver https://example.com https://app.example.com
+```
 
 ### `aomi build codes create|list|revoke`
 

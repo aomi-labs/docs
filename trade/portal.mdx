@@ -65,7 +65,7 @@ A package appears in the **Library** as soon as its publisher lists it. A check 
 - Whether it can prepare EVM or Solana transactions for you to sign.
 - Which messages it can ask you to sign, including typed-data requests such as a permit.
 
-Its own checks don't count in transaction review until Aomi verifies it. When you confirm, Aomi records that you accepted the package and turns it on. Your signing policy still applies to every request.
+Its own rules can block a bad call, but they don't count as approval until Aomi verifies it, so the review shows limited coverage. When you confirm, Aomi records that you accepted the package and turns it on. Your signing policy still applies to every request.
 
 The package stays on across updates and runs its live release, or the release selected by the agent’s version range. The chain list describes the current release. Acceptance does not restrict which chains later releases can use. Uninstalling the package or losing its activation grant clears your acceptance.
 

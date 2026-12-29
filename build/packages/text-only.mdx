@@ -109,6 +109,8 @@ calls:
 
 See the [complete Solana example](/build/packages/solana) for the IDL and both directions of the trade.
 
+A broken rule blocks the call from your first release, before Aomi has verified the package. See [what verification adds](/build/publishing#what-verification-adds).
+
 ## Builtin verifiers
 
 A router can hide several operations inside encoded bytes. A simple argument comparison cannot check what those operations do. Use `calls.<label>.guard` for a supported verifier. Publish checks the verifier against the deployments the host supports. Local checks alone cannot confirm that coverage.

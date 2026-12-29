@@ -88,12 +88,13 @@ flowchart TD
 3. Set **Agent voice** to “Explain a quote in one sentence. Show the calculation on the next line.” Choose [who pays for model usage](/build/keys#model-keys).
 4. Click **Publish agent**. If you chose to pay with your own provider key, assign it in **Provider** before promotion. Review the agent release and promote it.
 
-In a chat with the live agent, ask “I was quoted 6,000 USDC for 2 ETH. What's the unit price?” Expect **3,000 USDC per ETH** and the calculation. Then omit the amount of ETH. The agent should ask you for it. Chat can incur model charges.
+Open the agent's page and choose **Try it**. Ask “I was quoted 6,000 USDC for 2 ETH. What's the unit price?” Expect **3,000 USDC per ETH** and the calculation. Then omit the amount of ETH. The agent should ask you for it. Chat can incur model charges.
 
 ## Manage the live release
 
+- **Try it**, on every live package and agent, is a chat with the live release. See [Publishing](/build/publishing#try-it).
 - **Packages** shows versions, listing status and permissions. Use [activation codes](/build/keys#activation-codes) for an unlisted package.
-- **Agents** shows which packages and versions each agent uses. Review its audience and allowed origins before embedding it.
+- **Agents** shows which packages and versions each agent uses. Review its audience and **Sites** before embedding it.
 - **Channels** checks whether the agent is ready for assignment. Resolve missing grants or provider credentials before connecting a [Telegram bot](/build/telegram).
 - **Releases** lets you [promote an earlier release](/build/publishing#releases-promote-and-roll-back) if a change causes a regression.
 

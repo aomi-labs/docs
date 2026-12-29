@@ -67,7 +67,7 @@ aomi build unlist evm-lend
 
 A listed package is visible at once and shows **Not verified** until Aomi reviews it. An Aomi operator verifies the release. Later releases keep the check mark while they stay within the capabilities the operator approved.
 
-Before a person turns on an unverified package, the Library shows what it may do and asks them to accept once for that package. Its own checks count in transaction review only once it is verified. Your agents may include your own unverified packages, but not other publishers'. See [Unverified packages](/trade/portal#unverified-packages) and [Agents](/build/agents#unverified-packages).
+Before a person turns on an unverified package, the Library shows what it may do and asks them to accept once for that package. Your agents may include your own unverified packages, but not other publishers'. See [Unverified packages](/trade/portal#unverified-packages) and [Agents](/build/agents#unverified-packages).
 
 Aomi operators can **delist** a package. It leaves the public Library and stops running. Build shows the reason. Only Aomi can lift a delisting.
 
@@ -76,6 +76,17 @@ An agent's package range determines which release it runs. Its `extends` base is
 For private access, create a code with `aomi build codes create <package>`. The holder runs `aomi library activate` and enters the code at the prompt or through stdin. Add `--yes` to turn on an unverified package during activation. In chat, use `/library activate <code>`.
 
 Aomi reviews the hosts, secret slots, transaction families, signature domains and types, chains and guards the release declares. Promoting a release that expands those capabilities removes the verified mark until Aomi approves the wider scope. Rolling back inside the approved scope restores the mark. A verified package enabled in the chat can still vouch for a call staged by an unverified package. Otherwise the review shows limited coverage.
+
+### What verification adds
+
+| | From the first release | Once Aomi verifies it |
+| --- | --- | --- |
+| **Your `calls` rules** | Block a call that breaks them. | Also count as approval, so a call that follows them is fully covered in the review. |
+| **`spender` and `guard`** | Not used. | The listed contracts may be approved to take tokens, and the named verifier runs. |
+| **Token names and logos** | Shown on the package's page in Build. | Shown in every chat. |
+| **Turning it on** | People see a warning and accept it once. | No warning. |
+
+Your rules apply to calls that no verified package or built-in check already describes. Those keep the trusted rules.
 
 Check `listed` and `verified` with `aomi build whoami --json` or under **Packages** in Aomi Build.
 
@@ -89,6 +100,16 @@ stateDiagram-v2
   Verified --> Unverified: promote a release with a wider envelope
   Unverified --> Verified: Aomi approves the wider envelope, or you roll back
 ```
+
+## Try it
+
+Open your package or agent in [Aomi Build](https://aomi.build) and choose **Try it** to chat with the live release. A package that has no agent of its own is tried in Aomi's main agent, switched on and tagged in the message box. The chat uses your own Aomi account and credits, and nothing moves until you sign.
+
+Each agent also has its own page, `https://aomi.chat/agent/<publisher>/<name>`. Share that link with the people the agent is for.
+
+## Archive
+
+Archive a package or agent you no longer want. It stops running and a package leaves the Library. Its name and releases stay yours. Use **Archive** on its page in Build and **Restore** to bring it back, or `aomi build archive` and `restore`. A package can't be archived while a live agent uses it.
 
 ## Publish from CI
 

@@ -142,7 +142,7 @@ Instructions improve planning and calldata construction, but they do not enforce
 
 Skills do more than tell the model how a protocol works. Their package also binds guard data and named checks to the tools that construct or simulate an action. In a package, you write that data as contract entries; `verify = "builtin/evm/<protocol>"` adds one of Aomi's builtin evaluators for calls simple checks cannot express. The instructions help the model plan. The guards enforce what the action may contain.
 
-A package's guards work in three layers. At runtime only a verified release's checks count (see [Guards fail closed](#guards-fail-closed)):
+A package's guards work in three layers. A release's `calls` rules block bad calls from the start. Only a verified release's rules count as approval (see [Guards fail closed](#guards-fail-closed)):
 
 | Layer | What it checks | What happens on failure |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ Hooks can pass, narrow or modify a call, annotate the result, or block it. A fai
 
 ### Guards fail closed
 
-Aomi checks a package's guard table when the release is published: an invalid address, selector, program ID, discriminator or other guard value refuses the release. Only verified releases add their checks, spenders and evaluators to transaction review. An unverified package's own checks neither vouch for nor block a transaction, even after you accept it; if no verified package that is on covers a call it prepares, the review shows limited coverage. See [Unverified packages](/trade/portal#unverified-packages).
+Aomi checks a package's guard table when the release is published: an invalid address, selector, program ID, discriminator or other guard value refuses the release. An unverified package's `calls` rules block a call that breaks them, but never vouch for one, even after you accept the package. Its spenders and evaluators add nothing until Aomi verifies it. If no verified package that is on covers a call it prepares, the review shows limited coverage. See [Unverified packages](/trade/portal#unverified-packages).
 
 The same rule applies at dispatch. A critical pre-call finding stops the tool before it runs. A critical post-call finding stops the staged or simulated result from moving to signing. The agent receives a structured block reason that it can explain to you or use to construct a safer alternative.
 
