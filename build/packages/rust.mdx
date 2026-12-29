@@ -171,7 +171,7 @@ let done = ctx.continuation::<Value>()?;
 
 On a stage outcome, `.then` applies to the last `.tx(…)` added, so call it after the transaction it follows.
 
-Every staged transaction is simulated and shown on a review card before anyone signs; code cannot skip that. The host also holds every staged call to your `calls` rules, whatever your code returns. See [what verification adds](/build/publishing#what-verification-adds).
+Every staged transaction is simulated and shown on a review card before anyone signs; code cannot skip that. The host also checks staged calls against your `calls` rules, whatever your code returns. A call that a verified package or a built-in check already describes keeps those rules instead. See [what verification adds](/build/publishing#what-verification-adds).
 
 ## What runs when someone chats
 

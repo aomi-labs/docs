@@ -68,6 +68,7 @@ Publishing is optional. You'll need a GitHub login for [Aomi Build](https://aomi
       description: "Supply to or withdraw from Aave V3 on Base."
       version: 1.0.0
       engine: ^2.0
+      icon: icon.svg
       chains: [base]
       tags: [lending]
       skills:
@@ -89,11 +90,17 @@ Publishing is optional. You'll need a GitHub login for [Aomi Build](https://aomi
           "withdraw(address,uint256,address)": "Withdraw {asset}"
     ```
 
+    Add the logo people see, a square, single-color SVG:
+
+    ```xml packages/evm-lend/icon.svg
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 8v2h20V8L12 3ZM4 12v6h3v-6H4Zm6.5 0v6h3v-6h-3ZM17 12v6h3v-6h-3ZM2 20v2h20v-2H2Z"/></svg>
+    ```
+
     - `contracts` identifies the pool and its ABI. The ABI has multiple versions of each function, so use the full signatures.
     - `calls.pool.functions` limits the package to two writes. A supply must credit the caller's wallet. A withdrawal must pay it.
-    - `spender: true` lets the agent request token approval for the pool. `titles` describe each call in the release; the agent words what a person sees.
+    - `spender: true` names the pool as a contract that tokens may be approved to. It counts once Aomi verifies the package; until then, people see such an approval as not covered. `titles` describe each call in the release; the agent words what a person sees.
 
-    Your rules block a bad call from your first release. See [what verification adds](/build/publishing#what-verification-adds).
+    Your rules can block a bad call from your first release, and count as approval once Aomi verifies the package. See [what verification adds](/build/publishing#what-verification-adds).
   </Step>
 
   <Step title="Write the skill">

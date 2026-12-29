@@ -253,7 +253,7 @@ permissions:
   transactions: [evm]
 ```
 
-Your `calls` rules still apply to every transaction:
+Your `calls` rules still apply to what your code stages:
 
 ```rust
 let call = pool::supplyCall { asset: usdc, amount, onBehalfOf: user, referralCode: 0 };
@@ -267,4 +267,4 @@ Ok(Outcome::stage(json!({ "action": "supply", "amount": amount.to_string() }))
     }))))
 ```
 
-Aomi checks each staged call against `calls.<label>.functions`. Token approvals use `spender` once the package is verified. See [what verification adds](/build/publishing#what-verification-adds).
+Aomi checks each staged call against `calls.<label>.functions`, unless a verified package or a built-in check already describes that call. Token approvals use `spender` once the package is verified. See [what verification adds](/build/publishing#what-verification-adds).

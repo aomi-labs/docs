@@ -138,10 +138,10 @@ Record a tool's first fixture from one live call:
 
 ```bash
 aomi build record position-live --package evm-lend --tool position \
-  --evm-wallet 0x… --rpc base=https://… --secret API_KEY=MY_API_KEY
+  --evm-wallet 0x… --rpc base=https://…
 ```
 
-It runs the tool against the real API and RPC, writes `fixtures/position-live.json` and replays it before saving. `--secret` takes the name of an environment variable; the file holds a made-up value in its place. Replies are kept as they came, so read the file before you commit it, and trim it to what the tool reads.
+It runs the tool against the real API and RPC, writes `fixtures/position-live.json` and replays it before saving. For a tool that uses a [secret slot](/build/secrets), add `--secret <slot>=<environment variable>`; the file holds a made-up value in its place. Replies are kept as they came, so read the file before you commit it, and trim it to what the tool reads.
 
 A call that simulates, reads staged state, continues an earlier call, or sends a new time or signature on each run is refused. Write those by hand. Keep one fixture per behaviour: the normal answer, an upstream error, an empty result, a refusal.
 
