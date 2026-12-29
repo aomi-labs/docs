@@ -267,4 +267,4 @@ Ok(Outcome::stage(json!({ "action": "supply", "amount": amount.to_string() }))
     }))))
 ```
 
-Aomi checks each staged call against `calls.<label>.functions`, unless a verified package or a built-in check already describes that call. Token approvals use `spender` once the package is verified. See [what verification adds](/build/publishing#what-verification-adds).
+Aomi checks each staged call against `calls.<label>.functions`, unless a verified package or a built-in check already describes that call. Token approvals use `spender` once the package is verified. Do not write rules for `approve` or `transfer` of a token Aomi lists: they would hold for everyone's use of that token, so publishing refuses them. See [what verification adds](/build/publishing#what-verification-adds).
