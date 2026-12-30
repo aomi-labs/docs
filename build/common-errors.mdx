@@ -15,6 +15,14 @@ A refused CLI command prints `error: code: message` and exits 1. A tool call the
 | `not_a_package` | The folder has no `aomi.yaml`. | Pass `--package <name>` or run inside the package folder. |
 | `package_macro_missing` | `tool add` found no `aomi_sdk::package!(…)` in `src/lib.rs`. | List the tool in `package!` yourself. |
 
+## Building Rust
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `can't find crate for core` or `std` | `cargo` on your `PATH` is not rustup's. Homebrew's Rust has no `wasm32-wasip2` target. | Put `~/.cargo/bin` first in `PATH`, then run `rustup target add wasm32-wasip2`. `rustc --print sysroot` shows which Rust runs. |
+| `mismatched types` inside `syn-solidity` | `Cargo.lock` picked a `syn-solidity` that the SDK's Alloy version does not work with. | `cargo update -p syn-solidity --precise 1.7.3` |
+| `cannot find … approveCall` or another call type | `gen` makes types for the functions named under `calls` and for the ABI's reads. | List the function under that contract's `calls`, then run `aomi build gen` again. |
+
 ## Checking and publishing
 
 | Code | Cause | Fix |

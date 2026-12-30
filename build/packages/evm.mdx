@@ -5,6 +5,8 @@ description: "Read an Aave position on Base with a typed Rust call and simulate 
 
 Add a Rust tool called `position` to the `evm-lend` package. It reads a wallet's Aave V3 position on Base. You need Rust 1.98 or later and `rustup target add wasm32-wasip2`. The full source is the [`evm-lend` example](https://github.com/aomi-labs/aomi-sdk/tree/64bf0e21c84e4340b9f9bd48b676dae95552e85a/examples/evm-lend).
 
+This page builds a small version. For a complete package to copy, with an icon, contract names, tokens, a guard on every write and a portfolio reader, see [`evm-lend` on main](https://github.com/aomi-labs/aomi-sdk/tree/main/examples/evm-lend).
+
 ## 1. Describe the pool contract
 
 The package already describes Aave's pool, with its ABI in `abi/pool.json`:
@@ -251,7 +253,7 @@ permissions:
   transactions: [evm]
 ```
 
-The `contracts` checks still apply to every transaction (once the release is verified):
+Your `calls` rules still apply to what your code stages:
 
 ```rust
 let call = pool::supplyCall { asset: usdc, amount, onBehalfOf: user, referralCode: 0 };
@@ -265,4 +267,4 @@ Ok(Outcome::stage(json!({ "action": "supply", "amount": amount.to_string() }))
     }))))
 ```
 
-For verified releases, check staged calls against `calls.<label>.functions` and token approvals against `spender`. See [package permissions](/build/packages/text-only#money-checks).
+Aomi checks each staged call against `calls.<label>.functions`, unless a verified package or a built-in check already describes that call. Token approvals use `spender` once the package is verified. Do not write rules for `approve` or `transfer` of a token Aomi lists: they would hold for everyone's use of that token, so publishing refuses them. See [what verification adds](/build/publishing#what-verification-adds).

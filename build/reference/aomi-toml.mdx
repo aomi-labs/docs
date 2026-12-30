@@ -140,3 +140,16 @@ A stage outcome of an undeclared family is refused (`prepared_not_declared`), an
 | Field | Meaning |
 | --- | --- |
 | `writes` | The tool changes state outside Aomi (places an order, posts). A tool with `[network] hosts` and no `writes` key counts as writing. A `read_only` agent may not list a package with a writing tool. |
+
+## Convert a 1.x project
+
+From the directory containing the old project, write a separate copy and inspect the changes.
+
+```sh
+aomi build migrate my-project --out my-project-yaml
+cd my-project-yaml
+aomi build doctor
+aomi build test
+```
+
+The converter changes the manifest structure and engine range. Renaming the file alone won't work.
