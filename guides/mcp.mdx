@@ -43,6 +43,16 @@ You should see `{"ok":true}` as the value and an empty `builds` array. The progr
 
 If the assistant answers without calling a tool, open the client's tool history. Check that the server is enabled and that you allowed both calls. If a tool requests account access, check [permissions](/guides/mcp/permissions) before granting it.
 
+## Check account access
+
+Skip this step if you only need public tools. To check your sign-in, paste this into your assistant.
+
+```text
+Call aomi_read with {"kind":"wallets"}. Show the result. Do not change anything.
+```
+
+This call needs `aomi:read`. An empty `wallets` list still means you are signed in. If your client expects `aomi_wallet_set` or lists wallets with `aomi_wallet`, refresh its tool list and [update the calls](/guides/mcp/tools#update-an-existing-client).
+
 ## Choose who plans the work
 
 - **Your assistant** chooses the steps in [Code mode](/guides/mcp/code-mode). Try a simulated transfer next.

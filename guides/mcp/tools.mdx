@@ -23,15 +23,93 @@ Call `aomi_chat` with `aomi:act` access. For example, send these arguments to st
 
 Use `session` with your next message to continue. To interrupt a running turn, pass `stop: true` with `session` and `turn_id`. Hosted chat can incur model usage.
 
-## Follow progress and manage wallets
+## Read progress and account state
 
-| Tool | Arguments | Access |
+Call `aomi_read` with `aomi:read` access. An anonymous client can read one Build with its `cap`. A `cap` does not open any other read.
+
+| To read | Arguments |
+| --- | --- |
+| One Build or session | Pass its `id`. Set `wait_ms` to wait for a change. |
+| Builds or sessions | Set `kind` to `builds` or `sessions`. Use `cursor` for the next page. |
+| Wallets | Set `kind` to `wallets`. |
+| One agent wallet | Add its `agent_wallet_id` as `id`. |
+| Workflows or schedules | Set `kind` to `workflows` or `schedules`. Add an `id` for full details. |
+| Run history | Set `kind` to `runs`. Filter by `workflow_id` or `schedule_id`, not both. |
+| One run | Set `kind` to `runs` and add its `id`. Use `wait_ms` to wait for a change and `verbose` for live activity. |
+
+The maximum `wait_ms` is 25000.
+
+To check that your client is signed in, list the account's wallets. An empty list is a valid result.
+
+```json
+{"kind":"wallets"}
+```
+
+Details for an agent wallet include its balances and rules. Set `include` to `["balances"]` or `["rules"]` to read only one. Set `catalog` to `true` to add the apps and tokens that a rule can name.
+
+```json
+{"kind":"wallets","id":"AGENT_WALLET_ID","include":["rules"],"catalog":true}
+```
+
+## Manage agent wallets
+
+Call `aomi_wallet` with `aomi:act` access. Every call changes a wallet and needs an `action`.
+
+| Action | Arguments | Result |
 | --- | --- | --- |
-| `aomi_read` | Pass a Build or session `id`. Set `wait_ms` to wait for a change. | `aomi:read` or a `cap` for that Build |
-| `aomi_wallet` | List wallets or pass `wallet_id` for one wallet's rules. | `aomi:read` |
-| `aomi_wallet_set` | Request a policy change with `wallet_id`, the full `rules` list and the `revision` you read. | `aomi:act` |
+| `create` | `name` and `client_request_id` | Creates an agent wallet. |
+| `rename` | `wallet_id` and `name` | Changes the name. |
+| `archive` | `wallet_id` | Archives the wallet. Only the owner can restore it. |
+| `policy` | `wallet_id`, the full `rules` object and the `revision` you read | Requests a rule change. |
 
-Keep all rules that should remain in effect. The owner may need to approve changes.
+Use the `agent_wallet_id` from `aomi_read` as `wallet_id`.
+
+```json
+{"action":"create","name":"Weekly DCA","client_request_id":"weekly-dca-1"}
+```
+
+For a policy change, read the wallet's rules first. Edit the returned `rules` object and keep every rule that should remain in effect. Tighter rules apply immediately. Looser rules wait for the owner. Share the returned `approve_url` with them.
+
+## Save, run and schedule workflows
+
+A workflow is a saved set of files with one or more named runs. Call `aomi_workflow` with `aomi:act` access and an `action`.
+
+| Action | Arguments | Result |
+| --- | --- | --- |
+| `save` | `draft`, plus `client_request_id` for a new workflow | Creates a workflow. To edit one, include its `id` and `version` in `draft`. |
+| `run` | `workflow_id`, `version`, `test` and `client_request_id` | Starts a run. Set `test` to `true` to test a script without submitting transactions. |
+| `schedule` | `workflow_id`, `version`, `client_request_id` and either `trigger_at` or `condition` | Creates a schedule. To edit one, replace `client_request_id` with `schedule_id` and `schedule_version`. |
+| `pause`, `resume`, `cancel` | `schedule_id` | Changes the schedule's state. Canceling keeps the workflow. |
+| `remove` | `workflow_id` and `version` | Removes the saved workflow. If schedules still use it, the owner must confirm in the Portal. |
+| `prepare` | `run_id` | Prepares an existing run for review. Use the run's `thread_id`. |
+
+To get the exact fields and an example, call `aomi_search` with an `id` such as `workflow.save` or `workflow.schedule`.
+
+This `aomi_workflow` call saves a small script.
+
+```json
+{"action":"save","client_request_id":"amount-1","draft":{"name":"Amount","files":[{"path":"main.ts","text":"return units.parse('1.25', 6);"}],"runs":[{"name":"main","file":"main.ts"}]}}
+```
+
+Use the returned `id` and `version` to test it.
+
+```json
+{"action":"run","workflow_id":"WORKFLOW_ID","version":1,"test":true,"client_request_id":"amount-test-1"}
+```
+
+Follow the run by passing the returned `id` to `aomi_read`. Once the result includes a `thread_id`, use that value for later reads.
+
+```json
+{"kind":"runs","id":"RUN_ID","wait_ms":20000}
+```
+
+Access to `aomi_workflow` does not grant automatic signing. Only the owner can turn it on in the Portal. A schedule that signs automatically can only be edited or resumed there.
+
+## Retry safely
+
+A new wallet, workflow, run or schedule needs a `client_request_id`. Choose a unique value for each request. If the response is lost, retry with the same value and arguments. Use a new value for a new request.
+
+For other changes, read the current state before you retry.
 
 ## Finish a Build
 
@@ -41,3 +119,15 @@ Keep all rules that should remain in effect. The owner may need to approve chang
 | `aomi_commit` | Signs and broadcasts through an Aomi-managed wallet within its rules. | `aomi:execute` |
 
 Both calls take `build` and `digest` and can incur a charge. [Review checkout](/guides/mcp/checkout) before calling either tool.
+
+## Update an existing client
+
+The server still has eight tools, but the wallet calls changed. Refresh the tool list or reconnect your client, then update saved prompts and calls.
+
+| Previous call | Current call |
+| --- | --- |
+| `aomi_wallet` with `{}` | `aomi_read` with `{"kind":"wallets"}` |
+| `aomi_wallet` with `wallet_id` | `aomi_read` with `kind` set to `wallets` and the wallet ID as `id` |
+| `aomi_wallet_set` | `aomi_wallet` with `action` set to `policy` |
+
+`aomi_wallet_set` has no alias. An `aomi_wallet` call without an `action` fails and changes nothing.

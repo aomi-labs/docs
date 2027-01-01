@@ -22,8 +22,10 @@ An anonymous run returns a capability called `cap`. It grants access to the resu
 
 Sign in through your client's OAuth flow. Scopes are cumulative. Choose the lowest one your task needs.
 
-- `aomi:read` lets your assistant inspect account Builds, sessions and wallets.
-- `aomi:act` adds hosted chat, unsigned retrieval and wallet policy requests.
+- `aomi:read` lets your assistant inspect account Builds, sessions, wallets, workflows, runs and schedules.
+- `aomi:act` adds hosted chat, unsigned retrieval, agent wallet changes and workflows. It lets your assistant start and schedule runs.
 - `aomi:execute` adds signing and broadcast through Aomi-managed wallets.
+
+None of these scopes turns on automatic signing. Only the owner can do that in the Portal.
 
 If a call is denied, check the [tool's required scope](/guides/mcp/tools), the account that owns the wallet and whether the Build has expired. A payment request is a separate [checkout decision](/guides/mcp/checkout).

@@ -16,6 +16,23 @@ Track significant changes to the Aomi platform, SDK, widget, and runtime. For da
 
 ---
 
+## 2027-01 · MCP workflows and agent wallets
+
+**Added**
+
+- **`aomi_workflow`.** Save, test, run and schedule workflows from an MCP client.
+- **Agent wallet management.** `aomi_wallet` creates, renames and archives agent wallets and requests policy changes.
+
+**Changed**
+
+- **Account reads.** `aomi_read` lists wallets, workflows, runs and schedules. It replaces the wallet reads in `aomi_wallet`.
+
+**Removed**
+
+- `aomi_wallet_set`. It has no alias. Refresh your client's tool list and [update the calls](/guides/mcp/tools#update-an-existing-client).
+
+---
+
 ## 2026-12 · SDK 8: packages and agents
 
 Aomi Apps split into **packages** (skills, `[onchain]` rules and optional Rust tools) and **agents** (a voice and a package selection). See [Migrating from SDK 7](/build/migration-7-to-8).
