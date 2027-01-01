@@ -80,7 +80,7 @@ A workflow is a saved set of files with one or more named runs. Call `aomi_workf
 | `run` | `workflow_id`, `version`, `test` and `client_request_id` | Starts a run. Set `test` to `true` to test a script without submitting transactions. |
 | `schedule` | `workflow_id`, `version`, `client_request_id` and either `trigger_at` or `condition` | Creates a schedule. To edit one, replace `client_request_id` with `schedule_id` and `schedule_version`. |
 | `pause`, `resume`, `cancel` | `schedule_id` | Changes the schedule's state. Canceling keeps the workflow. |
-| `remove` | `workflow_id` and `version` | Removes the saved workflow. If schedules still use it, the owner must confirm in the Portal. |
+| `remove` | `workflow_id` and `version` | Removes the saved workflow and cancels its schedules. If one of them signs automatically, only the owner can remove the workflow in the Portal. |
 | `prepare` | `run_id` | Prepares an existing run for review. Use the run's `thread_id`. |
 
 To get the exact fields and an example, call `aomi_search` with an `id` such as `workflow.save` or `workflow.schedule`.
