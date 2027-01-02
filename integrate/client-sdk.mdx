@@ -13,22 +13,23 @@ npm init -y
 npm install @aomi-labs/client
 ```
 
-Save this as `read.mts`. The token address is Wrapped Ether on Base. The SDK sends the call and returns the decoded result.
+Save this as `read.mts`. The token address is Wrapped Ether on Base. The program reads the contract with `evm.read` and returns the decoded result.
 
 ```ts read.mts
 import { Aomi } from "@aomi-labs/client";
 
 const aomi = new Aomi();
-type TokenRead = { result_typed: { values: string } };
-const token = await aomi.call<TokenRead>("evm_call", {
-  chain_id: 8453,
-  to: "0x4200000000000000000000000000000000000006",
-  function_signature: "symbol()",
-  arguments: [],
-  returns: "string",
+const token = await aomi.run<string>({
+  code: `
+    return await evm.read({
+      topic: "Read token symbol",
+      chain_id: 8453,
+      to: "0x4200000000000000000000000000000000000006",
+      signature: "symbol() returns (string)",
+    });
+  `,
 });
-if (!token.value) throw new Error("No contract result");
-console.log(token.value.result_typed.values, token.builds.length);
+console.log(token.value, token.builds.length);
 ```
 
 Run `node read.mts`. You should see `WETH 0`. The zero is the number of transaction proposals. A contract read has nothing to sign.
@@ -61,7 +62,7 @@ A **Build** groups simulated transactions for one sender on one network. Each Bu
 | A user's request in words | `aomi.chat()` |
 | A tool name and its arguments | `aomi.call()` |
 | A destination and calldata | `aomi.tx()` |
-| Several dependent steps | `aomi.run()` |
+| A contract to read, or several dependent steps | `aomi.run()` |
 
 The remaining snippets are excerpts. Supply your own signer, wallet addresses and environment variables where shown. See [runnable examples](https://github.com/aomi-labs/example).
 

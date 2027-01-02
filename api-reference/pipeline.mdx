@@ -14,7 +14,28 @@ Begin at a live catalog collection such as `/v1/pipeline/packages` or `/v1/pipel
 
 ## Read operations
 
-Beyond the Build lifecycle, each chain namespace exposes curated read aliases: `account`, `contract`, `encode-call`, `token-holdings`, and `context` on EVM; `account`, `program`, `token-holdings`, and `context` on SVM. `GET /v1/pipeline/{chain}` lists them and `POST /v1/pipeline/{chain}/{operation}` invokes them. Read each operation's `GET` descriptor for its current input schema before invoking it.
+Beyond the Build lifecycle, each chain namespace exposes curated read aliases: `contract`, `token-holdings`, and `context` on EVM; `account`, `program`, `token-holdings`, and `context` on SVM. `GET /v1/pipeline/{chain}` lists them and `POST /v1/pipeline/{chain}/{operation}` invokes them. Read each operation's `GET` descriptor for its current input schema before invoking it.
+
+To read contract state or a native balance on EVM, run a short program with `POST /v1/run`. Use `evm.read` for a contract and `evm.account` for an account's balance and nonce. Both read the live chain, not a simulation.
+
+```ts
+const { balance, nonce, block } = await evm.account({
+  topic: "Read account",
+  chain_id: 8453,
+  address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+});
+const held = await evm.read({
+  topic: "Read WETH balance",
+  chain_id: 8453,
+  to: "0x4200000000000000000000000000000000000006",
+  signature: "balanceOf(address) returns (uint256)",
+  args: ["0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"],
+  at: block,
+});
+return { balance, nonce, held };
+```
+
+Pass this as `code` with `revision: 1`. Values of integer types wider than 48 bits, such as `uint256`, arrive as decimal strings in the response. Set `at` to read from a specific block. [Your first request](/quickstart) shows a complete call.
 
 ## Invoke or Build
 

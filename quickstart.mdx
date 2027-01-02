@@ -14,7 +14,7 @@ Paste this into a macOS or Linux terminal. It calls the token contract's `symbol
 curl -sS https://api.aomi.dev/v1/run \
   -H 'Content-Type: application/json' \
   -H "Idempotency-Key: $(uuidgen)" \
-  -d '{"program":"token=$(evm_call chain_id=8453 to=0x4200000000000000000000000000000000000006 function_signature=\"symbol()\" arguments=[] returns=string)\nreturn $token.result_typed.values"}'
+  -d '{"revision": 1, "code": "return await evm.read({topic: \"Read token symbol\", chain_id: 8453, to: \"0x4200000000000000000000000000000000000006\", signature: \"symbol() returns (string)\"})"}'
 ```
 
 ## Check the result
@@ -30,7 +30,7 @@ Look for these fields in the response.
 
 `WETH` is the symbol the contract returned. The empty `builds` array means there are no proposed transactions to sign. Keep any `cap` in the full response private.
 
-The program calls `evm_call` on Base (chain ID `8453`) and returns the decoded string. Each request uses a fresh idempotency key. If you see `uuidgen: command not found`, replace `$(uuidgen)` with a new UUID.
+The program calls `evm.read` on Base (chain ID `8453`) and returns the decoded string. The signature names the return type, so Aomi can decode the answer. Each request uses a fresh idempotency key. If you see `uuidgen: command not found`, replace `$(uuidgen)` with a new UUID.
 
 ## Take the next step
 
