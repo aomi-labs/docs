@@ -280,16 +280,12 @@
                   "POST /v1/pipeline/evm/simulate",
                   "GET /v1/pipeline/evm/commit",
                   "POST /v1/pipeline/evm/commit",
-                  "GET /v1/pipeline/evm/account",
-                  "POST /v1/pipeline/evm/account",
                   "GET /v1/pipeline/evm/contract",
                   "POST /v1/pipeline/evm/contract",
                   "GET /v1/pipeline/evm/token-holdings",
                   "POST /v1/pipeline/evm/token-holdings",
                   "GET /v1/pipeline/evm/context",
-                  "POST /v1/pipeline/evm/context",
-                  "GET /v1/pipeline/evm/encode-call",
-                  "POST /v1/pipeline/evm/encode-call"
+                  "POST /v1/pipeline/evm/context"
                 ]
               },
               {
